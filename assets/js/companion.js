@@ -907,6 +907,9 @@ function updateCompanionUI() {
     
     summonBtn.classList.remove('hidden');
     summonBtn.onclick = openCompanionModal;
+    if (typeof updateExploreButtonAttention === 'function') {
+        updateExploreButtonAttention();
+    }
 }
 
 // Open companion selection modal

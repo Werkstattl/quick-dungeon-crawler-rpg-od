@@ -466,7 +466,8 @@ dungeonActivity.addEventListener('click', function () {
 });
 
 const updateExploreButtonAttention = () => {
-    if (player && player.stats.hp >= player.stats.hpMax && !dungeon.status.exploring) {
+    if (player && typeof activeCompanion !== 'undefined' && activeCompanion
+        && player.stats.hp >= player.stats.hpMax && !dungeon.status.exploring) {
         dungeonActivity.classList.add('attention');
     } else {
         dungeonActivity.classList.remove('attention');
