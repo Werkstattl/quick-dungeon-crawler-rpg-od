@@ -253,8 +253,17 @@ const playerLoadStats = () => {
 
     // Header
     document.querySelector("#player-name").innerHTML = `<i class="fas fa-user"></i>${playerNameText} ${t('level-value', { level: player.lvl })}${titleHTML}`;
-    document.querySelector("#player-exp").innerHTML = `<p>${t('experience-short')}</p> ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)`;
-    document.querySelector("#player-gold").innerHTML = `<i class="fas fa-coins" style="color: #FFD700;"></i>${nFormatter(player.gold)}`;
+    const expElement = document.querySelector("#player-exp");
+    expElement.innerHTML = `<p>${t('experience-short')}</p> ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)`;
+    expElement.style.setProperty('--exp-progress', player.exp.expPercent / 100);
+    const goldElement = document.querySelector("#player-gold");
+    const goldText = nFormatter(player.gold);
+    goldElement.innerHTML = `<i class="fas fa-coins" style="color: #FFD700;"></i>${goldText}`;
+    // data-pop alternates between two identical keyframes, so the pop replays on every change
+    if (goldElement.dataset.gold !== undefined && goldElement.dataset.gold !== goldText) {
+        goldElement.dataset.pop = goldElement.dataset.pop === 'a' ? 'b' : 'a';
+    }
+    goldElement.dataset.gold = goldText;
 
     // Player Stats
     const hpPercentInt = Math.round(parseFloat(player.stats.hpPercent));

@@ -3950,3 +3950,224 @@ header button i {
         animation: none;
     }
 }
+
+/* ===== Dungeon screen effects ===== */
+/* Staggered entrance */
+#dungeon-main > header,
+#dungeon-main > .stat-panel,
+#dungeon-main > .dungeon-head,
+#dungeon-main > .logBox {
+    animation: panel-rise 0.45s ease-out backwards;
+}
+
+#dungeon-main > .stat-panel {
+    animation-delay: 0.07s;
+}
+
+#dungeon-main > .dungeon-head {
+    animation-delay: 0.14s;
+}
+
+#dungeon-main > .logBox {
+    animation-delay: 0.21s;
+}
+
+@keyframes panel-rise {
+    from {
+        opacity: 0;
+        transform: translateY(0.6rem);
+    }
+}
+
+/* Header sheen and EXP bar */
+#dungeon-main > header {
+    position: relative;
+    overflow: hidden;
+    /* overflow: hidden drops the flex min-height, so stop the column from squashing the header */
+    flex-shrink: 0;
+}
+
+#dungeon-main > header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    background: linear-gradient(100deg, transparent, rgba(255, 228, 170, 0.09), transparent);
+    transform: translateX(-110%);
+    animation: header-sheen 9s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes header-sheen {
+    0%, 70% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(400%);
+    }
+}
+
+/* Positioned against the header so the bar spans its bottom edge */
+#player-exp::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0.15rem;
+    background: linear-gradient(90deg, rgba(227, 185, 100, 0.35), var(--accent-strong));
+    transform: scaleX(var(--exp-progress, 0));
+    transform-origin: left center;
+    transition: transform 0.5s ease-out;
+}
+
+/* Value-change pop (gold, floor, room) */
+#dungeon-main [data-pop="a"] {
+    animation: hud-pop-a 0.45s ease-out;
+}
+
+#dungeon-main [data-pop="b"] {
+    animation: hud-pop-b 0.45s ease-out;
+}
+
+@keyframes hud-pop-a {
+    35% {
+        transform: scale(1.12);
+        filter: brightness(1.6);
+    }
+}
+
+@keyframes hud-pop-b {
+    35% {
+        transform: scale(1.12);
+        filter: brightness(1.6);
+    }
+}
+
+/* Current action and explore prompt */
+#dungeonAction {
+    animation: action-breathe 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes action-breathe {
+    from {
+        opacity: 0.6;
+    }
+}
+
+#dungeonActivity {
+    position: relative;
+}
+
+#dungeonActivity.attention::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    bottom: -1px;
+    left: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 0.7rem 0.1rem rgba(227, 185, 100, 0.65);
+    opacity: 0;
+    animation: attention-glow 1.4s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes attention-glow {
+    to {
+        opacity: 1;
+    }
+}
+
+/* New log entries */
+#dungeonLog > .log-entry-new {
+    animation: log-entry-in 0.9s ease-out;
+}
+
+@keyframes log-entry-in {
+    0% {
+        opacity: 0;
+        transform: translateY(-0.35rem);
+        background-color: rgba(227, 185, 100, 0.16);
+    }
+    35% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+/* Embers drifting up behind the log; they only move up/left so the panel never gains scrollable overflow */
+#dungeon-main > .logBox {
+    position: relative;
+    z-index: 0;
+}
+
+#dungeon-main > .logBox::before,
+#dungeon-main > .logBox::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle at 8% 92%, rgba(255, 176, 92, 0.7) 0, transparent 0.12rem),
+        radial-gradient(circle at 27% 72%, rgba(255, 140, 60, 0.6) 0, transparent 0.09rem),
+        radial-gradient(circle at 46% 96%, rgba(255, 200, 120, 0.65) 0, transparent 0.1rem),
+        radial-gradient(circle at 68% 80%, rgba(255, 150, 70, 0.6) 0, transparent 0.12rem),
+        radial-gradient(circle at 90% 90%, rgba(255, 186, 100, 0.7) 0, transparent 0.09rem);
+    opacity: 0;
+    animation: ember-rise 8s linear infinite;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+
+#dungeon-main > .logBox::after {
+    background-image:
+        radial-gradient(circle at 16% 78%, rgba(255, 150, 70, 0.6) 0, transparent 0.1rem),
+        radial-gradient(circle at 36% 94%, rgba(255, 186, 100, 0.7) 0, transparent 0.12rem),
+        radial-gradient(circle at 57% 84%, rgba(255, 140, 60, 0.6) 0, transparent 0.09rem),
+        radial-gradient(circle at 79% 97%, rgba(255, 200, 120, 0.65) 0, transparent 0.1rem),
+        radial-gradient(circle at 95% 70%, rgba(255, 176, 92, 0.6) 0, transparent 0.09rem);
+    animation-delay: -4s;
+}
+
+@keyframes ember-rise {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    25% {
+        opacity: 0.55;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-2%, -45%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dungeon-main > header,
+    #dungeon-main > header::before,
+    #dungeon-main > .stat-panel,
+    #dungeon-main > .dungeon-head,
+    #dungeon-main > .logBox,
+    #dungeon-main > .logBox::before,
+    #dungeon-main > .logBox::after,
+    #dungeon-main [data-pop],
+    #dungeonAction,
+    #dungeonActivity.attention::after,
+    #dungeonLog > .log-entry-new {
+        animation: none;
+    }
+
+    #player-exp::after {
+        transition: none;
+    }
+}

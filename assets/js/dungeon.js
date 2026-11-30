@@ -599,6 +599,9 @@ const loadDungeonProgress = () => {
     roomCount.setAttribute('data-i18n', 'room-count');
     roomCount.setAttribute('data-i18n-params', JSON.stringify({ room: dungeon.progress.room }));
     roomCount.textContent = t('room-count', { room: dungeon.progress.room });
+    // data-pop alternates between two identical keyframes, so the pop replays only when the value changes
+    floorCount.setAttribute('data-pop', dungeon.progress.floor % 2 ? 'a' : 'b');
+    roomCount.setAttribute('data-pop', dungeon.progress.room % 2 ? 'a' : 'b');
     if (typeof maybeUnlockNextCurseLevel === 'function') {
         maybeUnlockNextCurseLevel();
     }
@@ -1302,7 +1305,7 @@ const clearFloorBuffs = () => {
 
 // ========= Dungeon Backlog ==========
 // Displays every dungeon activity
-const updateDungeonLog = (choices) => {
+const updateDungeonLog = (choices, isNewEntry) => {
     let dungeonLog = document.querySelector("#dungeonLog");
     dungeonLog.innerHTML = "";
 
@@ -1310,18 +1313,25 @@ const updateDungeonLog = (choices) => {
     const logFlow = (localStorage.getItem('logFlow') || 'bottom');
     const recent = dungeon.backlog.slice(-DUNGEON_BACKLOG_LIMIT);
     const messages = (logFlow === 'top') ? [...recent].reverse() : recent;
+    const newestIndex = (logFlow === 'top') ? 0 : messages.length - 1;
 
     // Display the recent dungeon logs in the chosen order
-    for (let message of messages) {
+    messages.forEach((message, index) => {
         let logElement = document.createElement("p");
         logElement.innerHTML = message;
+        if (isNewEntry && index === newestIndex) {
+            logElement.className = 'log-entry-new';
+        }
         dungeonLog.appendChild(logElement);
-    }
+    });
 
     // If the event has choices, display it
     if (typeof choices !== 'undefined') {
         let eventChoices = document.createElement("div");
         eventChoices.innerHTML = choices;
+        if (isNewEntry) {
+            eventChoices.className = 'log-entry-new';
+        }
         if (logFlow === 'top') {
             // Insert choices right after the newest log (which is the first child)
             if (dungeonLog.firstChild) {
@@ -1350,7 +1360,7 @@ const addDungeonLog = (message, choices) => {
     if (dungeon.backlog.length > DUNGEON_BACKLOG_LIMIT) {
         dungeon.backlog.shift();
     }
-    updateDungeonLog(choices);
+    updateDungeonLog(choices, true);
 }
 
 const bindDungeonSellButtons = () => {
