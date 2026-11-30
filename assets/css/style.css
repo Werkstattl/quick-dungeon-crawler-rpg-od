@@ -4057,11 +4057,13 @@ header button i {
     }
 }
 
-#dungeonActivity {
+#dungeonActivity,
+#summon-companion {
     position: relative;
 }
 
-#dungeonActivity.attention::after {
+#dungeonActivity.attention::after,
+#summon-companion.attention::after {
     content: "";
     position: absolute;
     top: -1px;
@@ -4162,7 +4164,10 @@ header button i {
     #dungeon-main > .logBox::after,
     #dungeon-main [data-pop],
     #dungeonAction,
+    #dungeonActivity.attention,
     #dungeonActivity.attention::after,
+    #summon-companion.attention,
+    #summon-companion.attention::after,
     #dungeonLog > .log-entry-new {
         animation: none;
     }
