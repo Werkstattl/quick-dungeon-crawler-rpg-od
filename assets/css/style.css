@@ -2967,11 +2967,7 @@ header button i {
 #summon-companion {
     margin-top: 5px;
 }
-#summon-companion.attention {
-    animation: summon-wiggle 10s ease-in-out infinite;
-    -webkit-animation: summon-wiggle 10s ease-in-out infinite;
-}
-#dungeonActivity.attention, #choice1 {
+#choice1 {
     animation: summon-wiggle 10s ease-in-out infinite;
     -webkit-animation: summon-wiggle 10s ease-in-out infinite;
 }
@@ -4164,9 +4160,7 @@ header button i {
     #dungeon-main > .logBox::after,
     #dungeon-main [data-pop],
     #dungeonAction,
-    #dungeonActivity.attention,
     #dungeonActivity.attention::after,
-    #summon-companion.attention,
     #summon-companion.attention::after,
     #dungeonLog > .log-entry-new {
         animation: none;
