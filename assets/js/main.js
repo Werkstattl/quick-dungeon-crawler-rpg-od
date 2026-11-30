@@ -2135,7 +2135,7 @@ const allocationPopup = () => {
                 <p id="allocate-close"><i class="fa fa-xmark"></i></p>
             </div>
             <div class="row">
-                <p data-i18n="class">Class</p>
+                <label for="select-class" data-i18n="class">Class</label>
                 <select id="select-class">
                     <option value="Knight" data-i18n="knight">Knight</option>
                     <option value="Paladin" data-i18n="paladin">Paladin</option>
@@ -2150,33 +2150,33 @@ const allocationPopup = () => {
             <div class="row">
                 <p><i class="fas fa-heart"></i><span data-i18n="hp">HP:</span> <span id="hpDisplay">${stats.hp}</span></p>
                 <div class="row">
-                    <button id="hpMin">-</button>
+                    <button id="hpMin" data-i18n-attr="aria-label:allocation-decrease-health" aria-label="Decrease health">-</button>
                     <span id="hpAllo">${allocation.hp}</span>
-                    <button id="hpAdd">+</button>
+                    <button id="hpAdd" data-i18n-attr="aria-label:allocation-increase-health" aria-label="Increase health">+</button>
                 </div>
             </div>
             <div class="row">
                 <p><i class="ra ra-sword"></i><span data-i18n="atk">ATK:</span> <span id="atkDisplay">${stats.atk}</span></p>
                 <div class="row">
-                    <button id="atkMin">-</button>
+                    <button id="atkMin" data-i18n-attr="aria-label:allocation-decrease-attack" aria-label="Decrease attack">-</button>
                     <span id="atkAllo">${allocation.atk}</span>
-                    <button id="atkAdd">+</button>
+                    <button id="atkAdd" data-i18n-attr="aria-label:allocation-increase-attack" aria-label="Increase attack">+</button>
                 </div>
             </div>
             <div class="row">
                 <p><i class="ra ra-round-shield"></i><span data-i18n="def">DEF:</span> <span id="defDisplay">${stats.def}</span></p>
                 <div class="row">
-                    <button id="defMin">-</button>
+                    <button id="defMin" data-i18n-attr="aria-label:allocation-decrease-defense" aria-label="Decrease defense">-</button>
                     <span id="defAllo">${allocation.def}</span>
-                    <button id="defAdd">+</button>
+                    <button id="defAdd" data-i18n-attr="aria-label:allocation-increase-defense" aria-label="Increase defense">+</button>
                 </div>
             </div>
             <div class="row">
                 <p><i class="ra ra-plain-dagger"></i><span data-i18n="aps">APS:</span> <span id="atkSpdDisplay">${stats.atkSpd.toFixed(2)}</span></p>
                 <div class="row">
-                    <button id="atkSpdMin">-</button>
+                    <button id="atkSpdMin" data-i18n-attr="aria-label:allocation-decrease-attack-speed" aria-label="Decrease attack speed">-</button>
                     <span id="atkSpdAllo">${allocation.atkSpd}</span>
-                    <button id="atkSpdAdd">+</button>
+                    <button id="atkSpdAdd" data-i18n-attr="aria-label:allocation-increase-attack-speed" aria-label="Increase attack speed">+</button>
                 </div>
             </div>
             <div class="row">
@@ -2189,7 +2189,7 @@ const allocationPopup = () => {
                 </div>
             </div>
             <div class="row">
-                <p data-i18n="passive">Passive</p>
+                <label for="select-skill" data-i18n="allocation-passive-skill">Passive skill</label>
                 <select id="select-skill">
                     <option value="Remnant Razor" data-i18n="remnant-razor">Remnant Razor</option>
                     <option value="Titan's Will" data-i18n="titans-will">Titan's Will</option>
