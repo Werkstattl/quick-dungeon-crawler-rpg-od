@@ -1649,6 +1649,8 @@ const endCombat = () => {
     currentBattleMusic.stop();
     sfxCombatEnd.play();
     player.inCombat = false;
+    const bombButton = document.querySelector('#ironhaven-bomb-btn');
+    if (bombButton) bombButton.remove();
     if (typeof setScreenWakeLockActive === 'function') setScreenWakeLockActive(!playerDead && !dungeon.status.paused);
     combatPaused = false;
     clearCompanionSpecialBuff();
@@ -1704,6 +1706,30 @@ const combatCounter = () => {
     tickEnemyRegen();
     tickEnemyBleed();
 }
+
+const hasIronhavenBomb = () => Boolean(dungeon && dungeon.specialEvents
+    && dungeon.specialEvents.ironhavenBombState === 1);
+
+const useIronhavenBomb = () => {
+    if (!player || !player.inCombat || combatPaused || player.stats.hp < 1
+        || !enemy || !enemy.stats || enemy.stats.hp < 1 || !hasIronhavenBomb()) {
+        return;
+    }
+
+    dungeon.specialEvents.ironhavenBombState = 2;
+    const bombButton = document.querySelector('#ironhaven-bomb-btn');
+    if (bombButton) bombButton.remove();
+
+    const damage = Math.min(enemy.stats.hp, Math.max(1, Math.floor(enemy.stats.hpMax / 2)));
+    enemy.stats.hp -= damage;
+    if (typeof recordRunDamageDealt === 'function') {
+        recordRunDamageDealt(damage);
+    }
+    addCombatLog(t('ironhaven-bomb-hit', { damage: nFormatter(damage) }));
+    enemyLoadStats();
+    hpValidation();
+    saveData();
+};
 
 const useSpecialAbility = () => {
     if (!player || !player.inCombat || specialAbilityCooldown || combatPaused) {
@@ -1977,6 +2003,7 @@ const showCombatInfo = () => {
                 </div>
             </div>
             <button id="special-ability-btn" type="button" data-i18n="special-ability">${t('special-ability')}</button>
+            ${hasIronhavenBomb() ? `<button id="ironhaven-bomb-btn" type="button" data-i18n="ironhaven-bomb-use">${t('ironhaven-bomb-use')}</button>` : ''}
         </div>
         <div class="logBox primary-panel">
             <div id="combatLogBox"></div>
@@ -2017,6 +2044,8 @@ const showCombatInfo = () => {
         });
     }
     document.querySelector('#special-ability-btn').addEventListener('click', useSpecialAbility);
+    const bombButton = document.querySelector('#ironhaven-bomb-btn');
+    if (bombButton) bombButton.addEventListener('click', useIronhavenBomb);
     updateAttackButtonState();
     updateSpecialAbilityButtonState();
 }

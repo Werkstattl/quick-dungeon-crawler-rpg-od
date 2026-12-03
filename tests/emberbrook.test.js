@@ -10,14 +10,14 @@ const formatter = utility.match(/const nFormatter = \(num\) => \{[\s\S]+?\n\}/)[
 
 function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     const sound = { play() {} };
-    const buttons = Object.fromEntries(['rest', 'buy', 'leave'].map(action => [action, {}]));
+    const buttons = Object.fromEntries(['rest', 'buy', 'leave', 'bomb'].map(action => [action, {}]));
     const log = { entries: [], querySelectorAll: () => [], appendChild(node) { this.entries.push(node); } };
     Object.defineProperty(log, 'innerHTML', { set() { this.entries = []; } });
     const offer = { category: 'Sword', lvl: 25, tier: 1, rarity: 'Rare', stats: [{ atk: 123 }], icon: '<i></i>' };
     const calls = { rolls: 0, items: [] };
     const context = vm.createContext({
         document: {
-            querySelector: selector => selector === '#dungeonLog' ? log : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
+            querySelector: selector => selector === '#dungeonLog' ? log : selector === '#ironhaven-buy' ? buttons.bomb : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
             createElement: () => ({}),
         },
         localStorage: { getItem: () => null },
@@ -72,6 +72,56 @@ test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipp
     assert.equal(g.run('shouldTriggerEmberbrook()'), true);
     assert.equal(game({ floor: 6 }).run('shouldTriggerEmberbrook()'), false);
     assert.equal(game({ room: 2 }).run('shouldTriggerEmberbrook()'), false);
+});
+
+test('Ironhaven opens once before route selection on Floor 10 with its own inn and alchemist', () => {
+    const g = game({ floor: 10, specialEvents: { emberbrookRested: true } });
+    g.run('dungeonEvent()');
+    assert.equal(g.run('currentEvent'), 'ironhaven');
+    assert.match(g.markup(), /ironhaven-alchemist/);
+    assert.match(g.markup(), /ironhaven-bomb-effect 50/);
+    assert.doesNotMatch(g.markup(), /emberbrook-market/);
+    g.buttons.rest.onclick();
+    assert.equal(g.player.stats.hp, 1000);
+    assert.equal(g.run('dungeon.floorBuffs.atk'), 5);
+    assert.equal(g.run('dungeon.specialEvents.ironhavenRested'), true);
+    g.buttons.leave.onclick();
+    g.run('dungeonEvent()');
+    assert.equal(g.run('currentEvent'), 'routeChoice');
+});
+
+test('the Ironhaven bomb is sold once, survives reopening, and resets with the run', () => {
+    const g = game({ floor: 10 });
+    g.player.gold = 14999;
+    g.run('dungeonEvent()');
+    g.buttons.bomb.onclick();
+    assert.equal(g.player.gold, 14999);
+    assert.equal(g.run('dungeon.specialEvents.ironhavenBombState'), 0);
+    g.player.gold = 30000;
+    g.buttons.bomb.onclick();
+    g.buttons.bomb.onclick();
+    assert.equal(g.player.gold, 15000);
+    assert.match(g.markup(), /ironhaven-bomb-sold/);
+    const reload = game({ floor: 10, specialEvents: JSON.parse(g.run('JSON.stringify(dungeon.specialEvents)')) });
+    reload.run('dungeonEvent()');
+    reload.buttons.bomb.onclick();
+    assert.equal(reload.player.gold, 30000);
+    assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 1);
+    reload.run('resetSpecialEvents()');
+    assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 0);
+});
+
+test('Auto Engage skips Ironhaven and an established Floor 10 route is not interrupted', () => {
+    const auto = game({ floor: 10, auto: true });
+    auto.run('dungeonEvent()');
+    assert.equal(auto.player.gold, 30000);
+    assert.equal(auto.run('dungeon.specialEvents.ironhavenBombState'), 0);
+    assert.equal(auto.run('dungeon.specialEvents.ironhavenVisited'), true);
+    const legacy = game({ floor: 10 });
+    legacy.run('dungeon.routeChoice = { floor: 10, selected: "balanced" }');
+    assert.equal(legacy.run('shouldTriggerIronhaven()'), false);
+    assert.equal(game({ floor: 9 }).run('shouldTriggerIronhaven()'), false);
+    assert.equal(game({ floor: 10, room: 2 }).run('shouldTriggerIronhaven()'), false);
 });
 
 test('the first story beat appears on Floor 6, not Floor 5', () => {

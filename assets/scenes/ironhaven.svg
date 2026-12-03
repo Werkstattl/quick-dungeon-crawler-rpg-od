@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#182332"/><stop offset="1" stop-color="#776070"/></linearGradient>
+    <linearGradient id="wall" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#555b69"/><stop offset="1" stop-color="#20232d"/></linearGradient>
+    <linearGradient id="shade" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#11121d" stop-opacity=".86"/><stop offset=".8" stop-color="#11121d" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h760v170H0z"/>
+  <circle cx="652" cy="47" r="24" fill="#d5b393" opacity=".8"/>
+  <path fill="#3b414f" d="M0 142 104 61l62 57 115-80 95 76 48-38 87 49 67-56 103 62 79-49v88H0z"/>
+  <path fill="#303442" d="M0 132 133 110l81 23 93-20 67 18 115-5 82-21 100 25 89-23v63H0z"/>
+  <path fill="url(#wall)" stroke="#222633" stroke-width="3" d="M268 171v-46h17v-10h14v10h15v-10h14v10h19V78h10V67h11v11h12V67h11v11h10v45h25v-12h14v12h17v-12h14v12h17V69h12V56h13v13h14V56h13v13h12v54h22v-12h13v12h17v-12h14v12h17V86h10V75h11v11h11V75h11v11h11v85z"/>
+  <path fill="#1c202a" d="M504 170v-29q15-24 31 0v29z"/>
+  <path fill="#e9ad65" d="M370 91h6v15h-6zm147-8h6v16h-6zm134 17h6v13h-6z"/>
+  <path d="M0 143h760v27H0z" fill="#151722" opacity=".4"/>
+  <path d="M0 0h760v170H0z" fill="url(#shade)"/>
+</svg>

@@ -370,6 +370,19 @@ main {
     border-bottom: 1px solid rgba(221, 173, 97, .28);
 }
 
+.ironhaven-banner {
+    background-image: url('../scenes/ironhaven.svg');
+}
+
+.ironhaven-stock {
+    margin: .15rem 0;
+    padding: .5rem;
+}
+
+.ironhaven-stock strong {
+    color: #ebc582;
+}
+
 .emberbrook-banner h2 {
     margin: 0;
     color: #fff1d2;
@@ -1733,6 +1746,7 @@ button:focus-visible {
     color: #bdbdbd;
 }
 
+#ironhaven-bomb-btn,
 #special-ability-btn {
     width: 100%;
     min-height: 3.25rem;
