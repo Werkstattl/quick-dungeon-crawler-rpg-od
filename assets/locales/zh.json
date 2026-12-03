@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>进入新楼层时楼层增益已消散。</span>",
   "emberbrook-arrival": "你来到 Emberbrook，这是位于第 5 层的一座宁静村庄。",
   "emberbrook-inn": "旅店",
-  "emberbrook-rest": "免费休息 · 最多恢复生命上限的 {percent}%",
+  "emberbrook-rest": "将生命值恢复至 {percent}% · {gold} 金币",
   "emberbrook-rested": "你在旅店休息，恢复了 {hp} 点生命值。",
   "emberbrook-rest-used": "你已经在这里休息过了。",
   "emberbrook-full-health": "你的生命值已满。",

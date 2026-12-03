@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>تتلاشى تعزيزات الطابق عند الطابق الجديد.</span>",
   "emberbrook-arrival": "تصل إلى Emberbrook، وهي قرية هادئة في الطابق الخامس.",
   "emberbrook-inn": "النُّزل",
-  "emberbrook-rest": "استرح مجانًا · استعد ما يصل إلى {percent}٪ من الحد الأقصى لنقاط الصحة",
+  "emberbrook-rest": "استعد نقاط الصحة حتى {percent}٪ · {gold} من الذهب",
   "emberbrook-rested": "استرحت في النُّزل واستعدت {hp} من نقاط الصحة.",
   "emberbrook-rest-used": "لقد استرحت هنا بالفعل.",
   "emberbrook-full-health": "نقاط صحتك ممتلئة بالفعل.",

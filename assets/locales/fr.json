@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Les bonus d'étage disparaissent au nouvel étage.</span>",
   "emberbrook-arrival": "Vous arrivez à Emberbrook, un village paisible au 5e étage.",
   "emberbrook-inn": "Auberge",
-  "emberbrook-rest": "Repos gratuit · Récupérez jusqu’à {percent} % de vos PV max.",
+  "emberbrook-rest": "Restaurez vos PV à {percent} % · {gold} pièces d’or",
   "emberbrook-rested": "Vous vous êtes reposé à l’auberge et avez récupéré {hp} PV.",
   "emberbrook-rest-used": "Vous vous êtes déjà reposé ici.",
   "emberbrook-full-health": "Vos PV sont déjà au maximum.",

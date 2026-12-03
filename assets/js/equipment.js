@@ -2759,6 +2759,21 @@ const autoSellEquipmentDrop = (equipment, placement, placementIndex, serializedI
     return { sold: true, payout };
 };
 
+const renderEquipmentDropPanel = (item, icon = item.icon) => `
+        <div class="primary-panel" style="padding: 0.5rem; margin-top: 0.5rem;">
+                <h4 class="${item.rarity}"><b>${icon}${equipmentDisplayLabel(item)}</b></h4>
+                <h5 class="${item.rarity}"><b>${formatEquipmentLevelTier(item.lvl, item.tier)}</b></h5>
+                <ul>
+                ${item.stats.map(stat => {
+        const statKey = Object.keys(stat)[0];
+        const label = getEquipmentStatAbbreviation(statKey);
+        const value = stat[statKey];
+        return `<li>${label}${formatEquipmentValue(statKey, value, { includeSign: true })}</li>`;
+    }).join('')}
+            </ul>
+            ${renderEquipmentSpecialBonus(item)}
+        </div>`;
+
 const createEquipmentPrint = (condition, options = {}) => {
     const { messageKey = null, ...equipmentOptions } = options;
     let item = createEquipment(false, equipmentOptions);
@@ -2780,20 +2795,7 @@ const createEquipmentPrint = (condition, options = {}) => {
         recordRunLootDrop(item.rarity);
     }
     const itemLabel = `<span class="${item.rarity}">${equipmentDisplayLabel(item)}</span>`;
-    let panel = `
-        <div class="primary-panel" style="padding: 0.5rem; margin-top: 0.5rem;">
-                <h4 class="${item.rarity}"><b>${item.icon}${equipmentDisplayLabel(item)}</b></h4>
-                <h5 class="${item.rarity}"><b>${formatEquipmentLevelTier(item.lvl, item.tier)}</b></h5>
-                <ul>
-                ${item.stats.map(stat => {
-        const statKey = Object.keys(stat)[0];
-        const label = getEquipmentStatAbbreviation(statKey);
-        const value = stat[statKey];
-        return `<li>${label}${formatEquipmentValue(statKey, value, { includeSign: true })}</li>`;
-    }).join('')}
-            </ul>
-            ${renderEquipmentSpecialBonus(item)}
-        </div>`;
+    const panel = renderEquipmentDropPanel(item);
     const autoSellResult = shouldAutoSellEquipment(item)
         ? autoSellEquipmentDrop(item, placement, placementIndex, serializedItem)
         : { sold: false, payout: 0 };

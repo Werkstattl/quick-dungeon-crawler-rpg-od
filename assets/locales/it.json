@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>I bonus del piano svaniscono al nuovo piano.</span>",
   "emberbrook-arrival": "Arrivi a Emberbrook, un tranquillo villaggio al 5º piano.",
   "emberbrook-inn": "Locanda",
-  "emberbrook-rest": "Riposa gratis · Recuperi fino al {percent}% dei PV massimi",
+  "emberbrook-rest": "Recupera i PV fino al {percent}% · {gold} monete d’oro",
   "emberbrook-rested": "Hai riposato alla locanda e recuperato {hp} PV.",
   "emberbrook-rest-used": "Hai già riposato qui.",
   "emberbrook-full-health": "Hai già tutti i PV.",

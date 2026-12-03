@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>नई मंजिल पर मंजिल बोनस मिट जाते हैं।</span>",
   "emberbrook-arrival": "आप पाँचवीं मंजिल के शांत गाँव Emberbrook में पहुँचते हैं।",
   "emberbrook-inn": "सराय",
-  "emberbrook-rest": "मुफ़्त में आराम करें · अपने अधिकतम HP का {percent}% तक वापस पाएँ",
+  "emberbrook-rest": "HP को {percent}% तक बहाल करें · {gold} सोना",
   "emberbrook-rested": "आपने सराय में आराम किया और {hp} HP वापस पाए।",
   "emberbrook-rest-used": "आप यहाँ पहले ही आराम कर चुके हैं।",
   "emberbrook-full-health": "आपका स्वास्थ्य पहले से पूरा है।",

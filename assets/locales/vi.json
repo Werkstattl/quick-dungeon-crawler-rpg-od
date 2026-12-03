@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Hiệu ứng tầng biến mất khi sang tầng mới.</span>",
   "emberbrook-arrival": "Bạn đến Emberbrook, một ngôi làng yên bình ở tầng 5.",
   "emberbrook-inn": "Quán trọ",
-  "emberbrook-rest": "Nghỉ miễn phí · Hồi đến {percent}% lượng HP tối đa",
+  "emberbrook-rest": "Hồi HP lên {percent}% · {gold} vàng",
   "emberbrook-rested": "Bạn đã nghỉ tại quán trọ và hồi được {hp} HP.",
   "emberbrook-rest-used": "Bạn đã nghỉ ở đây rồi.",
   "emberbrook-full-health": "HP của bạn đã đầy.",

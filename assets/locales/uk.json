@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Бонуси поверху зникають на новому поверсі.</span>",
   "emberbrook-arrival": "Ви прибуваєте до Emberbrook, тихого села на 5-му поверсі.",
   "emberbrook-inn": "Заїжджий двір",
-  "emberbrook-rest": "Відпочинок безкоштовний · Відновіть до {percent}% від максимального запасу HP",
+  "emberbrook-rest": "Відновіть HP до {percent}% · {gold} золота",
   "emberbrook-rested": "Ви відпочили на заїжджому дворі й відновили {hp} HP.",
   "emberbrook-rest-used": "Ви вже відпочивали тут.",
   "emberbrook-full-health": "Ваше здоров’я вже повне.",

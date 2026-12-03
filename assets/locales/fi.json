@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>Kerrosvahvistukset haihtuvat uudessa kerroksessa.</span>",
   "emberbrook-arrival": "Saavut 5. kerroksen rauhalliseen kylään nimeltä Emberbrook.",
   "emberbrook-inn": "Majatalo",
-  "emberbrook-rest": "Lepää ilmaiseksi · Palauta enintään {percent} % maksimi-HP:stasi",
+  "emberbrook-rest": "Palauta HP {percent} %:iin · {gold} kultaa",
   "emberbrook-rested": "Lepäsit majatalossa ja sait takaisin {hp} HP:tä.",
   "emberbrook-rest-used": "Olet jo levännyt täällä.",
   "emberbrook-full-health": "Elinvoimasi on jo täynnä.",

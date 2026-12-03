@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Wzmocnienia piętra zanikają na nowym piętrze.</span>",
   "emberbrook-arrival": "Docierasz do Emberbrook, spokojnej wioski na 5. piętrze.",
   "emberbrook-inn": "Gospoda",
-  "emberbrook-rest": "Odpocznij za darmo · Odzyskaj do {percent}% maksymalnych PW",
+  "emberbrook-rest": "Przywróć PW do {percent}% · {gold} złota",
   "emberbrook-rested": "Po odpoczynku w gospodzie odzyskujesz {hp} PW.",
   "emberbrook-rest-used": "Masz już za sobą odpoczynek w tym miejscu.",
   "emberbrook-full-health": "Masz już pełnię zdrowia.",

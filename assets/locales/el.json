@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Οι ενισχύσεις του προηγούμενου ορόφου χάνονται.</span>",
   "emberbrook-arrival": "Φτάνεις στο Emberbrook, ένα ήσυχο χωριό στον 5ο όροφο.",
   "emberbrook-inn": "Πανδοχείο",
-  "emberbrook-rest": "Ξεκουράσου δωρεάν · Ανάκτησε έως {percent}% της μέγιστης ζωής σου",
+  "emberbrook-rest": "Ανάκτησε ζωή έως το {percent}% · {gold} χρυσός",
   "emberbrook-rested": "Ξεκουράστηκες στο πανδοχείο και ανέκτησες {hp} πόντους ζωής.",
   "emberbrook-rest-used": "Έχεις ήδη ξεκουραστεί εδώ.",
   "emberbrook-full-health": "Η ζωή σου είναι ήδη στο μέγιστο.",

@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Penguatan tingkat pudar di tingkat baharu.</span>",
   "emberbrook-arrival": "Anda tiba di Emberbrook, sebuah kampung yang tenang di tingkat 5.",
   "emberbrook-inn": "Rumah penginapan",
-  "emberbrook-rest": "Berehat secara percuma · Pulihkan sehingga {percent}% daripada HP maksimum",
+  "emberbrook-rest": "Pulihkan HP hingga {percent}% · {gold} emas",
   "emberbrook-rested": "Anda berehat di rumah penginapan dan memulihkan {hp} HP.",
   "emberbrook-rest-used": "Anda sudah berehat di sini.",
   "emberbrook-full-health": "HP anda sudah penuh.",

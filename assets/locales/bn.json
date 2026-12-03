@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>নতুন তলায় আগের তলার বাফ মিলিয়ে যায়।</span>",
   "emberbrook-arrival": "আপনি ৫ম তলার শান্ত গ্রাম Emberbrook-এ পৌঁছেছেন।",
   "emberbrook-inn": "সরাইখানা",
-  "emberbrook-rest": "বিনামূল্যে বিশ্রাম নিন · সর্বোচ্চ HP-এর {percent}% পর্যন্ত পুনরুদ্ধার করুন",
+  "emberbrook-rest": "HP {percent}% পর্যন্ত পুনরুদ্ধার করুন · {gold} সোনা",
   "emberbrook-rested": "আপনি সরাইখানায় বিশ্রাম নিয়ে {hp} HP ফিরে পেয়েছেন।",
   "emberbrook-rest-used": "আপনি এখানে আগেই বিশ্রাম নিয়েছেন।",
   "emberbrook-full-health": "আপনার HP ইতিমধ্যেই পূর্ণ।",

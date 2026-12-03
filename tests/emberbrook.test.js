@@ -35,8 +35,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         equipmentIcon: () => '<i></i>',
         equipmentDisplayLabel: item => item.category,
         EQUIPMENT_STAT_DISPLAY_ORDER: ['atk'],
-        getEquipmentStatTotals: item => item.stats[0],
-        renderEquipmentCard: ({ totals }) => `<strong>ATK ${totals.atk}</strong>`,
+        renderEquipmentDropPanel: item => `<div class="primary-panel">ATK ${item.stats[0].atk}</div>`,
         createEquipment: (add, options) => {
             assert.equal(add, false);
             assert.equal(options.minRarity, 'Rare');
@@ -75,25 +74,42 @@ test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipp
     assert.equal(game({ room: 2 }).run('shouldTriggerEmberbrook()'), false);
 });
 
-test('the free inn fully heals once and does not spend a full-health visit', () => {
+test('the inn charges exactly 1k gold to fully heal once, not at full health', () => {
     const g = game();
     g.player.stats.hp = 1000;
     g.run('dungeonEvent()');
     g.buttons.rest.onclick();
-    g.player.stats.hp = 100;
-    g.buttons.rest.onclick();
-    assert.equal(g.player.stats.hp, 1000);
     assert.equal(g.player.gold, 30000);
     g.player.stats.hp = 100;
     g.buttons.rest.onclick();
+    assert.equal(g.player.stats.hp, 1000);
+    assert.equal(g.player.gold, 29000);
+    g.player.stats.hp = 100;
+    g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 100);
+    assert.equal(g.player.gold, 29000);
     assert.equal(g.run('currentEvent'), 'emberbrook');
+});
+
+test('the inn shows its price and rejects insufficient gold without using the visit', () => {
+    const g = game();
+    g.player.gold = 999;
+    g.run('dungeonEvent()');
+    assert.match(g.markup(), /emberbrook-rest 100 1k/);
+    g.buttons.rest.onclick();
+    assert.equal(g.player.stats.hp, 200);
+    assert.equal(g.player.gold, 999);
+    assert.match(g.markup(), /not-enough-gold/);
+    g.player.gold = 1000;
+    g.buttons.rest.onclick();
+    assert.equal(g.player.stats.hp, 1000);
+    assert.equal(g.player.gold, 0);
 });
 
 test('the advertised item and price survive reopening; a successful purchase delivers that item once', () => {
     const g = game();
     g.run('dungeonEvent()');
-    assert.match(g.markup(), /ATK 123/);
+    assert.match(g.markup(), /class="primary-panel">ATK 123/);
     const saved = JSON.parse(g.run('JSON.stringify(dungeon.specialEvents)'));
     const reload = game({ specialEvents: saved });
     reload.player.lvl = 17;
@@ -128,10 +144,10 @@ test('an unaffordable offer or a full inventory does not consume the stock or th
     assert.match(g.markup(), /ATK 123/);
 });
 
-test('Auto Engage rests and leaves without buying', () => {
+test('Auto Engage leaves without spending gold on either service', () => {
     const g = game({ auto: true });
     g.run('dungeonEvent()');
-    assert.equal(g.player.stats.hp, 1000);
+    assert.equal(g.player.stats.hp, 200);
     assert.equal(g.player.gold, 30000);
     assert.equal(g.calls.items.length, 0);
     assert.equal(g.run('dungeon.status.event'), false);

@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Naglalaho ang mga buff ng palapag sa bagong palapag.</span>",
   "emberbrook-arrival": "Dumating ka sa Emberbrook, isang tahimik na nayon sa ika-5 palapag.",
   "emberbrook-inn": "Bahay-panuluyan",
-  "emberbrook-rest": "Magpahinga nang libre · Maibabalik ang hanggang {percent}% ng pinakamataas mong HP",
+  "emberbrook-rest": "Ibalik sa {percent}% ang HP · {gold} ginto",
   "emberbrook-rested": "Nagpahinga ka sa bahay-panuluyan at nakabawi ng {hp} HP.",
   "emberbrook-rest-used": "Nakapagpahinga ka na rito.",
   "emberbrook-full-health": "Puno na ang HP mo.",

@@ -403,30 +403,6 @@ main {
     color: #ebc582;
 }
 
-.emberbrook-service .equipment-card {
-    margin: 0;
-    font-size: .86em;
-}
-
-.emberbrook-service .equipment-card h3,
-.emberbrook-service .equipment-card h5 {
-    margin: 0;
-}
-
-.emberbrook-service .equipment-card ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .12rem .65rem;
-    padding: 0;
-    margin: .22rem 0;
-    list-style: none;
-}
-
-.emberbrook-service .equipment-stat-row {
-    display: flex;
-    gap: .25rem;
-}
-
 .emberbrook-panel button {
     width: 100%;
     min-height: 2.35rem;

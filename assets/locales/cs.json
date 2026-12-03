@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Bonusy patra na novém patře vyprchají.</span>",
   "emberbrook-arrival": "Přicházíte do klidné vesnice Emberbrook v 5. patře.",
   "emberbrook-inn": "Hostinec",
-  "emberbrook-rest": "Odpočiňte si zdarma · Obnoví až {percent} % maximálních HP",
+  "emberbrook-rest": "Obnovit HP na {percent} % · {gold} zlata",
   "emberbrook-rested": "Odpočinuli jste si v hostinci a obnovili {hp} HP.",
   "emberbrook-rest-used": "Tady jste si už odpočinuli.",
   "emberbrook-full-health": "Už máte plné zdraví.",

@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>Os bônus de andar somem no novo andar.</span>",
   "emberbrook-arrival": "Você chega a Emberbrook, uma vila tranquila no 5º andar.",
   "emberbrook-inn": "Estalagem",
-  "emberbrook-rest": "Descanse de graça · Recupere até {percent}% do seu HP máximo",
+  "emberbrook-rest": "Recupere seu HP até {percent}% · {gold} de ouro",
   "emberbrook-rested": "Você descansou na estalagem e recuperou {hp} HP.",
   "emberbrook-rest-used": "Você já descansou aqui.",
   "emberbrook-full-health": "Sua vida já está no máximo.",

@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>Etageeffekterne forsvinder på den nye etage.</span>",
   "emberbrook-arrival": "Du ankommer til Emberbrook, en stille landsby på 5. etage.",
   "emberbrook-inn": "Kro",
-  "emberbrook-rest": "Hvil gratis · Gendan op til {percent} % af dine maks. HP",
+  "emberbrook-rest": "Gendan HP til {percent} % · {gold} guld",
   "emberbrook-rested": "Du hvilede på kroen og fik {hp} HP tilbage.",
   "emberbrook-rest-used": "Du har allerede hvilet her.",
   "emberbrook-full-health": "Du har allerede fuldt helbred.",

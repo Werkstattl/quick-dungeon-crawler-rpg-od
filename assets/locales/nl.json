@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>Verdiepingseffecten vervagen op de nieuwe verdieping.</span>",
   "emberbrook-arrival": "Je komt aan in Emberbrook, een rustig dorp op de 5e verdieping.",
   "emberbrook-inn": "Herberg",
-  "emberbrook-rest": "Rust gratis uit · Herstel tot {percent}% van je maximale LP",
+  "emberbrook-rest": "Herstel je LP tot {percent}% · {gold} goud",
   "emberbrook-rested": "Je hebt in de herberg gerust en {hp} LP teruggekregen.",
   "emberbrook-rest-used": "Je hebt hier al gerust.",
   "emberbrook-full-health": "Je levenspunten zijn al vol.",

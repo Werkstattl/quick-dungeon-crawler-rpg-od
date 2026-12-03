@@ -522,7 +522,7 @@
   "shrine-blessings-fade": "<span class='Common'>새 층에서 층 버프가 사라집니다.</span>",
   "emberbrook-arrival": "5층의 조용한 마을 Emberbrook에 도착했습니다.",
   "emberbrook-inn": "여관",
-  "emberbrook-rest": "무료로 쉬기 · 최대 HP의 {percent}%까지 회복",
+  "emberbrook-rest": "HP를 {percent}%까지 회복 · {gold} 골드",
   "emberbrook-rested": "여관에서 쉬어 HP를 {hp} 회복했습니다.",
   "emberbrook-rest-used": "이곳에서 이미 쉬었습니다.",
   "emberbrook-full-health": "이미 HP가 가득 찼습니다.",

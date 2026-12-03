@@ -68,6 +68,7 @@ const BASE_DUNGEON_EVENT_INTERVAL_MS = 1000;
 const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
 const EMBERBROOK_FLOOR = 5;
+const EMBERBROOK_REST_COST = 1000;
 const WANDERING_SHOP_FLOOR = 8;
 const WANDERING_SHOP_MIN_RARITY = 'Rare';
 const WANDERING_SHOP_COST_PER_LEVEL = 300;
@@ -1089,7 +1090,7 @@ const getEmberbrookRestState = () => {
     return {
         disabled: rested || fullHealth,
         label: rested ? t('emberbrook-rest-used') : fullHealth ? t('emberbrook-full-health')
-            : t('emberbrook-rest', { percent: 100 }),
+            : t('emberbrook-rest', { percent: 100, gold: nFormatter(EMBERBROOK_REST_COST) }),
     };
 };
 
@@ -1106,11 +1107,7 @@ const renderEmberbrook = () => {
     const rest = getEmberbrookRestState();
     const offer = getEmberbrookOffer();
     const item = offer && offer.item;
-    const preview = item ? renderEquipmentCard({
-        item,
-        icon: equipmentIcon(item.category),
-        totals: getEquipmentStatTotals(item),
-    }) : '';
+    const preview = item ? renderEquipmentDropPanel(item, equipmentIcon(item.category)) : '';
     return `<section class="emberbrook-panel" aria-labelledby="emberbrook-title">
         <header class="emberbrook-banner"><h2 id="emberbrook-title">Emberbrook</h2></header>
         <div class="emberbrook-services">
@@ -1135,6 +1132,12 @@ const restAtEmberbrook = () => {
     if (!isEmberbrookOpen() || dungeon.specialEvents.emberbrookRested) return;
     const healed = player.stats.hpMax - player.stats.hp;
     if (healed <= 0) return;
+    if (player.gold < EMBERBROOK_REST_COST) {
+        sfxDeny.play();
+        addDungeonLog(t('not-enough-gold'));
+        return;
+    }
+    player.gold -= EMBERBROOK_REST_COST;
     player.stats.hp = player.stats.hpMax;
     dungeon.specialEvents.emberbrookRested = true;
     playerLoadStats();
@@ -1181,7 +1184,6 @@ const leaveEmberbrook = () => {
 
 const autoVisitEmberbrook = () => {
     if (!autoMode || !autoEngage) return false;
-    restAtEmberbrook();
     leaveEmberbrook();
     return true;
 };

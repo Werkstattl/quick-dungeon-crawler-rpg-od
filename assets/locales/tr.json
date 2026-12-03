@@ -564,7 +564,7 @@
   "shrine-blessings-fade": "<span class='Common'>Yeni katta kat güçlendirmeleri kaybolur.</span>",
   "emberbrook-arrival": "5. kattaki sakin bir köy olan Emberbrook'a varırsın.",
   "emberbrook-inn": "Han",
-  "emberbrook-rest": "Ücretsiz dinlen · Azami HP'nin en fazla %{percent} kadarını yenile",
+  "emberbrook-rest": "HP’yi %{percent} seviyesine çıkar · {gold} altın",
   "emberbrook-rested": "Handa dinlendin ve {hp} HP yeniledin.",
   "emberbrook-rest-used": "Burada zaten dinlendin.",
   "emberbrook-full-health": "Canın zaten tamamen dolu.",
