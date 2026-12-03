@@ -74,21 +74,32 @@ test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipp
     assert.equal(game({ room: 2 }).run('shouldTriggerEmberbrook()'), false);
 });
 
-test('the inn charges exactly 1k gold to fully heal once, not at full health', () => {
+test('the inn charges exactly 1k gold to fully heal and grant the floor buff once', () => {
     const g = game();
-    g.player.stats.hp = 1000;
     g.run('dungeonEvent()');
-    g.buttons.rest.onclick();
-    assert.equal(g.player.gold, 30000);
-    g.player.stats.hp = 100;
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 1000);
     assert.equal(g.player.gold, 29000);
+    assert.equal(g.run('dungeon.floorBuffs.currentFloor'), 5);
     g.player.stats.hp = 100;
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 100);
     assert.equal(g.player.gold, 29000);
+    assert.equal(g.run('dungeon.floorBuffs.atk'), 5);
     assert.equal(g.run('currentEvent'), 'emberbrook');
+});
+
+test('the inn offers the buff at full HP, respects the cap, and it expires on the next floor', () => {
+    const g = game();
+    g.player.stats.hp = g.player.stats.hpMax;
+    g.run('applyFloorBuff("atk", 23); dungeonEvent()');
+    assert.match(g.markup(), /floor-buffs[^\n]*\+2%/);
+    g.buttons.rest.onclick();
+    assert.equal(g.player.gold, 29000);
+    assert.equal(g.run('dungeon.floorBuffs.atk'), 25);
+    assert.doesNotMatch(g.markup(), /emberbrook-rested/);
+    g.run('dungeon.progress.floor = 6; clearFloorBuffs()');
+    assert.equal(g.run('dungeon.floorBuffs.atk'), 0);
 });
 
 test('the inn shows its price and rejects insufficient gold without using the visit', () => {
@@ -189,7 +200,7 @@ test('the inn reflects new maximum HP immediately after an item purchase', () =>
     const g = game();
     g.player.stats.hp = 1000;
     g.calls.maxHpAfterEquip = 1300;
-    g.run('dungeonEvent()');
+    g.run('applyFloorBuff("atk", 25); dungeonEvent()');
     assert.match(g.markup(), /emberbrook-full-health/);
     g.buttons.buy.onclick();
     assert.match(g.markup(), /emberbrook-rest 100 <i[^>]*fa-coins[^>]*><\/i>1k/);

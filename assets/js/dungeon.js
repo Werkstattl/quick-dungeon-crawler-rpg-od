@@ -69,6 +69,8 @@ const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
 const EMBERBROOK_FLOOR = 5;
 const EMBERBROOK_REST_COST = 1000;
+const EMBERBROOK_REST_ATK_BONUS = 5;
+const MAX_FLOOR_BUFF = 25;
 const WANDERING_SHOP_FLOOR = 8;
 const WANDERING_SHOP_MIN_RARITY = 'Rare';
 const WANDERING_SHOP_COST_PER_LEVEL = 300;
@@ -1086,12 +1088,21 @@ const getEmberbrookOffer = () => {
 
 const renderEmberbrookGold = amount => `<i class="fas fa-coins" style="color: #FFD700;" aria-hidden="true"></i>${nFormatter(amount)}<span class="sr-only"> ${t('gold')}</span>`;
 
+const getEmberbrookRestBuff = () => {
+    initializeFloorBuffs();
+    return Math.max(0, Math.min(EMBERBROOK_REST_ATK_BONUS, MAX_FLOOR_BUFF - dungeon.floorBuffs.atk));
+};
+
+const renderEmberbrookRestBuff = value => `${t('floor-buffs')} · <i class="ra ra-sword" aria-hidden="true"></i> ${t('attack')} +${value}%`;
+
 const getEmberbrookRestState = () => {
     const rested = dungeon.specialEvents.emberbrookRested;
-    const fullHealth = player.stats.hp >= player.stats.hpMax;
+    const buff = rested ? 0 : getEmberbrookRestBuff();
+    const noBenefit = player.stats.hp >= player.stats.hpMax && buff === 0;
     return {
-        disabled: rested || fullHealth,
-        label: rested ? t('emberbrook-rest-used') : fullHealth ? t('emberbrook-full-health')
+        buff,
+        disabled: rested || noBenefit,
+        label: rested ? t('emberbrook-rest-used') : noBenefit ? t('emberbrook-full-health')
             : t('emberbrook-rest', { percent: 100, gold: renderEmberbrookGold(EMBERBROOK_REST_COST) }),
     };
 };
@@ -1116,6 +1127,7 @@ const renderEmberbrook = () => {
             <p>${t('emberbrook-arrival')}</p>
             <div class="emberbrook-service">
                 <h3><i class="fas fa-bed" aria-hidden="true"></i> ${t('emberbrook-inn')}</h3>
+                ${rest.buff > 0 ? `<p>${renderEmberbrookRestBuff(rest.buff)}</p>` : ''}
                 <button id="emberbrook-rest" type="button" ${rest.disabled ? 'disabled' : ''}>${rest.label}</button>
             </div>
             <div class="emberbrook-service">
@@ -1133,7 +1145,8 @@ const renderEmberbrook = () => {
 const restAtEmberbrook = () => {
     if (!isEmberbrookOpen() || dungeon.specialEvents.emberbrookRested) return;
     const healed = player.stats.hpMax - player.stats.hp;
-    if (healed <= 0) return;
+    const buff = getEmberbrookRestBuff();
+    if (healed <= 0 && buff === 0) return;
     if (player.gold < EMBERBROOK_REST_COST) {
         sfxDeny.play();
         addDungeonLog(t('not-enough-gold'));
@@ -1142,8 +1155,12 @@ const restAtEmberbrook = () => {
     player.gold -= EMBERBROOK_REST_COST;
     player.stats.hp = player.stats.hpMax;
     dungeon.specialEvents.emberbrookRested = true;
+    if (buff > 0) applyFloorBuff('atk', buff);
     playerLoadStats();
-    addDungeonLog(t('emberbrook-rested', { hp: nFormatter(healed) }));
+    const messages = [];
+    if (healed > 0) messages.push(t('emberbrook-rested', { hp: nFormatter(healed) }));
+    if (buff > 0) messages.push(renderEmberbrookRestBuff(buff));
+    addDungeonLog(messages.join('<br>'));
     saveData();
 };
 
@@ -1443,8 +1460,8 @@ const initializeFloorBuffs = () => {
 const applyFloorBuff = (statType, value) => {
     initializeFloorBuffs();
     dungeon.floorBuffs[statType] += value;
-    if (dungeon.floorBuffs[statType] > 25) {
-        dungeon.floorBuffs[statType] = 25;
+    if (dungeon.floorBuffs[statType] > MAX_FLOOR_BUFF) {
+        dungeon.floorBuffs[statType] = MAX_FLOOR_BUFF;
     }
     dungeon.floorBuffs.currentFloor = dungeon.progress.floor;
 }
