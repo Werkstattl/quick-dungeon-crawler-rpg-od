@@ -1084,13 +1084,15 @@ const getEmberbrookOffer = () => {
     return offer;
 };
 
+const renderEmberbrookGold = amount => `<i class="fas fa-coins" style="color: #FFD700;" aria-hidden="true"></i>${nFormatter(amount)}<span class="sr-only"> ${t('gold')}</span>`;
+
 const getEmberbrookRestState = () => {
     const rested = dungeon.specialEvents.emberbrookRested;
     const fullHealth = player.stats.hp >= player.stats.hpMax;
     return {
         disabled: rested || fullHealth,
         label: rested ? t('emberbrook-rest-used') : fullHealth ? t('emberbrook-full-health')
-            : t('emberbrook-rest', { percent: 100, gold: nFormatter(EMBERBROOK_REST_COST) }),
+            : t('emberbrook-rest', { percent: 100, gold: renderEmberbrookGold(EMBERBROOK_REST_COST) }),
     };
 };
 
@@ -1100,7 +1102,7 @@ const refreshEmberbrookRestButton = () => {
     if (!button) return;
     const { disabled, label } = getEmberbrookRestState();
     button.disabled = disabled;
-    button.textContent = label;
+    button.innerHTML = label;
 };
 
 const renderEmberbrook = () => {
@@ -1120,7 +1122,7 @@ const renderEmberbrook = () => {
                 <h3><i class="fas fa-store" aria-hidden="true"></i> ${t('emberbrook-market')}</h3>
                 ${preview}
                 <button id="emberbrook-buy" type="button" ${offer ? `title="${offer.cost}"` : 'disabled'}>${offer
-                    ? t('emberbrook-buy', { gold: nFormatter(offer.cost) })
+                    ? t('emberbrook-buy', { gold: renderEmberbrookGold(offer.cost) })
                     : t('emberbrook-market-empty')}</button>
             </div>
             <button id="emberbrook-leave" type="button">${t('emberbrook-leave')} <span aria-hidden="true">&rarr;</span></button>
@@ -1162,7 +1164,7 @@ const buyAtEmberbrook = () => {
     item.icon = equipmentIcon(item.category);
     receiveEquipment(item);
     const itemLabel = `<span class="${item.rarity}">${equipmentDisplayLabel(item)}</span>`;
-    addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: nFormatter(cost) }));
+    addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: renderEmberbrookGold(cost) }));
 };
 
 const leaveEmberbrook = () => {

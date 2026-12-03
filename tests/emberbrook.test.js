@@ -95,7 +95,7 @@ test('the inn shows its price and rejects insufficient gold without using the vi
     const g = game();
     g.player.gold = 999;
     g.run('dungeonEvent()');
-    assert.match(g.markup(), /emberbrook-rest 100 1k/);
+    assert.match(g.markup(), /emberbrook-rest 100 <i[^>]*fa-coins[^>]*><\/i>1k/);
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 200);
     assert.equal(g.player.gold, 999);
@@ -115,12 +115,13 @@ test('the advertised item and price survive reopening; a successful purchase del
     reload.player.lvl = 17;
     reload.run('dungeonEvent()');
     assert.match(reload.markup(), /ATK 123/);
-    assert.match(reload.markup(), /emberbrook-buy 14\.63k/);
+    assert.match(reload.markup(), /emberbrook-buy <i[^>]*fa-coins[^>]*><\/i>14\.63k/);
     assert.equal(reload.calls.rolls, 0);
     reload.buttons.buy.onclick();
     reload.buttons.buy.onclick();
     assert.deepEqual(JSON.parse(JSON.stringify(reload.calls.items)), [g.offer]);
     assert.equal(reload.player.gold, 15375);
+    assert.match(reload.markup(), /emberbrook-bought[^\n]*fa-coins[^\n]*14\.63k/);
     assert.equal(reload.run('currentEvent'), 'emberbrook');
     const bought = game({ specialEvents: JSON.parse(reload.run('JSON.stringify(dungeon.specialEvents)')) });
     bought.run('dungeonEvent()');
@@ -191,7 +192,9 @@ test('the inn reflects new maximum HP immediately after an item purchase', () =>
     g.run('dungeonEvent()');
     assert.match(g.markup(), /emberbrook-full-health/);
     g.buttons.buy.onclick();
-    assert.match(g.markup(), /emberbrook-rest 100/);
+    assert.match(g.markup(), /emberbrook-rest 100 <i[^>]*fa-coins[^>]*><\/i>1k/);
+    g.run('refreshEmberbrookRestButton()');
+    assert.match(g.buttons.rest.innerHTML, /fa-coins/);
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 1300);
 });
