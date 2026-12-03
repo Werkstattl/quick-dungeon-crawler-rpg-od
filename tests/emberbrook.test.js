@@ -74,6 +74,26 @@ test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipp
     assert.equal(game({ room: 2 }).run('shouldTriggerEmberbrook()'), false);
 });
 
+test('the first story beat appears on Floor 6, not Floor 5', () => {
+    const g = game();
+    g.run('maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /storyBeatLog/);
+    g.run('dungeon.progress.floor = 6; maybeAdvanceDungeonStory(); maybeAdvanceDungeonStory()');
+    assert.equal((g.markup().match(/storyBeatLog/g) || []).length, 1);
+    assert.match(g.markup(), /story-beat-floor-5/);
+    assert.equal(g.run('dungeon.story.phase'), 1);
+});
+
+test('a save that saw the old Floor 5 story beat does not advance it again on Floor 6', () => {
+    const g = game({ floor: 6 });
+    g.run('dungeon.story.phase = 1; dungeon.story.lastFloorBeat = 5; maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /storyBeatLog/);
+    assert.equal(g.run('dungeon.story.phase'), 1);
+    g.run('dungeon.progress.floor = 10; maybeAdvanceDungeonStory()');
+    assert.match(g.markup(), /story-beat-floor-10/);
+    assert.equal(g.run('dungeon.story.phase'), 2);
+});
+
 test('the inn charges exactly 1k gold to fully heal and grant the floor buff once', () => {
     const g = game();
     g.run('dungeonEvent()');

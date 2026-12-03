@@ -68,6 +68,8 @@ const BASE_DUNGEON_EVENT_INTERVAL_MS = 1000;
 const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
 const EMBERBROOK_FLOOR = 5;
+const FIRST_STORY_BEAT_FLOOR = 6;
+const LEGACY_FIRST_STORY_BEAT_FLOOR = 5;
 const EMBERBROOK_REST_COST = 1000;
 const EMBERBROOK_REST_ATK_BONUS = 5;
 const MAX_FLOOR_BUFF = 25;
@@ -299,7 +301,7 @@ const getBlessingCost = (blessingLevel, curseLevel) => {
 
 const getDungeonStoryBeatKey = (floor) => {
     switch (floor) {
-        case 5:
+        case FIRST_STORY_BEAT_FLOOR:
             return 'story-beat-floor-5';
         case 10:
             return 'story-beat-floor-10';
@@ -315,7 +317,10 @@ const getDungeonStoryBeatKey = (floor) => {
 const maybeAdvanceDungeonStory = () => {
     const currentFloor = dungeon.progress.floor;
     const beatKey = getDungeonStoryBeatKey(currentFloor);
-    if (!beatKey || dungeon.story.lastFloorBeat >= currentFloor) {
+    const lastFloorBeat = dungeon.story.lastFloorBeat;
+    // Older runs already saw this beat on Floor 5.
+    const sawLegacyFirstBeat = currentFloor === FIRST_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_FIRST_STORY_BEAT_FLOOR;
+    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat) {
         return;
     }
 
