@@ -140,8 +140,23 @@ test('a save that saw the old Floor 5 story beat does not advance it again on Fl
     assert.doesNotMatch(g.markup(), /storyBeatLog/);
     assert.equal(g.run('dungeon.story.phase'), 1);
     g.run('dungeon.progress.floor = 10; maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /story-beat-floor-10/);
+    assert.equal(g.run('dungeon.story.phase'), 1);
+    g.run('dungeon.progress.floor = 11; maybeAdvanceDungeonStory(); maybeAdvanceDungeonStory()');
     assert.match(g.markup(), /story-beat-floor-10/);
+    assert.equal((g.markup().match(/story-beat-floor-10/g) || []).length, 1);
     assert.equal(g.run('dungeon.story.phase'), 2);
+});
+
+test('a save that saw the slow pulse on Floor 10 does not see it again on Floor 11', () => {
+    const g = game({ floor: 11 });
+    g.run('dungeon.story.phase = 2; dungeon.story.lastFloorBeat = 10; maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /storyBeatLog/);
+    assert.equal(g.run('dungeon.story.phase'), 2);
+    g.run('dungeon.progress.floor = 15; maybeAdvanceDungeonStory()');
+    assert.match(g.markup(), /story-beat-floor-15/);
+    assert.equal(g.run('dungeon.story.phase'), 3);
+    assert.equal(g.run('dungeon.story.monarchUnlocked'), false);
 });
 
 test('the inn charges exactly 1k gold to fully heal and grant the floor buff once', () => {

@@ -75,6 +75,8 @@ const IRONHAVEN_FLOOR = 10;
 const IRONHAVEN_BOMB_COST = 15000;
 const FIRST_STORY_BEAT_FLOOR = 6;
 const LEGACY_FIRST_STORY_BEAT_FLOOR = 5;
+const SECOND_STORY_BEAT_FLOOR = 11;
+const LEGACY_SECOND_STORY_BEAT_FLOOR = 10;
 const EMBERBROOK_REST_COST = 1000;
 const EMBERBROOK_REST_ATK_BONUS = 5;
 const MAX_FLOOR_BUFF = 25;
@@ -317,7 +319,7 @@ const getDungeonStoryBeatKey = (floor) => {
     switch (floor) {
         case FIRST_STORY_BEAT_FLOOR:
             return 'story-beat-floor-5';
-        case 10:
+        case SECOND_STORY_BEAT_FLOOR:
             return 'story-beat-floor-10';
         case 15:
             return 'story-beat-floor-15';
@@ -332,9 +334,10 @@ const maybeAdvanceDungeonStory = () => {
     const currentFloor = dungeon.progress.floor;
     const beatKey = getDungeonStoryBeatKey(currentFloor);
     const lastFloorBeat = dungeon.story.lastFloorBeat;
-    // Older runs already saw this beat on Floor 5.
+    // Older runs may have seen these beats on their original floors.
     const sawLegacyFirstBeat = currentFloor === FIRST_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_FIRST_STORY_BEAT_FLOOR;
-    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat) {
+    const sawLegacySecondBeat = currentFloor === SECOND_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_SECOND_STORY_BEAT_FLOOR;
+    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat || sawLegacySecondBeat) {
         return;
     }
 
