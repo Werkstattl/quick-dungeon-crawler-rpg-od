@@ -93,7 +93,8 @@ test('the inn offers the buff at full HP, respects the cap, and it expires on th
     const g = game();
     g.player.stats.hp = g.player.stats.hpMax;
     g.run('applyFloorBuff("atk", 23); dungeonEvent()');
-    assert.match(g.markup(), /floor-buffs[^\n]*\+2%/);
+    assert.match(g.markup(), /emberbrook-rest-floor-atk 2/);
+    assert.doesNotMatch(g.markup(), /emberbrook-rest-heal/);
     g.buttons.rest.onclick();
     assert.equal(g.player.gold, 29000);
     assert.equal(g.run('dungeon.floorBuffs.atk'), 25);
@@ -106,7 +107,9 @@ test('the inn shows its price and rejects insufficient gold without using the vi
     const g = game();
     g.player.gold = 999;
     g.run('dungeonEvent()');
-    assert.match(g.markup(), /emberbrook-rest 100 <i[^>]*fa-coins[^>]*><\/i>1k/);
+    assert.match(g.markup(), /emberbrook-rest-heal/);
+    assert.match(g.markup(), /emberbrook-rest-floor-atk 5/);
+    assert.match(g.markup(), /emberbrook-rest <i[^>]*fa-coins[^>]*><\/i>1k/);
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 200);
     assert.equal(g.player.gold, 999);
@@ -203,7 +206,8 @@ test('the inn reflects new maximum HP immediately after an item purchase', () =>
     g.run('applyFloorBuff("atk", 25); dungeonEvent()');
     assert.match(g.markup(), /emberbrook-full-health/);
     g.buttons.buy.onclick();
-    assert.match(g.markup(), /emberbrook-rest 100 <i[^>]*fa-coins[^>]*><\/i>1k/);
+    assert.match(g.markup(), /emberbrook-rest-heal/);
+    assert.match(g.markup(), /emberbrook-rest <i[^>]*fa-coins[^>]*><\/i>1k/);
     g.run('refreshEmberbrookRestButton()');
     assert.match(g.buttons.rest.innerHTML, /fa-coins/);
     g.buttons.rest.onclick();

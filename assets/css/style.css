@@ -403,6 +403,25 @@ main {
     color: #ebc582;
 }
 
+#emberbrook-rest-benefits:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    margin: .22rem 0 .1rem;
+    font-size: .85em;
+    line-height: 1.35;
+}
+
+.emberbrook-benefit {
+    margin: 0 .45rem .28rem 0;
+    padding: .25rem .5rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: .4rem;
+    background: rgba(255, 255, 255, .055);
+}
+
+.emberbrook-benefit .fa-heart { color: #ef929a; }
+.emberbrook-benefit .ra-sword { color: #dfbb73; }
+
 .emberbrook-panel button {
     width: 100%;
     min-height: 2.35rem;

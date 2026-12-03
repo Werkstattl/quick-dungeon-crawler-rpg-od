@@ -1098,12 +1098,16 @@ const renderEmberbrookRestBuff = value => `${t('floor-buffs')} · <i class="ra r
 const getEmberbrookRestState = () => {
     const rested = dungeon.specialEvents.emberbrookRested;
     const buff = rested ? 0 : getEmberbrookRestBuff();
-    const noBenefit = player.stats.hp >= player.stats.hpMax && buff === 0;
+    const canHeal = !rested && player.stats.hp < player.stats.hpMax;
+    const noBenefit = !canHeal && buff === 0;
     return {
-        buff,
         disabled: rested || noBenefit,
         label: rested ? t('emberbrook-rest-used') : noBenefit ? t('emberbrook-full-health')
-            : t('emberbrook-rest', { percent: 100, gold: renderEmberbrookGold(EMBERBROOK_REST_COST) }),
+            : t('emberbrook-rest', { gold: renderEmberbrookGold(EMBERBROOK_REST_COST) }),
+        benefits: [
+            canHeal ? `<span class="emberbrook-benefit"><i class="fas fa-heart" aria-hidden="true"></i> ${t('emberbrook-rest-heal')}</span>` : '',
+            buff > 0 ? `<span class="emberbrook-benefit"><i class="ra ra-sword" aria-hidden="true"></i> ${t('emberbrook-rest-floor-atk', { value: buff })}</span>` : '',
+        ].join(''),
     };
 };
 
@@ -1111,9 +1115,14 @@ const refreshEmberbrookRestButton = () => {
     if (!isEmberbrookOpen()) return;
     const button = document.querySelector('#emberbrook-rest');
     if (!button) return;
-    const { disabled, label } = getEmberbrookRestState();
+    const { disabled, label, benefits } = getEmberbrookRestState();
     button.disabled = disabled;
     button.innerHTML = label;
+    const preview = document.querySelector('#emberbrook-rest-benefits');
+    if (preview) {
+        preview.innerHTML = benefits;
+        preview.hidden = !benefits;
+    }
 };
 
 const renderEmberbrook = () => {
@@ -1127,8 +1136,8 @@ const renderEmberbrook = () => {
             <p>${t('emberbrook-arrival')}</p>
             <div class="emberbrook-service">
                 <h3><i class="fas fa-bed" aria-hidden="true"></i> ${t('emberbrook-inn')}</h3>
-                ${rest.buff > 0 ? `<p>${renderEmberbrookRestBuff(rest.buff)}</p>` : ''}
-                <button id="emberbrook-rest" type="button" ${rest.disabled ? 'disabled' : ''}>${rest.label}</button>
+                <div id="emberbrook-rest-benefits" ${rest.benefits ? '' : 'hidden'}>${rest.benefits}</div>
+                <button id="emberbrook-rest" type="button" aria-describedby="emberbrook-rest-benefits" ${rest.disabled ? 'disabled' : ''}>${rest.label}</button>
             </div>
             <div class="emberbrook-service">
                 <h3><i class="fas fa-store" aria-hidden="true"></i> ${t('emberbrook-market')}</h3>
