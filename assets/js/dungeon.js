@@ -35,7 +35,13 @@ const createDefaultDungeonStory = () => ({
 });
 
 const createDefaultSpecialEvents = () => ({
+    // Keep the old merchant flag so existing runs can't meet the traveler twice.
     floor6WanderingShopVisited: false,
+    floor8WanderingShopVisited: false,
+    emberbrookVisited: false,
+    emberbrookRested: false,
+    emberbrookBought: false,
+    emberbrookOffer: null,
     floor13ForgeTokenMerchantVisited: false,
     // Floor on which the monarch chamber was declined (0 = never)
     monarchIgnoredFloor: 0,
@@ -61,7 +67,13 @@ let currentEvent = null;
 const BASE_DUNGEON_EVENT_INTERVAL_MS = 1000;
 const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
-const WANDERING_SHOP_FLOOR = 6;
+const EMBERBROOK_FLOOR = 5;
+const FIRST_STORY_BEAT_FLOOR = 6;
+const LEGACY_FIRST_STORY_BEAT_FLOOR = 5;
+const EMBERBROOK_REST_COST = 1000;
+const EMBERBROOK_REST_ATK_BONUS = 5;
+const MAX_FLOOR_BUFF = 25;
+const WANDERING_SHOP_FLOOR = 8;
 const WANDERING_SHOP_MIN_RARITY = 'Rare';
 const WANDERING_SHOP_COST_PER_LEVEL = 300;
 const WANDERING_SHOP_COST_MULTIPLIER = 1.5;
@@ -210,10 +222,20 @@ const applyRouteBias = (eventTypes) => {
     return eventTypes;
 };
 
+const shouldTriggerEmberbrook = () => {
+    ensureSpecialEventsState();
+    return dungeon.progress.floor === EMBERBROOK_FLOOR
+        && dungeon.progress.room === 1
+        && dungeon.action === 0
+        && !dungeon.specialEvents.emberbrookVisited
+        && isRouteChoiceNeeded();
+};
+
 const shouldTriggerWanderingShop = () => {
     ensureSpecialEventsState();
     return dungeon.progress.floor === WANDERING_SHOP_FLOOR
-        && !dungeon.specialEvents.floor6WanderingShopVisited;
+        && !dungeon.specialEvents.floor6WanderingShopVisited
+        && !dungeon.specialEvents.floor8WanderingShopVisited;
 };
 
 const shouldTriggerForgeTokenMerchant = () => {
@@ -279,7 +301,7 @@ const getBlessingCost = (blessingLevel, curseLevel) => {
 
 const getDungeonStoryBeatKey = (floor) => {
     switch (floor) {
-        case 5:
+        case FIRST_STORY_BEAT_FLOOR:
             return 'story-beat-floor-5';
         case 10:
             return 'story-beat-floor-10';
@@ -295,7 +317,10 @@ const getDungeonStoryBeatKey = (floor) => {
 const maybeAdvanceDungeonStory = () => {
     const currentFloor = dungeon.progress.floor;
     const beatKey = getDungeonStoryBeatKey(currentFloor);
-    if (!beatKey || dungeon.story.lastFloorBeat >= currentFloor) {
+    const lastFloorBeat = dungeon.story.lastFloorBeat;
+    // Older runs already saw this beat on Floor 5.
+    const sawLegacyFirstBeat = currentFloor === FIRST_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_FIRST_STORY_BEAT_FLOOR;
+    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat) {
         return;
     }
 
@@ -443,6 +468,10 @@ const getDungeonEventInterval = () => {
 const dungeonEventTick = () => {
     const now = Date.now();
 
+    if (dungeon.status.exploring && isEmberbrookOpen()) {
+        autoVisitEmberbrook();
+        return;
+    }
     if (dungeon.status.exploring && !dungeon.status.event) {
         if (now - lastDungeonEventTimestamp >= getDungeonEventInterval()) {
             lastDungeonEventTimestamp = now;
@@ -654,6 +683,10 @@ const showRouteChoiceEvent = () => {
 
 const dungeonEvent = () => {
     if (dungeon.status.exploring && !dungeon.status.event) {
+        if (shouldTriggerEmberbrook()) {
+            emberbrookEvent();
+            return;
+        }
         ensureRouteChoiceState();
         if (isRouteChoiceNeeded()) {
             showRouteChoiceEvent();
@@ -1047,10 +1080,175 @@ const goldDrop = () => {
     playerLoadStats();
 }
 
+const isEmberbrookOpen = () => dungeon.status.event && currentEvent === 'emberbrook';
+
+const getEmberbrookOffer = () => {
+    const offer = dungeon.specialEvents.emberbrookOffer;
+    const item = offer && offer.item;
+    if (!item || !Number.isSafeInteger(offer.cost) || offer.cost <= 0
+        || !['Rare', 'Epic', 'Legendary', 'Heirloom'].includes(item.rarity)
+        || !equipmentIcon(item.category) || !Number.isFinite(item.lvl) || !Number.isFinite(item.tier)
+        || !Array.isArray(item.stats) || !item.stats.every(stat => stat && typeof stat === 'object'
+            && Object.entries(stat).every(([key, value]) => EQUIPMENT_STAT_DISPLAY_ORDER.includes(key) && Number.isFinite(value)))) {
+        return null;
+    }
+    return offer;
+};
+
+const renderEmberbrookGold = amount => `<i class="fas fa-coins" style="color: #FFD700;" aria-hidden="true"></i>${nFormatter(amount)}<span class="sr-only"> ${t('gold')}</span>`;
+
+const getEmberbrookRestBuff = () => {
+    initializeFloorBuffs();
+    return Math.max(0, Math.min(EMBERBROOK_REST_ATK_BONUS, MAX_FLOOR_BUFF - dungeon.floorBuffs.atk));
+};
+
+const renderEmberbrookRestBuff = value => `${t('floor-buffs')} · <i class="ra ra-sword" aria-hidden="true"></i> ${t('attack')} +${value}%`;
+
+const getEmberbrookRestState = () => {
+    const rested = dungeon.specialEvents.emberbrookRested;
+    const buff = rested ? 0 : getEmberbrookRestBuff();
+    const canHeal = !rested && player.stats.hp < player.stats.hpMax;
+    const noBenefit = !canHeal && buff === 0;
+    return {
+        disabled: rested || noBenefit,
+        label: rested ? t('emberbrook-rest-used') : noBenefit ? t('emberbrook-full-health')
+            : t('emberbrook-rest', { gold: renderEmberbrookGold(EMBERBROOK_REST_COST) }),
+        benefits: [
+            canHeal ? `<span class="emberbrook-benefit"><i class="fas fa-heart" aria-hidden="true"></i> ${t('emberbrook-rest-heal')}</span>` : '',
+            buff > 0 ? `<span class="emberbrook-benefit"><i class="ra ra-sword" aria-hidden="true"></i> ${t('emberbrook-rest-floor-atk', { value: buff })}</span>` : '',
+        ].join(''),
+    };
+};
+
+const refreshEmberbrookRestButton = () => {
+    if (!isEmberbrookOpen()) return;
+    const button = document.querySelector('#emberbrook-rest');
+    if (!button) return;
+    const { disabled, label, benefits } = getEmberbrookRestState();
+    button.disabled = disabled;
+    button.innerHTML = label;
+    const preview = document.querySelector('#emberbrook-rest-benefits');
+    if (preview) {
+        preview.innerHTML = benefits;
+        preview.hidden = !benefits;
+    }
+};
+
+const renderEmberbrook = () => {
+    const rest = getEmberbrookRestState();
+    const offer = getEmberbrookOffer();
+    const item = offer && offer.item;
+    const preview = item ? renderEquipmentDropPanel(item, equipmentIcon(item.category)) : '';
+    return `<section class="emberbrook-panel" aria-labelledby="emberbrook-title">
+        <header class="emberbrook-banner"><h2 id="emberbrook-title">Emberbrook</h2></header>
+        <div class="emberbrook-services">
+            <p>${t('emberbrook-arrival')}</p>
+            <div class="emberbrook-service">
+                <h3><i class="fas fa-bed" aria-hidden="true"></i> ${t('emberbrook-inn')}</h3>
+                <div id="emberbrook-rest-benefits" ${rest.benefits ? '' : 'hidden'}>${rest.benefits}</div>
+                <button id="emberbrook-rest" type="button" aria-describedby="emberbrook-rest-benefits" ${rest.disabled ? 'disabled' : ''}>${rest.label}</button>
+            </div>
+            <div class="emberbrook-service">
+                <h3><i class="fas fa-store" aria-hidden="true"></i> ${t('emberbrook-market')}</h3>
+                ${preview}
+                <button id="emberbrook-buy" type="button" ${offer ? `title="${offer.cost}"` : 'disabled'}>${offer
+                    ? t('emberbrook-buy', { gold: renderEmberbrookGold(offer.cost) })
+                    : t('emberbrook-market-empty')}</button>
+            </div>
+            <button id="emberbrook-leave" type="button">${t('emberbrook-leave')} <span aria-hidden="true">&rarr;</span></button>
+        </div>
+    </section>`;
+};
+
+const restAtEmberbrook = () => {
+    if (!isEmberbrookOpen() || dungeon.specialEvents.emberbrookRested) return;
+    const healed = player.stats.hpMax - player.stats.hp;
+    const buff = getEmberbrookRestBuff();
+    if (healed <= 0 && buff === 0) return;
+    if (player.gold < EMBERBROOK_REST_COST) {
+        sfxDeny.play();
+        addDungeonLog(t('not-enough-gold'));
+        return;
+    }
+    player.gold -= EMBERBROOK_REST_COST;
+    player.stats.hp = player.stats.hpMax;
+    dungeon.specialEvents.emberbrookRested = true;
+    if (buff > 0) applyFloorBuff('atk', buff);
+    playerLoadStats();
+    const messages = [];
+    if (healed > 0) messages.push(t('emberbrook-rested', { hp: nFormatter(healed) }));
+    if (buff > 0) messages.push(renderEmberbrookRestBuff(buff));
+    addDungeonLog(messages.join('<br>'));
+    saveData();
+};
+
+const buyAtEmberbrook = () => {
+    if (!isEmberbrookOpen()) return;
+    const offer = getEmberbrookOffer();
+    if (!offer) return;
+    const { item, cost } = offer;
+    if (player.gold < cost || (!hasEmptyEquipmentSlotFor(item) && inventoryItemCount() >= getMaxInventoryItems())) {
+        sfxDeny.play();
+        addDungeonLog(t(player.gold < cost ? 'not-enough-gold' : 'inventory-full'));
+        return;
+    }
+    player.gold -= cost;
+    dungeon.specialEvents.emberbrookOffer = null;
+    dungeon.specialEvents.emberbrookBought = true;
+    sfxSell.play();
+    item.icon = equipmentIcon(item.category);
+    receiveEquipment(item);
+    const itemLabel = `<span class="${item.rarity}">${equipmentDisplayLabel(item)}</span>`;
+    addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: renderEmberbrookGold(cost) }));
+};
+
+const leaveEmberbrook = () => {
+    if (!isEmberbrookOpen()) return;
+    dungeon.specialEvents.emberbrookVisited = true;
+    dungeon.specialEvents.emberbrookOffer = null;
+    dungeon.status.event = false;
+    currentEvent = null;
+    lastDungeonEventTimestamp = Date.now();
+    sfxConfirm.play();
+    if (dungeon.status.paused) {
+        updateRestingDisplay();
+    } else {
+        dungeonAction.textContent = t('exploring');
+    }
+    saveData();
+    updateDungeonLog();
+};
+
+const autoVisitEmberbrook = () => {
+    if (!autoMode || !autoEngage) return false;
+    leaveEmberbrook();
+    return true;
+};
+
+const emberbrookEvent = () => {
+    const state = dungeon.specialEvents;
+    if (!state.emberbrookBought && !getEmberbrookOffer()) {
+        const itemLevel = getWanderingShopItemLevel();
+        state.emberbrookOffer = {
+            cost: getWanderingShopCost(itemLevel),
+            item: createEquipment(false, {
+                allowCompanionCharm: false,
+                minRarity: WANDERING_SHOP_MIN_RARITY,
+                forcedLevel: itemLevel,
+            }),
+        };
+    }
+    dungeon.status.event = true;
+    currentEvent = 'emberbrook';
+    if (autoVisitEmberbrook()) return;
+    saveData();
+    updateDungeonLog();
+};
+
 const wanderingShopEvent = () => {
     dungeon.status.event = true;
     ensureSpecialEventsState();
-    dungeon.specialEvents.floor6WanderingShopVisited = true;
+    dungeon.specialEvents.floor8WanderingShopVisited = true;
     const itemLevel = getWanderingShopItemLevel();
     const cost = getWanderingShopCost(itemLevel);
     const choices = `
@@ -1079,12 +1277,12 @@ const wanderingShopEvent = () => {
         playerLoadStats();
         dungeon.status.event = false;
         currentEvent = null;
-    }
+    };
     document.querySelector("#choice2").onclick = function () {
         ignoreEvent();
     };
     autoConfirm();
-}
+};
 
 const forgeTokenMerchantEvent = () => {
     dungeon.status.event = true;
@@ -1280,8 +1478,8 @@ const initializeFloorBuffs = () => {
 const applyFloorBuff = (statType, value) => {
     initializeFloorBuffs();
     dungeon.floorBuffs[statType] += value;
-    if (dungeon.floorBuffs[statType] > 25) {
-        dungeon.floorBuffs[statType] = 25;
+    if (dungeon.floorBuffs[statType] > MAX_FLOOR_BUFF) {
+        dungeon.floorBuffs[statType] = MAX_FLOOR_BUFF;
     }
     dungeon.floorBuffs.currentFloor = dungeon.progress.floor;
 }
@@ -1308,6 +1506,8 @@ const clearFloorBuffs = () => {
 // Displays every dungeon activity
 const updateDungeonLog = (choices, isNewEntry) => {
     let dungeonLog = document.querySelector("#dungeonLog");
+    const showEmberbrook = isEmberbrookOpen();
+    if (showEmberbrook) choices = renderEmberbrook();
     dungeonLog.innerHTML = "";
 
     // Determine log flow direction (default: bottom)
@@ -1353,6 +1553,12 @@ const updateDungeonLog = (choices, isNewEntry) => {
     }
 
     bindDungeonSellButtons();
+    if (showEmberbrook) {
+        dungeonAction.textContent = 'Emberbrook';
+        document.querySelector('#emberbrook-rest').onclick = restAtEmberbrook;
+        document.querySelector('#emberbrook-buy').onclick = buyAtEmberbrook;
+        document.querySelector('#emberbrook-leave').onclick = leaveEmberbrook;
+    }
 }
 
 // Add a log to the dungeon backlog
