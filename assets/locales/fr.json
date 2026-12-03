@@ -520,7 +520,7 @@
   "armor-fortifies": "L'armure se renforce ! (+3 % DÉF à cet étage)",
   "ignored-move-on": "Vous l'avez ignoré et avez décidé de continuer.",
   "shrine-blessings-fade": "<span class='Common'>Les bonus d'étage disparaissent au nouvel étage.</span>",
-  "emberbrook-arrival": "Vous arrivez à Emberbrook, un village paisible au 5e étage.",
+  "emberbrook-arrival": "Vous arrivez à Emberbrook, un village paisible.",
   "emberbrook-inn": "Auberge",
   "emberbrook-rest": "Se reposer · {gold}",
   "emberbrook-rest-heal": "Soin complet",

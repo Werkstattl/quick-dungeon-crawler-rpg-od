@@ -520,7 +520,7 @@
   "armor-fortifies": "鎧が強化された！ (この階でDEF+3%)",
   "ignored-move-on": "無視して先へ進むことにした。",
   "shrine-blessings-fade": "<span class='Common'>エリアのバフが新しい階で消える。</span>",
-  "emberbrook-arrival": "5階の静かな村 Emberbrook に到着した。",
+  "emberbrook-arrival": "静かな村 Emberbrook に到着した。",
   "emberbrook-inn": "宿屋",
   "emberbrook-rest": "休む · {gold}",
   "emberbrook-rest-heal": "HP全回復",

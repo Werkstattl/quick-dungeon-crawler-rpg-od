@@ -520,7 +520,7 @@
   "armor-fortifies": "เกราะแข็งแกร่งขึ้น! (+3% DEF ในชั้นนี้)",
   "ignored-move-on": "คุณข้ามมันและเดินหน้าต่อ",
   "shrine-blessings-fade": "<span class='Common'>บัฟประจำชั้นสลายไปเมื่อเข้าสู่ชั้นใหม่</span>",
-  "emberbrook-arrival": "คุณมาถึง Emberbrook หมู่บ้านอันเงียบสงบบนชั้น 5",
+  "emberbrook-arrival": "คุณมาถึง Emberbrook หมู่บ้านอันเงียบสงบ",
   "emberbrook-inn": "โรงเตี๊ยม",
   "emberbrook-rest": "พัก · {gold}",
   "emberbrook-rest-heal": "ฟื้นฟู HP เต็ม",

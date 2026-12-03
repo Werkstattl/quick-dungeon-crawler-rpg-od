@@ -562,7 +562,7 @@
   "armor-fortifies": "Haarniska vahvistuu! (+3 % DEF tässä kerroksessa)",
   "ignored-move-on": "Ohitit sen ja päätit jatkaa matkaa.",
   "shrine-blessings-fade": "<span class='Common'>Kerrosvahvistukset haihtuvat uudessa kerroksessa.</span>",
-  "emberbrook-arrival": "Saavut 5. kerroksen rauhalliseen kylään nimeltä Emberbrook.",
+  "emberbrook-arrival": "Saavut rauhalliseen kylään nimeltä Emberbrook.",
   "emberbrook-inn": "Majatalo",
   "emberbrook-rest": "Lepää · {gold}",
   "emberbrook-rest-heal": "Täysi parannus",

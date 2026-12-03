@@ -562,7 +562,7 @@
   "armor-fortifies": "कवच मजबूत हुआ! (+3% DEF इस मंजिल पर)",
   "ignored-move-on": "आपने उसे अनदेखा किया और आगे बढ़ने का फैसला किया।",
   "shrine-blessings-fade": "<span class='Common'>नई मंजिल पर मंजिल बोनस मिट जाते हैं।</span>",
-  "emberbrook-arrival": "आप पाँचवीं मंजिल के शांत गाँव Emberbrook में पहुँचते हैं।",
+  "emberbrook-arrival": "आप शांत गाँव Emberbrook में पहुँचते हैं।",
   "emberbrook-inn": "सराय",
   "emberbrook-rest": "आराम करें · {gold}",
   "emberbrook-rest-heal": "HP की पूरी बहाली",

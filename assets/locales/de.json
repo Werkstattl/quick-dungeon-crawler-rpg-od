@@ -520,7 +520,7 @@
   "armor-fortifies": "Rüstung verstärkt sich! (+3% DEF auf dieser Etage)",
   "ignored-move-on": "Du hast es ignoriert und bist weitergegangen.",
   "shrine-blessings-fade": "<span class='Common'>Etagen-Buffs verblassen auf der neuen Etage.</span>",
-  "emberbrook-arrival": "Du erreichst Emberbrook, ein ruhiges Dorf auf Etage 5.",
+  "emberbrook-arrival": "Du erreichst Emberbrook, ein ruhiges Dorf.",
   "emberbrook-inn": "Gasthaus",
   "emberbrook-rest": "Rasten · {gold}",
   "emberbrook-rest-heal": "Vollheilung",

@@ -520,7 +520,7 @@
   "armor-fortifies": "Броня міцнішає! (+3% DEF на цей поверх)",
   "ignored-move-on": "Ви ігнорували й вирішили йти далі.",
   "shrine-blessings-fade": "<span class='Common'>Бонуси поверху зникають на новому поверсі.</span>",
-  "emberbrook-arrival": "Ви прибуваєте до Emberbrook, тихого села на 5-му поверсі.",
+  "emberbrook-arrival": "Ви прибуваєте до Emberbrook, тихого села.",
   "emberbrook-inn": "Заїжджий двір",
   "emberbrook-rest": "Відпочити · {gold}",
   "emberbrook-rest-heal": "Повне відновлення здоров’я",

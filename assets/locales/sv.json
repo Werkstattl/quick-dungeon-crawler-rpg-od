@@ -562,7 +562,7 @@
   "armor-fortifies": "Rustningen förstärks! (+3% DEF på den här våningen)",
   "ignored-move-on": "Du ignorerade det och bestämde dig för att gå vidare.",
   "shrine-blessings-fade": "<span class='Common'>Våningseffekterna försvinner på den nya våningen.</span>",
-  "emberbrook-arrival": "Du kommer till Emberbrook, en lugn by på våning 5.",
+  "emberbrook-arrival": "Du kommer till Emberbrook, en lugn by.",
   "emberbrook-inn": "Värdshus",
   "emberbrook-rest": "Vila · {gold}",
   "emberbrook-rest-heal": "Full läkning",

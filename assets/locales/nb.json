@@ -562,7 +562,7 @@
   "armor-fortifies": "Rustningen forsterkes! (+3% FORSV i denne etasjen)",
   "ignored-move-on": "Du ignorerte det og bestemte deg for å gå videre.",
   "shrine-blessings-fade": "<span class='Common'>Etasjeeffektene forsvinner i den nye etasjen.</span>",
-  "emberbrook-arrival": "Du kommer til Emberbrook, en fredelig landsby i 5. etasje.",
+  "emberbrook-arrival": "Du kommer til Emberbrook, en fredelig landsby.",
   "emberbrook-inn": "Vertshus",
   "emberbrook-rest": "Hvil · {gold}",
   "emberbrook-rest-heal": "Full helbredelse",

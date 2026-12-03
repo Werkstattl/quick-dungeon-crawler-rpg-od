@@ -520,7 +520,7 @@
   "armor-fortifies": "護甲變得更堅固！（本層防禦 +3%）",
   "ignored-move-on": "你不予理會，繼續前行。",
   "shrine-blessings-fade": "<span class='Common'>進入新樓層時樓層增益已消散。</span>",
-  "emberbrook-arrival": "你來到 Emberbrook，這是位於第 5 層的一座寧靜村莊。",
+  "emberbrook-arrival": "你來到 Emberbrook，這是一座寧靜村莊。",
   "emberbrook-inn": "旅店",
   "emberbrook-rest": "休息 · {gold}",
   "emberbrook-rest-heal": "完全恢復生命值",

@@ -520,7 +520,7 @@
   "armor-fortifies": "Armor fortifies! (+3% DEF this floor)",
   "ignored-move-on": "You ignored it and decided to move on.",
   "shrine-blessings-fade": "<span class='Common'>Floor buffs fade on the new floor.</span>",
-  "emberbrook-arrival": "You arrive in Emberbrook, a quiet village on Floor 5.",
+  "emberbrook-arrival": "You arrive in Emberbrook, a quiet village.",
   "emberbrook-inn": "Inn",
   "emberbrook-rest": "Rest · {gold}",
   "emberbrook-rest-heal": "Full heal",
