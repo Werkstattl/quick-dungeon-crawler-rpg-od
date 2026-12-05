@@ -803,6 +803,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             quit.onclick = function () {
                 sfxConfirm.play();
                 // Clear out everything, send the player back to menu and clear progress.
+                setVillageMusic(false, false);
                 bgmDungeon.stop();
                 let dimDungeon = document.querySelector('#dungeon-main');
                 dimDungeon.style.filter = "brightness(100%)";
@@ -1061,6 +1062,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 <label id="auto-special-label"><input type="checkbox" id="auto-special-toggle" ${autoSpecialAbility ? 'checked' : ''}> <span data-i18n="auto-special-ability">Special Ability</span></label>
                 <label id="auto-levelup-label"><input type="checkbox" id="auto-levelup-toggle" ${autoStopLevelUp ? 'checked' : ''}> <span data-i18n="auto-mode-level-up">Stop at level-up</span></label>
                 <label id="auto-new-pet-label"><input type="checkbox" id="auto-new-pet-toggle" ${autoStopNewPet ? 'checked' : ''}> <span data-i18n="auto-mode-new-pet">Stop when a new pet is found</span></label>
+                <label><input type="checkbox" id="auto-stop-village-toggle" ${autoStopVillage ? 'checked' : ''}> <span data-i18n="auto-mode-stop-village">Stop at villages</span></label>
                 <label for="auto-stop-floor-input"><span data-i18n="auto-mode-stop-floor">Stop at floor</span> <input id="auto-stop-floor-input" type="number" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" inputmode="numeric" value="${autoStopFloor}"></label>
                 <div id="auto-levelup-priority" class="auto-levelup-priority-block">
                     <p data-i18n="auto-level-up-stats">Level-up stats</p>
@@ -1102,6 +1104,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         let autoSpecialToggle = document.querySelector('#auto-special-toggle');
         let autoLevelUpToggle = document.querySelector('#auto-levelup-toggle');
         let autoNewPetToggle = document.querySelector('#auto-new-pet-toggle');
+        let autoStopVillageToggle = document.querySelector('#auto-stop-village-toggle');
         let autoStopFloorInput = document.querySelector('#auto-stop-floor-input');
         let autoBossDoorToggle = document.querySelector('#auto-bossdoor-toggle');
         let autoMonarchToggle = document.querySelector('#auto-monarch-toggle');
@@ -1150,6 +1153,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             autoSpecialAbility = autoSpecialToggle.checked;
             autoStopLevelUp = autoLevelUpToggle.checked;
             autoStopNewPet = autoNewPetToggle.checked;
+            autoStopVillage = autoStopVillageToggle.checked;
             setAutoStopFloor(autoStopFloorInput.value);
             autoBossDoors = autoBossDoorToggle.checked;
             autoMonarch = autoMonarchToggle.checked;
@@ -1173,6 +1177,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             localStorage.setItem("autoSpecialAbility", autoSpecialAbility);
             localStorage.setItem("autoStopLevelUp", autoStopLevelUp);
             localStorage.setItem("autoStopNewPet", autoStopNewPet);
+            localStorage.setItem("autoStopVillage", autoStopVillage);
             localStorage.setItem("autoBossDoors", autoBossDoors);
             localStorage.setItem("autoMonarch", autoMonarch);
             localStorage.setItem("autoEquipBest", autoEquipBest);
@@ -2054,6 +2059,7 @@ const importData = (importedData) => {
                 }
                 player = playerImport;
                 migratePlayerEquipmentSlots();
+                setVillageMusic(false, false);
                 bgmDungeon.stop();
                 let dimDungeon = document.querySelector('#dungeon-main');
                 dimDungeon.style.filter = "brightness(100%)";

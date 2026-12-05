@@ -42,6 +42,9 @@ const createDefaultSpecialEvents = () => ({
     emberbrookRested: false,
     emberbrookBought: false,
     emberbrookOffer: null,
+    ironhavenVisited: false,
+    ironhavenRested: false,
+    ironhavenBombState: 0, // 0: for sale, 1: held, 2: used
     floor13ForgeTokenMerchantVisited: false,
     // Floor on which the monarch chamber was declined (0 = never)
     monarchIgnoredFloor: 0,
@@ -68,8 +71,12 @@ const BASE_DUNGEON_EVENT_INTERVAL_MS = 1000;
 const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
 const EMBERBROOK_FLOOR = 5;
+const IRONHAVEN_FLOOR = 10;
+const IRONHAVEN_BOMB_BASE_COST = 50000;
 const FIRST_STORY_BEAT_FLOOR = 6;
 const LEGACY_FIRST_STORY_BEAT_FLOOR = 5;
+const SECOND_STORY_BEAT_FLOOR = 11;
+const LEGACY_SECOND_STORY_BEAT_FLOOR = 10;
 const EMBERBROOK_REST_COST = 1000;
 const EMBERBROOK_REST_ATK_BONUS = 5;
 const MAX_FLOOR_BUFF = 25;
@@ -231,6 +238,15 @@ const shouldTriggerEmberbrook = () => {
         && isRouteChoiceNeeded();
 };
 
+const shouldTriggerIronhaven = () => {
+    ensureSpecialEventsState();
+    return dungeon.progress.floor === IRONHAVEN_FLOOR
+        && dungeon.progress.room === 1
+        && dungeon.action === 0
+        && !dungeon.specialEvents.ironhavenVisited
+        && isRouteChoiceNeeded();
+};
+
 const shouldTriggerWanderingShop = () => {
     ensureSpecialEventsState();
     return dungeon.progress.floor === WANDERING_SHOP_FLOOR
@@ -303,7 +319,7 @@ const getDungeonStoryBeatKey = (floor) => {
     switch (floor) {
         case FIRST_STORY_BEAT_FLOOR:
             return 'story-beat-floor-5';
-        case 10:
+        case SECOND_STORY_BEAT_FLOOR:
             return 'story-beat-floor-10';
         case 15:
             return 'story-beat-floor-15';
@@ -318,9 +334,10 @@ const maybeAdvanceDungeonStory = () => {
     const currentFloor = dungeon.progress.floor;
     const beatKey = getDungeonStoryBeatKey(currentFloor);
     const lastFloorBeat = dungeon.story.lastFloorBeat;
-    // Older runs already saw this beat on Floor 5.
+    // Older runs may have seen these beats on their original floors.
     const sawLegacyFirstBeat = currentFloor === FIRST_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_FIRST_STORY_BEAT_FLOOR;
-    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat) {
+    const sawLegacySecondBeat = currentFloor === SECOND_STORY_BEAT_FLOOR && lastFloorBeat === LEGACY_SECOND_STORY_BEAT_FLOOR;
+    if (!beatKey || lastFloorBeat >= currentFloor || sawLegacyFirstBeat || sawLegacySecondBeat) {
         return;
     }
 
@@ -468,8 +485,8 @@ const getDungeonEventInterval = () => {
 const dungeonEventTick = () => {
     const now = Date.now();
 
-    if (dungeon.status.exploring && isEmberbrookOpen()) {
-        autoVisitEmberbrook();
+    if (dungeon.status.exploring && isVillageOpen()) {
+        autoVisitVillage();
         return;
     }
     if (dungeon.status.exploring && !dungeon.status.event) {
@@ -685,6 +702,10 @@ const dungeonEvent = () => {
     if (dungeon.status.exploring && !dungeon.status.event) {
         if (shouldTriggerEmberbrook()) {
             emberbrookEvent();
+            return;
+        }
+        if (shouldTriggerIronhaven()) {
+            openVillage('ironhaven');
             return;
         }
         ensureRouteChoiceState();
@@ -1081,6 +1102,9 @@ const goldDrop = () => {
 }
 
 const isEmberbrookOpen = () => dungeon.status.event && currentEvent === 'emberbrook';
+const isIronhavenOpen = () => dungeon.status.event && currentEvent === 'ironhaven';
+const isVillageOpen = () => isEmberbrookOpen() || isIronhavenOpen();
+const getVillageRestKey = () => isIronhavenOpen() ? 'ironhavenRested' : 'emberbrookRested';
 
 const getEmberbrookOffer = () => {
     const offer = dungeon.specialEvents.emberbrookOffer;
@@ -1105,7 +1129,7 @@ const getEmberbrookRestBuff = () => {
 const renderEmberbrookRestBuff = value => `${t('floor-buffs')} · <i class="ra ra-sword" aria-hidden="true"></i> ${t('attack')} +${value}%`;
 
 const getEmberbrookRestState = () => {
-    const rested = dungeon.specialEvents.emberbrookRested;
+    const rested = dungeon.specialEvents[getVillageRestKey()];
     const buff = rested ? 0 : getEmberbrookRestBuff();
     const canHeal = !rested && player.stats.hp < player.stats.hpMax;
     const noBenefit = !canHeal && buff === 0;
@@ -1121,7 +1145,7 @@ const getEmberbrookRestState = () => {
 };
 
 const refreshEmberbrookRestButton = () => {
-    if (!isEmberbrookOpen()) return;
+    if (!isVillageOpen()) return;
     const button = document.querySelector('#emberbrook-rest');
     if (!button) return;
     const { disabled, label, benefits } = getEmberbrookRestState();
@@ -1134,34 +1158,37 @@ const refreshEmberbrookRestButton = () => {
     }
 };
 
-const renderEmberbrook = () => {
+const renderVillage = () => {
+    const ironhaven = isIronhavenOpen();
     const rest = getEmberbrookRestState();
-    const offer = getEmberbrookOffer();
+    const offer = ironhaven ? null : getEmberbrookOffer();
     const item = offer && offer.item;
     const preview = item ? renderEquipmentDropPanel(item, equipmentIcon(item.category)) : '';
     return `<section class="emberbrook-panel" aria-labelledby="emberbrook-title">
-        <header class="emberbrook-banner"><h2 id="emberbrook-title">Emberbrook</h2></header>
+        <header class="emberbrook-banner${ironhaven ? ' ironhaven-banner' : ''}"><h2 id="emberbrook-title">${ironhaven ? 'Ironhaven' : 'Emberbrook'}</h2></header>
         <div class="emberbrook-services">
-            <p>${t('emberbrook-arrival')}</p>
+            <p>${t(ironhaven ? 'ironhaven-arrival' : 'emberbrook-arrival')}</p>
             <div class="emberbrook-service">
                 <h3><i class="fas fa-bed" aria-hidden="true"></i> ${t('emberbrook-inn')}</h3>
                 <div id="emberbrook-rest-benefits" ${rest.benefits ? '' : 'hidden'}>${rest.benefits}</div>
                 <button id="emberbrook-rest" type="button" aria-describedby="emberbrook-rest-benefits" ${rest.disabled ? 'disabled' : ''}>${rest.label}</button>
             </div>
-            <div class="emberbrook-service">
+            ${ironhaven ? renderIronhavenAlchemist() : `<div class="emberbrook-service">
                 <h3><i class="fas fa-store" aria-hidden="true"></i> ${t('emberbrook-market')}</h3>
                 ${preview}
                 <button id="emberbrook-buy" type="button" ${offer ? `title="${offer.cost}"` : 'disabled'}>${offer
                     ? t('emberbrook-buy', { gold: renderEmberbrookGold(offer.cost) })
                     : t('emberbrook-market-empty')}</button>
-            </div>
+            </div>`}
             <button id="emberbrook-leave" type="button">${t('emberbrook-leave')} <span aria-hidden="true">&rarr;</span></button>
         </div>
     </section>`;
 };
 
-const restAtEmberbrook = () => {
-    if (!isEmberbrookOpen() || dungeon.specialEvents.emberbrookRested) return;
+const restAtVillage = () => {
+    if (!isVillageOpen()) return;
+    const restKey = getVillageRestKey();
+    if (dungeon.specialEvents[restKey]) return;
     const healed = player.stats.hpMax - player.stats.hp;
     const buff = getEmberbrookRestBuff();
     if (healed <= 0 && buff === 0) return;
@@ -1172,7 +1199,7 @@ const restAtEmberbrook = () => {
     }
     player.gold -= EMBERBROOK_REST_COST;
     player.stats.hp = player.stats.hpMax;
-    dungeon.specialEvents.emberbrookRested = true;
+    dungeon.specialEvents[restKey] = true;
     if (buff > 0) applyFloorBuff('atk', buff);
     playerLoadStats();
     const messages = [];
@@ -1202,13 +1229,49 @@ const buyAtEmberbrook = () => {
     addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: renderEmberbrookGold(cost) }));
 };
 
-const leaveEmberbrook = () => {
-    if (!isEmberbrookOpen()) return;
-    dungeon.specialEvents.emberbrookVisited = true;
-    dungeon.specialEvents.emberbrookOffer = null;
+const getIronhavenBombCost = curseLevel => IRONHAVEN_BOMB_BASE_COST * Math.pow(2, clampCurseLevel(curseLevel) - MIN_CURSE_LEVEL);
+
+const renderIronhavenAlchemist = () => {
+    const sold = dungeon.specialEvents.ironhavenBombState !== 0;
+    const price = renderEmberbrookGold(getIronhavenBombCost(player.selectedCurseLevel));
+    return `<div class="emberbrook-service">
+        <h3><i class="fas fa-flask" aria-hidden="true"></i> ${t('ironhaven-alchemist')}</h3>
+        <div class="primary-panel ironhaven-stock">
+            <strong><i class="fas fa-bomb" aria-hidden="true"></i> ${t('ironhaven-bomb')}</strong>
+            <p>${t('ironhaven-bomb-effect', { percent: IRONHAVEN_BOMB_DAMAGE_PERCENT })}</p>
+        </div>
+        <button id="ironhaven-buy" type="button" ${sold ? 'disabled' : ''}>${sold ? t('ironhaven-bomb-sold') : t('ironhaven-bomb-buy', { gold: price })}</button>
+    </div>`;
+};
+
+const buyIronhavenBomb = () => {
+    if (!isIronhavenOpen() || dungeon.specialEvents.ironhavenBombState !== 0) return;
+    const cost = getIronhavenBombCost(player.selectedCurseLevel);
+    if (player.gold < cost) {
+        sfxDeny.play();
+        addDungeonLog(t('not-enough-gold'));
+        return;
+    }
+    player.gold -= cost;
+    dungeon.specialEvents.ironhavenBombState = 1;
+    sfxSell.play();
+    playerLoadStats();
+    addDungeonLog(t('ironhaven-bomb-bought', { gold: renderEmberbrookGold(cost) }));
+    saveData();
+};
+
+const leaveVillage = () => {
+    if (!isVillageOpen()) return;
+    if (isIronhavenOpen()) {
+        dungeon.specialEvents.ironhavenVisited = true;
+    } else {
+        dungeon.specialEvents.emberbrookVisited = true;
+        dungeon.specialEvents.emberbrookOffer = null;
+    }
     dungeon.status.event = false;
     currentEvent = null;
     lastDungeonEventTimestamp = Date.now();
+    setVillageMusic(false);
     sfxConfirm.play();
     if (dungeon.status.paused) {
         updateRestingDisplay();
@@ -1219,10 +1282,22 @@ const leaveEmberbrook = () => {
     updateDungeonLog();
 };
 
-const autoVisitEmberbrook = () => {
+const autoVisitVillage = () => {
     if (!autoMode || !autoEngage) return false;
-    leaveEmberbrook();
+    leaveVillage();
     return true;
+};
+
+const openVillage = event => {
+    dungeon.status.event = true;
+    currentEvent = event;
+    if (autoMode && typeof autoStopVillage !== 'undefined' && autoStopVillage) {
+        setAutoModeEnabled(false);
+        if (!dungeon.status.paused) dungeonStartPause();
+    } else if (autoVisitVillage()) return;
+    setVillageMusic(true);
+    saveData();
+    updateDungeonLog();
 };
 
 const emberbrookEvent = () => {
@@ -1238,11 +1313,7 @@ const emberbrookEvent = () => {
             }),
         };
     }
-    dungeon.status.event = true;
-    currentEvent = 'emberbrook';
-    if (autoVisitEmberbrook()) return;
-    saveData();
-    updateDungeonLog();
+    openVillage('emberbrook');
 };
 
 const wanderingShopEvent = () => {
@@ -1506,8 +1577,8 @@ const clearFloorBuffs = () => {
 // Displays every dungeon activity
 const updateDungeonLog = (choices, isNewEntry) => {
     let dungeonLog = document.querySelector("#dungeonLog");
-    const showEmberbrook = isEmberbrookOpen();
-    if (showEmberbrook) choices = renderEmberbrook();
+    const showVillage = isVillageOpen();
+    if (showVillage) choices = renderVillage();
     dungeonLog.innerHTML = "";
 
     // Determine log flow direction (default: bottom)
@@ -1553,11 +1624,12 @@ const updateDungeonLog = (choices, isNewEntry) => {
     }
 
     bindDungeonSellButtons();
-    if (showEmberbrook) {
-        dungeonAction.textContent = 'Emberbrook';
-        document.querySelector('#emberbrook-rest').onclick = restAtEmberbrook;
-        document.querySelector('#emberbrook-buy').onclick = buyAtEmberbrook;
-        document.querySelector('#emberbrook-leave').onclick = leaveEmberbrook;
+    if (showVillage) {
+        const ironhaven = isIronhavenOpen();
+        dungeonAction.textContent = ironhaven ? 'Ironhaven' : 'Emberbrook';
+        document.querySelector('#emberbrook-rest').onclick = restAtVillage;
+        document.querySelector(ironhaven ? '#ironhaven-buy' : '#emberbrook-buy').onclick = ironhaven ? buyIronhavenBomb : buyAtEmberbrook;
+        document.querySelector('#emberbrook-leave').onclick = leaveVillage;
     }
 }
 

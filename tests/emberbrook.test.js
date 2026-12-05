@@ -10,20 +10,21 @@ const formatter = utility.match(/const nFormatter = \(num\) => \{[\s\S]+?\n\}/)[
 
 function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     const sound = { play() {} };
-    const buttons = Object.fromEntries(['rest', 'buy', 'leave'].map(action => [action, {}]));
+    const buttons = Object.fromEntries(['rest', 'buy', 'leave', 'bomb'].map(action => [action, {}]));
     const log = { entries: [], querySelectorAll: () => [], appendChild(node) { this.entries.push(node); } };
     Object.defineProperty(log, 'innerHTML', { set() { this.entries = []; } });
     const offer = { category: 'Sword', lvl: 25, tier: 1, rarity: 'Rare', stats: [{ atk: 123 }], icon: '<i></i>' };
-    const calls = { rolls: 0, items: [] };
+    const calls = { rolls: 0, items: [], music: [] };
     const context = vm.createContext({
         document: {
-            querySelector: selector => selector === '#dungeonLog' ? log : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
+            querySelector: selector => selector === '#dungeonLog' ? log : selector === '#ironhaven-buy' ? buttons.bomb : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
             createElement: () => ({}),
         },
         localStorage: { getItem: () => null },
         player: { selectedCurseLevel: 1, lvl: 15, gold: 30000, stats: { hp: 200, hpMax: 1000 } },
         t: (key, vars = {}) => `${key} ${Object.values(vars).join(' ')}`,
         autoMode: auto, autoEngage: auto,
+        setVillageMusic: active => calls.music.push(active),
         forgeUnlocked: false,
         autoConfirm() {},
         playerLoadStats() {},
@@ -49,6 +50,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         sfxSell: sound, sfxConfirm: sound, sfxDeny: sound,
     });
     const run = code => vm.runInContext(code, context);
+    run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
     run(formatter);
     run(source);
     Object.assign(run('dungeon.progress'), { floor, room });
@@ -56,6 +58,20 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     run('dungeon.specialEvents = ' + JSON.stringify(specialEvents));
     return { run, buttons, player: context.player, offer, calls, markup: () => log.entries.map(node => node.innerHTML).join('\n') };
 }
+
+test('both villages switch music for the visit, without switching when auto-skipped', () => {
+    for (const floor of [5, 10]) {
+        const visit = game({ floor });
+        visit.run('dungeonEvent(); updateDungeonLog()');
+        assert.deepEqual(visit.calls.music, [true]);
+        visit.buttons.leave.onclick();
+        assert.deepEqual(visit.calls.music, [true, false]);
+
+        const skip = game({ floor, auto: true });
+        skip.run('dungeonEvent()');
+        assert.deepEqual(skip.calls.music, [false]);
+    }
+});
 
 test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipped', () => {
     const g = game();
@@ -74,6 +90,70 @@ test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipp
     assert.equal(game({ room: 2 }).run('shouldTriggerEmberbrook()'), false);
 });
 
+test('Ironhaven opens once before route selection on Floor 10 with its own inn and alchemist', () => {
+    const g = game({ floor: 10, specialEvents: { emberbrookRested: true } });
+    g.run('dungeonEvent()');
+    assert.equal(g.run('currentEvent'), 'ironhaven');
+    assert.match(g.markup(), /ironhaven-alchemist/);
+    assert.match(g.markup(), /ironhaven-bomb-effect 40/);
+    assert.doesNotMatch(g.markup(), /emberbrook-market/);
+    g.buttons.rest.onclick();
+    assert.equal(g.player.stats.hp, 1000);
+    assert.equal(g.run('dungeon.floorBuffs.atk'), 5);
+    assert.equal(g.run('dungeon.specialEvents.ironhavenRested'), true);
+    g.buttons.leave.onclick();
+    g.run('dungeonEvent()');
+    assert.equal(g.run('currentEvent'), 'routeChoice');
+});
+
+test('the Ironhaven bomb is sold once, survives reopening, and resets with the run', () => {
+    const g = game({ floor: 10 });
+    g.player.gold = 49999;
+    g.run('dungeonEvent()');
+    g.buttons.bomb.onclick();
+    assert.equal(g.player.gold, 49999);
+    assert.equal(g.run('dungeon.specialEvents.ironhavenBombState'), 0);
+    g.player.gold = 50000;
+    g.buttons.bomb.onclick();
+    g.buttons.bomb.onclick();
+    assert.equal(g.player.gold, 0);
+    assert.match(g.markup(), /ironhaven-bomb-sold/);
+    const reload = game({ floor: 10, specialEvents: JSON.parse(g.run('JSON.stringify(dungeon.specialEvents)')) });
+    reload.run('dungeonEvent()');
+    reload.buttons.bomb.onclick();
+    assert.equal(reload.player.gold, 30000);
+    assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 1);
+    reload.run('resetSpecialEvents()');
+    assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 0);
+});
+
+test('Ironhaven displays and charges double the bomb price for each Curse level', () => {
+    for (const [curse, price, label] of [[1, 50000, '50k'], [2, 100000, '100k'], [3, 200000, '200k'], [4, 400000, '400k'], [15, 819200000, '819.2M']]) {
+        const g = game({ floor: 10 });
+        g.player.selectedCurseLevel = curse;
+        g.player.gold = price;
+        g.run('dungeonEvent()');
+        assert.ok(g.markup().includes(`</i>${label}<span`));
+        g.buttons.bomb.onclick();
+        assert.equal(g.player.gold, 0);
+        assert.ok(g.markup().includes(`ironhaven-bomb-bought <i`));
+        assert.ok(g.markup().includes(`</i>${label}<span`));
+    }
+});
+
+test('Auto Engage skips Ironhaven and an established Floor 10 route is not interrupted', () => {
+    const auto = game({ floor: 10, auto: true });
+    auto.run('dungeonEvent()');
+    assert.equal(auto.player.gold, 30000);
+    assert.equal(auto.run('dungeon.specialEvents.ironhavenBombState'), 0);
+    assert.equal(auto.run('dungeon.specialEvents.ironhavenVisited'), true);
+    const legacy = game({ floor: 10 });
+    legacy.run('dungeon.routeChoice = { floor: 10, selected: "balanced" }');
+    assert.equal(legacy.run('shouldTriggerIronhaven()'), false);
+    assert.equal(game({ floor: 9 }).run('shouldTriggerIronhaven()'), false);
+    assert.equal(game({ floor: 10, room: 2 }).run('shouldTriggerIronhaven()'), false);
+});
+
 test('the first story beat appears on Floor 6, not Floor 5', () => {
     const g = game();
     g.run('maybeAdvanceDungeonStory()');
@@ -90,8 +170,23 @@ test('a save that saw the old Floor 5 story beat does not advance it again on Fl
     assert.doesNotMatch(g.markup(), /storyBeatLog/);
     assert.equal(g.run('dungeon.story.phase'), 1);
     g.run('dungeon.progress.floor = 10; maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /story-beat-floor-10/);
+    assert.equal(g.run('dungeon.story.phase'), 1);
+    g.run('dungeon.progress.floor = 11; maybeAdvanceDungeonStory(); maybeAdvanceDungeonStory()');
     assert.match(g.markup(), /story-beat-floor-10/);
+    assert.equal((g.markup().match(/story-beat-floor-10/g) || []).length, 1);
     assert.equal(g.run('dungeon.story.phase'), 2);
+});
+
+test('a save that saw the slow pulse on Floor 10 does not see it again on Floor 11', () => {
+    const g = game({ floor: 11 });
+    g.run('dungeon.story.phase = 2; dungeon.story.lastFloorBeat = 10; maybeAdvanceDungeonStory()');
+    assert.doesNotMatch(g.markup(), /storyBeatLog/);
+    assert.equal(g.run('dungeon.story.phase'), 2);
+    g.run('dungeon.progress.floor = 15; maybeAdvanceDungeonStory()');
+    assert.match(g.markup(), /story-beat-floor-15/);
+    assert.equal(g.run('dungeon.story.phase'), 3);
+    assert.equal(g.run('dungeon.story.monarchUnlocked'), false);
 });
 
 test('the inn charges exactly 1k gold to fully heal and grant the floor buff once', () => {

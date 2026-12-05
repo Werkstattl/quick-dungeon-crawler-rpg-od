@@ -1,0 +1,139 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '../assets/js/combat.js'), 'utf8');
+
+const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affixes = [] } = {}) => {
+    const nodes = new Map();
+    const makeNode = (id) => ({
+        style: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
+        addEventListener(event, callback) { this[event] = callback; },
+        remove() { nodes.delete(id); },
+    });
+    const combatPanel = {
+        ...makeNode('combatPanel'),
+        set innerHTML(html) {
+            for (const id of nodes.keys()) {
+                if (id !== 'combatPanel') nodes.delete(id);
+            }
+            for (const [, id] of html.matchAll(/id="([^"]+)"/g)) nodes.set(id, makeNode(id));
+        },
+    };
+    nodes.set('combatPanel', combatPanel);
+    const sound = { play() {}, pause() {}, stop() {} };
+    const dealt = [], saves = [], timers = [], claims = [];
+    const context = vm.createContext({
+        document: {
+            addEventListener() {}, getElementById: () => null,
+            querySelector: (selector) => nodes.get(selector.slice(1)) || null,
+        },
+        player: { inCombat: false, selectedClass: 'Scout', kills: 0, deaths: 0, gold: 0, stats: { hp: 100, hpMax: 100 } },
+        enemy: {
+            id: 1, condition, affixes, type: 'Normal', image: { name: 'enemy' },
+            stats: { hp, hpMax, atk: 100, atkSpd: 1 }, rewards: { gold: 5, exp: 10 },
+        },
+        dungeon: { specialEvents: { ironhavenBombState: state }, statistics: { kills: 0 }, status: {}, progress: {} },
+        autoMode: true, autoSpecialAbility: true, autoAttack: false,
+        activeCompanion: null, bgmDungeon: sound, sfxEncounter: sound, sfxCombatEnd: sound, sfxUnpause: sound,
+        getBaseEnemyName: () => 'Enemy', getDisplayEnemyName: () => 'Enemy',
+        normalizeAffixList: (list) => list, enemyHasAffix: (list, id) => list.includes(id),
+        getAffixName: String, getAffixDescription: String,
+        AFFIX_VOLATILE_PLAYER_HP_PCT: 0.1,
+        t: (key, params) => key === 'ironhaven-bomb-hit' ? `${key}:${params.damage}` : key,
+        nFormatter: String, applyForgeMembershipGoldBonus: (gold) => gold,
+        playerLoadStats() {}, enemyLoadStats() {}, playerExpGain() {},
+        autoClaim: () => claims.push(true),
+        recordRunDamageDealt: (damage) => dealt.push(damage),
+        saveData() {
+            saves.push({
+                state: context.dungeon.specialEvents.ironhavenBombState,
+                hp: context.enemy.stats.hp,
+                phase: context.enemy.phase.index,
+                inCombat: context.player.inCombat,
+            });
+        },
+        setTimeout: (callback, delay) => timers.push({ callback, delay }), clearTimeout() {},
+        setInterval: () => 1, clearInterval() {},
+    });
+    context.window = { setTimeout: context.setTimeout };
+    const run = (code) => vm.runInContext(code, context);
+    run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
+    run(source);
+    run('showCombatInfo(); startCombat(bgmDungeon)');
+    return { run, ...context, dealt, saves, timers, claims, bombButton: () => nodes.get('ironhaven-bomb-btn') };
+};
+
+test('only an available bomb renders; combat start and Auto Mode do not spend it', () => {
+    for (const state of [0, 2, null, '1']) assert.equal(setup({ state }).bombButton(), undefined);
+    const fight = setup();
+    assert.ok(fight.bombButton(), 'fresh combat should render the available bomb');
+    fight.timers.find(({ delay }) => delay === 200).callback(); // Ready the player.
+    fight.timers.at(-1).callback(); // Auto Mode uses Scout's special instead.
+    assert.ok(fight.run('scoutDodgeReady'));
+    assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
+    assert.equal(fight.enemy.stats.hp, 101);
+    assert.deepEqual(fight.saves, []);
+});
+
+test('manual bomb spends once, rounds down max-HP damage, and persists the resulting combat', () => {
+    const fight = setup({ hp: 80 });
+    const button = fight.bombButton();
+    assert.ok(button);
+    button.click();
+    assert.equal(fight.enemy.stats.hp, 40);
+    assert.deepEqual(fight.dealt, [40]);
+    assert.equal(fight.run('combatBacklog[0]'), 'ironhaven-bomb-hit:40');
+    assert.deepEqual(fight.saves, [{ state: 2, hp: 40, phase: 0, inCombat: true }]);
+    assert.equal(fight.bombButton(), undefined);
+    button.click(); // Even dispatch through a retained reference cannot spend again.
+    assert.deepEqual(fight.dealt, [40]);
+    assert.equal(fight.saves.length, 1);
+    fight.run('showCombatInfo()');
+    assert.equal(fight.bombButton(), undefined);
+});
+
+test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () => {
+    for (const [condition, phase] of [['guardian', 1], ['sboss', 2]]) {
+        const fight = setup({ condition, hpMax: 100, hp: 65 });
+        fight.bombButton().click();
+        assert.deepEqual(fight.saves, [{ state: 2, hp: 25, phase, inCombat: true }]);
+        assert.match(fight.run('combatBacklog[1]'), /enemy-boss-enrage/);
+    }
+});
+
+test('a lethal Guardian bomb awards normal victory without triggering a phase', () => {
+    const fight = setup({ condition: 'guardian', hp: 10 });
+    fight.bombButton().click();
+    assert.deepEqual(fight.dealt, [10], 'only actual HP lost counts as damage');
+    assert.equal(fight.player.kills, 1);
+    assert.equal(fight.player.gold, 5);
+    assert.equal(fight.dungeon.statistics.bossesDefeated, 1);
+    assert.deepEqual(fight.claims, [true]);
+    assert.deepEqual(fight.saves, [{ state: 2, hp: 0, phase: 0, inCombat: false }]);
+});
+
+test('minimum one damage can kill a one-HP enemy, preserving Volatile death ordering', () => {
+    const fight = setup({ hpMax: 1, affixes: ['volatile'] });
+    fight.player.stats.hp = 5;
+    fight.bombButton().click();
+    assert.deepEqual(fight.dealt, [1]);
+    assert.equal(fight.player.deaths, 1);
+    assert.equal(fight.player.kills, 0);
+    assert.deepEqual(fight.claims, []);
+    assert.deepEqual(fight.saves, [{ state: 2, hp: 0, phase: 0, inCombat: false }]);
+});
+
+test('paused and ended combat cannot spend a bomb', () => {
+    const fight = setup();
+    const button = fight.bombButton();
+    fight.run('pauseCombatTimers()');
+    button.click();
+    fight.run('endCombat()');
+    assert.equal(fight.bombButton(), undefined);
+    button.click();
+    assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
+    assert.deepEqual(fight.saves, []);
+});
