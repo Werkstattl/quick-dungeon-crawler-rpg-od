@@ -808,6 +808,7 @@
   "toggle-auto-mode": "Toggle auto mode",
   "open-forge": "Open forge",
   "close-inventory": "Close inventory",
+  "resize-panel": "Resize panel",
   "close-stats": "Close stats",
   "forge-mode": "Forge mode",
   "sort-by": "Sort by",

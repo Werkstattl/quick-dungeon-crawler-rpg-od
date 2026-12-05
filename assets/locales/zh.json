@@ -808,6 +808,7 @@
   "toggle-auto-mode": "切换自动模式",
   "open-forge": "打开锻造所",
   "close-inventory": "关闭背包",
+  "resize-panel": "调整面板大小",
   "close-stats": "关闭属性面板",
   "forge-mode": "锻造模式",
   "sort-by": "排序依据",

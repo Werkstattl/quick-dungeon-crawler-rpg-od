@@ -781,6 +781,7 @@
   "toggle-auto-mode": "Slå automatisk tilstand til eller fra",
   "open-forge": "Åbn smedjen",
   "close-inventory": "Luk inventaret",
+  "resize-panel": "Tilpas panelets størrelse",
   "close-stats": "Luk egenskaber",
   "forge-mode": "Smedetilstand",
   "sort-by": "Sortér efter",

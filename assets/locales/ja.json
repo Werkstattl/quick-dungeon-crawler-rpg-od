@@ -808,6 +808,7 @@
   "toggle-auto-mode": "オートモードを切り替える",
   "open-forge": "鍛冶場を開く",
   "close-inventory": "インベントリを閉じる",
+  "resize-panel": "パネルのサイズを変更",
   "close-stats": "ステータスを閉じる",
   "forge-mode": "鍛冶モード",
   "sort-by": "並べ替えの基準",

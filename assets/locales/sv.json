@@ -781,6 +781,7 @@
   "toggle-auto-mode": "Slå på eller av automatiskt läge",
   "open-forge": "Öppna smedjan",
   "close-inventory": "Stäng förrådet",
+  "resize-panel": "Ändra panelens storlek",
   "close-stats": "Stäng egenskaper",
   "forge-mode": "Smidesläge",
   "sort-by": "Sortera efter",

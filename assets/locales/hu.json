@@ -808,6 +808,7 @@
   "toggle-auto-mode": "Automatikus mód be- vagy kikapcsolása",
   "open-forge": "Kovácsműhely megnyitása",
   "close-inventory": "Hátizsák bezárása",
+  "resize-panel": "Panel átméretezése",
   "close-stats": "Tulajdonságok bezárása",
   "forge-mode": "Kovácsolási mód",
   "sort-by": "Rendezési szempont",

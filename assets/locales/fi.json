@@ -808,6 +808,7 @@
   "toggle-auto-mode": "Kytke automaattitila päälle tai pois",
   "open-forge": "Avaa paja",
   "close-inventory": "Sulje tavaraluettelo",
+  "resize-panel": "Muuta paneelin kokoa",
   "close-stats": "Sulje ominaisuudet",
   "forge-mode": "Pajan tila",
   "sort-by": "Lajitteluperuste",

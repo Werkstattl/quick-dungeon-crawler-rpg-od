@@ -2528,6 +2528,42 @@ header button i {
     margin: 0.1rem 0;
 }
 
+/* Panel resize handles */
+.panel-resizer {
+    position: relative;
+    flex-shrink: 0;
+    height: 1.1rem;
+    margin: -0.3rem 0.5rem -0.2rem;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.panel-resizer::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.5rem;
+    height: 0.22rem;
+    border-radius: 999px;
+    background-color: var(--border-soft);
+    transform: translate(-50%, -50%);
+    transition: background-color 0.2s, width 0.2s;
+}
+
+.panel-resizer:hover::before,
+.panel-resizer:focus::before,
+.panel-resizer.dragging::before {
+    width: 4rem;
+    background-color: var(--accent);
+}
+
+/* A capped panel scrolls its boxes instead of clipping them */
+.stat-panel.panel-resized .box {
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
 /* Advanced stats collapsible */
 .stat-panel details.advanced-stats {
     margin-top: 0.2rem;
