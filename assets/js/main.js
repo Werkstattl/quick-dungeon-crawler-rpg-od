@@ -803,6 +803,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             quit.onclick = function () {
                 sfxConfirm.play();
                 // Clear out everything, send the player back to menu and clear progress.
+                setVillageMusic(false, false);
                 bgmDungeon.stop();
                 let dimDungeon = document.querySelector('#dungeon-main');
                 dimDungeon.style.filter = "brightness(100%)";
@@ -2058,6 +2059,7 @@ const importData = (importedData) => {
                 }
                 player = playerImport;
                 migratePlayerEquipmentSlots();
+                setVillageMusic(false, false);
                 bgmDungeon.stop();
                 let dimDungeon = document.querySelector('#dungeon-main');
                 dimDungeon.style.filter = "brightness(100%)";

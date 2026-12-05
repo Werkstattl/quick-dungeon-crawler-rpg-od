@@ -54,6 +54,7 @@ const createContext = (storage = new Map()) => {
         menuModalElement: element('#menu'),
         sfxOpen: { play() {} }, sfxConfirm: { play() {} },
         sfxDecline: { play() {} }, sfxDeny: { play() {} }, bgmDungeon: { stop() {} },
+        setVillageMusic() {},
         t: key => key, runLoad() {}, saveCompanions() {},
         normalizePlayerCurseProgress() {}, clampCurseLevel: value => value,
         getEnemyScalingFromCurseLevel: value => value,

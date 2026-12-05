@@ -58,6 +58,8 @@ const applyFontSize = () => {
 let bgmDungeon;
 let bgmBattleMain;
 let bgmBattleBoss;
+let bgmVillage;
+let villageMusicActive = false;
 
 // SFX
 let sfxEncounter;
@@ -119,6 +121,7 @@ const setVolume = () => {
         bgmDungeon = createBackgroundMusic('dungeon');
         bgmBattleMain = createBackgroundMusic('battle_main');
         bgmBattleBoss = createBackgroundMusic('battle_boss');
+        bgmVillage = createBackgroundMusic('village');
 
         const effect = file => new Howl({
             src: [`./assets/sfx/${file}.webm`],
@@ -142,7 +145,7 @@ const setVolume = () => {
         sfxBuff = effect('buff');
     }
 
-    [bgmDungeon, bgmBattleMain, bgmBattleBoss].forEach(sound => {
+    [bgmDungeon, bgmBattleMain, bgmBattleBoss, bgmVillage].forEach(sound => {
         // Unused tracks pick up the latest volume on first play. Avoid queuing
         // a volume command for every settings change before they are loaded.
         if (sound.state() !== 'unloaded') sound.volume(volume.bgm * volume.master);
@@ -152,6 +155,18 @@ const setVolume = () => {
         sfxPause, sfxUnpause, sfxSell, sfxItem, sfxBuff].forEach(sound => {
         sound.volume(volume.sfx * volume.master);
     });
+};
+
+const setVillageMusic = (active, resumeDungeon = true) => {
+    if (villageMusicActive === active) return;
+    villageMusicActive = active;
+    if (active) {
+        bgmDungeon.pause();
+        bgmVillage.play();
+    } else {
+        bgmVillage.stop();
+        if (resumeDungeon) bgmDungeon.play();
+    }
 };
 
 document.querySelector("#title-screen").addEventListener("click", function () {

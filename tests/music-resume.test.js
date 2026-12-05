@@ -67,6 +67,36 @@ test('the shipped HTML5 player resumes its paused position without seeking the s
     game.run('Howler.unload()');
 });
 
+test('the village loop pauses and resumes the same dungeon stream, and an unopened visit leaves it alone', async () => {
+    const game = setup();
+    game.run('setVolume(); bgmDungeon.play(); setVillageMusic(false)');
+    await settle();
+    assert.equal(game.run('bgmVillage.state()'), 'unloaded');
+    const node = game.run('bgmDungeon._sounds[0]._node');
+    node.time = 17;
+    game.run('setVillageMusic(true); setVillageMusic(true)');
+    await settle();
+    assert.equal(node.paused, true);
+    const pausedAt = node.currentTime;
+    assert.equal(game.run('bgmVillage.playing() && bgmVillage.loop()'), true);
+    assert.match(game.run('bgmVillage._src'), /\/village\.webm$/);
+    assert.equal(game.run('bgmVillage._sounds.length'), 1);
+    assert.equal(game.run('volume.bgm = 0.25; volume.master = 0.5; setVolume(); bgmVillage.volume()'), 0.125);
+    game.run('setVillageMusic(false)');
+    await settle();
+    assert.equal(game.run('bgmVillage.playing()'), false);
+    assert.equal(node.paused, false);
+    assert.equal(node.currentTime, pausedAt);
+    assert.deepEqual(node.seekWrites, []);
+
+    game.run('setVillageMusic(true)');
+    await settle();
+    game.run('setVillageMusic(false, false); bgmDungeon.stop()');
+    await settle();
+    assert.equal(game.run('bgmDungeon.playing() || bgmVillage.playing()'), false);
+    game.run('Howler.unload()');
+});
+
 test('repeated play requests and combat transitions keep one music voice and position', async () => {
     const game = setup();
     const id = game.run('setVolume(); bgmDungeon.play()');

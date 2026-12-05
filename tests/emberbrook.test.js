@@ -14,7 +14,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     const log = { entries: [], querySelectorAll: () => [], appendChild(node) { this.entries.push(node); } };
     Object.defineProperty(log, 'innerHTML', { set() { this.entries = []; } });
     const offer = { category: 'Sword', lvl: 25, tier: 1, rarity: 'Rare', stats: [{ atk: 123 }], icon: '<i></i>' };
-    const calls = { rolls: 0, items: [] };
+    const calls = { rolls: 0, items: [], music: [] };
     const context = vm.createContext({
         document: {
             querySelector: selector => selector === '#dungeonLog' ? log : selector === '#ironhaven-buy' ? buttons.bomb : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
@@ -24,6 +24,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         player: { selectedCurseLevel: 1, lvl: 15, gold: 30000, stats: { hp: 200, hpMax: 1000 } },
         t: (key, vars = {}) => `${key} ${Object.values(vars).join(' ')}`,
         autoMode: auto, autoEngage: auto,
+        setVillageMusic: active => calls.music.push(active),
         forgeUnlocked: false,
         autoConfirm() {},
         playerLoadStats() {},
@@ -57,6 +58,20 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     run('dungeon.specialEvents = ' + JSON.stringify(specialEvents));
     return { run, buttons, player: context.player, offer, calls, markup: () => log.entries.map(node => node.innerHTML).join('\n') };
 }
+
+test('both villages switch music for the visit, without switching when auto-skipped', () => {
+    for (const floor of [5, 10]) {
+        const visit = game({ floor });
+        visit.run('dungeonEvent(); updateDungeonLog()');
+        assert.deepEqual(visit.calls.music, [true]);
+        visit.buttons.leave.onclick();
+        assert.deepEqual(visit.calls.music, [true, false]);
+
+        const skip = game({ floor, auto: true });
+        skip.run('dungeonEvent()');
+        assert.deepEqual(skip.calls.music, [false]);
+    }
+});
 
 test('Emberbrook opens before route selection on Floor 5 Room 1 and can be skipped', () => {
     const g = game();

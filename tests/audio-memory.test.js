@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('assets/js/music.js', 'utf8');
-const musicNames = ['bgmDungeon', 'bgmBattleMain', 'bgmBattleBoss'];
+const musicNames = ['bgmDungeon', 'bgmBattleMain', 'bgmBattleBoss', 'bgmVillage'];
 
 function setup() {
     const howls = [];
@@ -43,7 +43,7 @@ function setup() {
 test('startup, repeated settings updates and title clicks retain exactly one audio set', () => {
     const game = setup();
     game.run('setVolume()');
-    assert.equal(game.howls.length, 18);
+    assert.equal(game.howls.length, 19);
     const initial = game.howls.slice();
     for (let i = 0; i < 100; i++) {
         game.run('setVolume()');
@@ -53,6 +53,7 @@ test('startup, repeated settings updates and title clicks retain exactly one aud
     assert.equal(game.run('bgmDungeon'), initial[0]);
     assert.equal(game.run('bgmBattleMain'), initial[1]);
     assert.equal(game.run('bgmBattleBoss'), initial[2]);
+    assert.equal(game.run('bgmVillage'), initial[3]);
 });
 
 test('long music streams are unloaded until first playback; effects keep low latency', () => {
@@ -67,7 +68,7 @@ test('long music streams are unloaded until first playback; effects keep low lat
         assert.deepEqual([...music.options.format], ['opus']);
         assert.equal(music.state(), 'unloaded');
     }
-    for (const effect of game.howls.slice(3)) {
+    for (const effect of game.howls.slice(musicNames.length)) {
         assert.equal(effect.options.html5, undefined);
         assert.deepEqual([...effect.options.format], ['opus']);
         assert.equal(effect.state(), 'loaded');
@@ -91,10 +92,11 @@ test('volume changes update active battle music and effects in place, including 
     const calls = game.howls.map(howl => howl.calls.slice());
     game.run('volume.master = 0.5; volume.bgm = 0.3; volume.sfx = 0.8; setVolume()');
     assert.equal(game.howls[2].level, 0.15);
-    for (const effect of game.howls.slice(3)) assert.equal(effect.level, 0.4);
+    for (const effect of game.howls.slice(musicNames.length)) assert.equal(effect.level, 0.4);
     assert.deepEqual(game.howls.map(howl => howl.calls), calls, 'volume changes must not restart playback');
     game.run('volume.master = 0; setVolume()');
-    assert.ok(game.howls.slice(2).every(howl => howl.level === 0));
+    assert.equal(game.howls[2].level, 0);
+    assert.ok(game.howls.slice(musicNames.length).every(howl => howl.level === 0));
     game.run('volume.master = 1; setVolume()');
     assert.equal(game.howls[2].level, 0.3);
     game.run('bgmBattleMain.play()');

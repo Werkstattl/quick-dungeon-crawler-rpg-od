@@ -1271,6 +1271,7 @@ const leaveVillage = () => {
     dungeon.status.event = false;
     currentEvent = null;
     lastDungeonEventTimestamp = Date.now();
+    setVillageMusic(false);
     sfxConfirm.play();
     if (dungeon.status.paused) {
         updateRestingDisplay();
@@ -1294,6 +1295,7 @@ const openVillage = event => {
         setAutoModeEnabled(false);
         if (!dungeon.status.paused) dungeonStartPause();
     } else if (autoVisitVillage()) return;
+    setVillageMusic(true);
     saveData();
     updateDungeonLog();
 };

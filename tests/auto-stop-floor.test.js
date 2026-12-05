@@ -65,6 +65,7 @@ function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true, stopVilla
         sfxPause: { play() {} },
         sfxUnpause: { play() {} },
         sfxConfirm: { play() {} },
+        setVillageMusic() {},
         sfxOpen: { play() {} },
         t: key => key,
         checkInventoryLimit: () => true,
