@@ -799,6 +799,7 @@
   "toggle-auto-mode": "Activar o desactivar el modo automático",
   "open-forge": "Abrir la forja",
   "close-inventory": "Cerrar el inventario",
+  "resize-panel": "Cambiar el tamaño del panel",
   "close-stats": "Cerrar las estadísticas",
   "forge-mode": "Modo de la forja",
   "sort-by": "Ordenar por",

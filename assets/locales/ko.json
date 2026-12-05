@@ -799,6 +799,7 @@
   "toggle-auto-mode": "자동 모드 전환",
   "open-forge": "대장간 열기",
   "close-inventory": "인벤토리 닫기",
+  "resize-panel": "패널 크기 조절",
   "close-stats": "능력치 창 닫기",
   "forge-mode": "대장간 모드",
   "sort-by": "정렬 기준",

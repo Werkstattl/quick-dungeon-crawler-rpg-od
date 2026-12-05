@@ -54,7 +54,7 @@
                 <p id="player-gold"></p>
                 <button onclick="openInventory()" data-i18n-attr="aria-label:open-inventory" aria-label="Open inventory"><i class="fas fa-bars" style="font-size: calc(1.3rem * var(--font-scale));"></i></button>
             </header>
-            <div class="stat-panel">
+            <div class="stat-panel" id="dungeon-stat-row">
                 <div class="box" id="dungeon-stats-panel">
                     <h4>
                         <a class="stats-title-link" id="stats-help-link" href="#" onclick="openStatsModal(); event.stopPropagation(); return false;" data-i18n-attr="aria-label:stats-help,title:stats-help" aria-label="What do these stats do?" title="What do these stats do?">
@@ -90,6 +90,7 @@
                     <button id="summon-companion" class="hidden" data-i18n="summon">Summon</button>
                 </div>
             </div>
+            <div class="panel-resizer" role="separator" aria-orientation="horizontal" aria-controls="dungeon-stat-row" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0" data-i18n-attr="aria-label:resize-panel,title:resize-panel" aria-label="Resize panel" title="Resize panel"></div>
             <div class="dungeon-head">
                 <div class="dungeon-status">
                     <p id="dungeonTime"></p>
@@ -144,7 +145,8 @@
                       </select>
                   </div>
                 <div class="inventorySlots" id="playerInventory"></div>
-                <div class="stat-panel">
+                <div class="panel-resizer" role="separator" aria-orientation="horizontal" aria-controls="inventory-equipment-panel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0" data-i18n-attr="aria-label:resize-panel,title:resize-panel" aria-label="Resize panel" title="Resize panel"></div>
+                <div class="stat-panel" id="inventory-equipment-panel">
                     <div class="box">
                         <div class="box-head">
                               <h4 data-i18n="equipment">Equipment</h4>
@@ -352,6 +354,7 @@
     <script src="./assets/js/forge.js"></script>
     <script src="./assets/js/companion.js"></script>
     <script src="./assets/js/screen-wake-lock.js"></script>
+    <script src="./assets/js/panel-resize.js"></script>
     <script src="./assets/js/combat.js"></script>
     <script src="./assets/js/automode.js"></script>
     <script src="./assets/js/dungeon.js"></script>

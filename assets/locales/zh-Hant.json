@@ -799,6 +799,7 @@
   "toggle-auto-mode": "切換自動模式",
   "open-forge": "開啟鍛造所",
   "close-inventory": "關閉揹包",
+  "resize-panel": "調整面板大小",
   "close-stats": "關閉屬性面板",
   "forge-mode": "鍛造模式",
   "sort-by": "排序依據",
