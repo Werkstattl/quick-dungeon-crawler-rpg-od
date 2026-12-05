@@ -1720,7 +1720,7 @@ const useIronhavenBomb = () => {
     const bombButton = document.querySelector('#ironhaven-bomb-btn');
     if (bombButton) bombButton.remove();
 
-    const damage = Math.min(enemy.stats.hp, Math.max(1, Math.floor(enemy.stats.hpMax / 2)));
+    const damage = Math.min(enemy.stats.hp, Math.max(1, Math.floor(enemy.stats.hpMax * IRONHAVEN_BOMB_DAMAGE_PERCENT / 100)));
     enemy.stats.hp -= damage;
     if (typeof recordRunDamageDealt === 'function') {
         recordRunDamageDealt(damage);

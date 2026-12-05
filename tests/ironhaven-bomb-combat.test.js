@@ -60,6 +60,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     });
     context.window = { setTimeout: context.setTimeout };
     const run = (code) => vm.runInContext(code, context);
+    run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
     run(source);
     run('showCombatInfo(); startCombat(bgmDungeon)');
     return { run, ...context, dealt, saves, timers, claims, bombButton: () => nodes.get('ironhaven-bomb-btn') };
@@ -82,13 +83,13 @@ test('manual bomb spends once, rounds down max-HP damage, and persists the resul
     const button = fight.bombButton();
     assert.ok(button);
     button.click();
-    assert.equal(fight.enemy.stats.hp, 30);
-    assert.deepEqual(fight.dealt, [50]);
-    assert.equal(fight.run('combatBacklog[0]'), 'ironhaven-bomb-hit:50');
-    assert.deepEqual(fight.saves, [{ state: 2, hp: 30, phase: 0, inCombat: true }]);
+    assert.equal(fight.enemy.stats.hp, 40);
+    assert.deepEqual(fight.dealt, [40]);
+    assert.equal(fight.run('combatBacklog[0]'), 'ironhaven-bomb-hit:40');
+    assert.deepEqual(fight.saves, [{ state: 2, hp: 40, phase: 0, inCombat: true }]);
     assert.equal(fight.bombButton(), undefined);
     button.click(); // Even dispatch through a retained reference cannot spend again.
-    assert.deepEqual(fight.dealt, [50]);
+    assert.deepEqual(fight.dealt, [40]);
     assert.equal(fight.saves.length, 1);
     fight.run('showCombatInfo()');
     assert.equal(fight.bombButton(), undefined);
@@ -96,7 +97,7 @@ test('manual bomb spends once, rounds down max-HP damage, and persists the resul
 
 test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () => {
     for (const [condition, phase] of [['guardian', 1], ['sboss', 2]]) {
-        const fight = setup({ condition, hpMax: 100, hp: 75 });
+        const fight = setup({ condition, hpMax: 100, hp: 65 });
         fight.bombButton().click();
         assert.deepEqual(fight.saves, [{ state: 2, hp: 25, phase, inCombat: true }]);
         assert.match(fight.run('combatBacklog[1]'), /enemy-boss-enrage/);

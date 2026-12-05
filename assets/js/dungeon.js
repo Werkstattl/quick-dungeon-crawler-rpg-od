@@ -72,7 +72,7 @@ const MIN_DUNGEON_EVENT_INTERVAL_MS = 100;
 const DUNGEON_TIMER_TICK_MS = 100;
 const EMBERBROOK_FLOOR = 5;
 const IRONHAVEN_FLOOR = 10;
-const IRONHAVEN_BOMB_COST = 15000;
+const IRONHAVEN_BOMB_BASE_COST = 50000;
 const FIRST_STORY_BEAT_FLOOR = 6;
 const LEGACY_FIRST_STORY_BEAT_FLOOR = 5;
 const SECOND_STORY_BEAT_FLOOR = 11;
@@ -1229,14 +1229,16 @@ const buyAtEmberbrook = () => {
     addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: renderEmberbrookGold(cost) }));
 };
 
+const getIronhavenBombCost = curseLevel => IRONHAVEN_BOMB_BASE_COST * Math.pow(2, clampCurseLevel(curseLevel) - MIN_CURSE_LEVEL);
+
 const renderIronhavenAlchemist = () => {
     const sold = dungeon.specialEvents.ironhavenBombState !== 0;
-    const price = renderEmberbrookGold(IRONHAVEN_BOMB_COST);
+    const price = renderEmberbrookGold(getIronhavenBombCost(player.selectedCurseLevel));
     return `<div class="emberbrook-service">
         <h3><i class="fas fa-flask" aria-hidden="true"></i> ${t('ironhaven-alchemist')}</h3>
         <div class="primary-panel ironhaven-stock">
             <strong><i class="fas fa-bomb" aria-hidden="true"></i> ${t('ironhaven-bomb')}</strong>
-            <p>${t('ironhaven-bomb-effect', { percent: 50 })}</p>
+            <p>${t('ironhaven-bomb-effect', { percent: IRONHAVEN_BOMB_DAMAGE_PERCENT })}</p>
         </div>
         <button id="ironhaven-buy" type="button" ${sold ? 'disabled' : ''}>${sold ? t('ironhaven-bomb-sold') : t('ironhaven-bomb-buy', { gold: price })}</button>
     </div>`;
@@ -1244,16 +1246,17 @@ const renderIronhavenAlchemist = () => {
 
 const buyIronhavenBomb = () => {
     if (!isIronhavenOpen() || dungeon.specialEvents.ironhavenBombState !== 0) return;
-    if (player.gold < IRONHAVEN_BOMB_COST) {
+    const cost = getIronhavenBombCost(player.selectedCurseLevel);
+    if (player.gold < cost) {
         sfxDeny.play();
         addDungeonLog(t('not-enough-gold'));
         return;
     }
-    player.gold -= IRONHAVEN_BOMB_COST;
+    player.gold -= cost;
     dungeon.specialEvents.ironhavenBombState = 1;
     sfxSell.play();
     playerLoadStats();
-    addDungeonLog(t('ironhaven-bomb-bought', { gold: renderEmberbrookGold(IRONHAVEN_BOMB_COST) }));
+    addDungeonLog(t('ironhaven-bomb-bought', { gold: renderEmberbrookGold(cost) }));
     saveData();
 };
 

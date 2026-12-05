@@ -49,6 +49,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         sfxSell: sound, sfxConfirm: sound, sfxDeny: sound,
     });
     const run = code => vm.runInContext(code, context);
+    run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
     run(formatter);
     run(source);
     Object.assign(run('dungeon.progress'), { floor, room });
@@ -79,7 +80,7 @@ test('Ironhaven opens once before route selection on Floor 10 with its own inn a
     g.run('dungeonEvent()');
     assert.equal(g.run('currentEvent'), 'ironhaven');
     assert.match(g.markup(), /ironhaven-alchemist/);
-    assert.match(g.markup(), /ironhaven-bomb-effect 50/);
+    assert.match(g.markup(), /ironhaven-bomb-effect 40/);
     assert.doesNotMatch(g.markup(), /emberbrook-market/);
     g.buttons.rest.onclick();
     assert.equal(g.player.stats.hp, 1000);
@@ -92,15 +93,15 @@ test('Ironhaven opens once before route selection on Floor 10 with its own inn a
 
 test('the Ironhaven bomb is sold once, survives reopening, and resets with the run', () => {
     const g = game({ floor: 10 });
-    g.player.gold = 14999;
+    g.player.gold = 49999;
     g.run('dungeonEvent()');
     g.buttons.bomb.onclick();
-    assert.equal(g.player.gold, 14999);
+    assert.equal(g.player.gold, 49999);
     assert.equal(g.run('dungeon.specialEvents.ironhavenBombState'), 0);
-    g.player.gold = 30000;
+    g.player.gold = 50000;
     g.buttons.bomb.onclick();
     g.buttons.bomb.onclick();
-    assert.equal(g.player.gold, 15000);
+    assert.equal(g.player.gold, 0);
     assert.match(g.markup(), /ironhaven-bomb-sold/);
     const reload = game({ floor: 10, specialEvents: JSON.parse(g.run('JSON.stringify(dungeon.specialEvents)')) });
     reload.run('dungeonEvent()');
@@ -109,6 +110,20 @@ test('the Ironhaven bomb is sold once, survives reopening, and resets with the r
     assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 1);
     reload.run('resetSpecialEvents()');
     assert.equal(reload.run('dungeon.specialEvents.ironhavenBombState'), 0);
+});
+
+test('Ironhaven displays and charges double the bomb price for each Curse level', () => {
+    for (const [curse, price, label] of [[1, 50000, '50k'], [2, 100000, '100k'], [3, 200000, '200k'], [4, 400000, '400k'], [15, 819200000, '819.2M']]) {
+        const g = game({ floor: 10 });
+        g.player.selectedCurseLevel = curse;
+        g.player.gold = price;
+        g.run('dungeonEvent()');
+        assert.ok(g.markup().includes(`</i>${label}<span`));
+        g.buttons.bomb.onclick();
+        assert.equal(g.player.gold, 0);
+        assert.ok(g.markup().includes(`ironhaven-bomb-bought <i`));
+        assert.ok(g.markup().includes(`</i>${label}<span`));
+    }
 });
 
 test('Auto Engage skips Ironhaven and an established Floor 10 route is not interrupted', () => {

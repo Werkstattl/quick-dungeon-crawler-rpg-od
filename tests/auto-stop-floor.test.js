@@ -71,6 +71,7 @@ function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true, stopVilla
         setTimeout: callback => pending.push(callback),
     });
     vm.runInContext(autoModeSource, context);
+    vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/progression.js'), 'utf8'), context);
     vm.runInContext(dungeonSource, context);
     vm.runInContext(playerSource.slice(
         playerSource.indexOf('const continueExploring ='),
