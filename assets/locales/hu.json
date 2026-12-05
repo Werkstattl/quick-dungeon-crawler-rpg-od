@@ -227,6 +227,7 @@
   "auto-mode-show-button": "Automatikus mód gombjának mutatása",
   "auto-mode-level-up": "Megállás szintlépéskor",
   "auto-mode-new-pet": "Megállás új társ megtalálásakor",
+  "auto-mode-stop-village": "Megállás a falvakban",
   "auto-mode-stop-floor": "Megállás ezen a szinten",
   "auto-level-up-stats": "Szintlépéskor fejlesztett tulajdonságok",
   "luck-as-level-up-option": "Szerencse felajánlása szintlépéskor",

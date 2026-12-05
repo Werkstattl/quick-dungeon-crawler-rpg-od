@@ -269,6 +269,7 @@
   "auto-mode-show-button": "Knop Automatisch tonen",
   "auto-mode-level-up": "Stoppen bij niveau omhoog",
   "auto-mode-new-pet": "Stop wanneer een nieuwe metgezel is gevonden",
+  "auto-mode-stop-village": "Stop bij dorpen",
   "auto-mode-stop-floor": "Stop op verdieping",
   "auto-level-up-stats": "Eigenschappen bij niveau omhoog",
   "luck-as-level-up-option": "Geluk als optie bij niveau omhoog",

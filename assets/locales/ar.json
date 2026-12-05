@@ -269,6 +269,7 @@
   "auto-mode-show-button": "إظهار زر التلقائي",
   "auto-mode-level-up": "التوقف عند رفع المستوى",
   "auto-mode-new-pet": "التوقف عند العثور على رفيق جديد",
+  "auto-mode-stop-village": "التوقف عند القرى",
   "auto-mode-stop-floor": "التوقف عند الطابق",
   "auto-level-up-stats": "إحصاءات رفع المستوى",
   "luck-as-level-up-option": "الحظ كخيار عند رفع المستوى",

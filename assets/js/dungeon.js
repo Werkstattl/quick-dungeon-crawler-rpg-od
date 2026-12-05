@@ -1287,7 +1287,10 @@ const autoVisitVillage = () => {
 const openVillage = event => {
     dungeon.status.event = true;
     currentEvent = event;
-    if (autoVisitVillage()) return;
+    if (autoMode && typeof autoStopVillage !== 'undefined' && autoStopVillage) {
+        setAutoModeEnabled(false);
+        if (!dungeon.status.paused) dungeonStartPause();
+    } else if (autoVisitVillage()) return;
     saveData();
     updateDungeonLog();
 };

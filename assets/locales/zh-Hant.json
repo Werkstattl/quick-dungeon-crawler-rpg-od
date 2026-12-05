@@ -218,6 +218,7 @@
   "auto-mode-show-button": "顯示自動按鈕",
   "auto-mode-level-up": "升級時停止",
   "auto-mode-new-pet": "發現新同伴時停止",
+  "auto-mode-stop-village": "抵達村莊時停止",
   "auto-mode-stop-floor": "停止樓層",
   "auto-level-up-stats": "升級屬性",
   "luck-as-level-up-option": "將幸運作爲升級選項",

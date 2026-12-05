@@ -227,6 +227,7 @@
   "auto-mode-show-button": "แสดงปุ่มอัตโนมัติ",
   "auto-mode-level-up": "หยุดเมื่อเลเวลอัป",
   "auto-mode-new-pet": "หยุดเมื่อพบสัตว์คู่หูใหม่",
+  "auto-mode-stop-village": "หยุดเมื่อถึงหมู่บ้าน",
   "auto-mode-stop-floor": "หยุดที่ชั้น",
   "auto-level-up-stats": "ค่าสถานะเมื่อเลเวลอัป",
   "luck-as-level-up-option": "แสดงโชคเป็นตัวเลือกเมื่อเลเวลอัป",

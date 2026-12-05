@@ -30,12 +30,14 @@ const createElement = () => {
     };
 };
 
-function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true } = {}) {
+function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true, stopVillage = null, engage = true } = {}) {
     const storage = new Map([
         ['autoModePermanentUnlocked', 'true'],
         ['autoModeBtnVisible', 'true'],
         ['autoMode', String(enabled)],
         ['autoStopFloor', stopFloor],
+        ['autoStopVillage', stopVillage],
+        ['autoEngage', String(engage)],
     ]);
     const elements = new Map();
     const pending = [];
@@ -57,6 +59,8 @@ function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true } = {}) {
         window: { maybeAutoAttack: () => attacks++, getComputedStyle: element => element.style },
         player: { stats: { hp: 100, hpMax: 100 } },
         playerLoadStats() {},
+        saveData() {},
+        nFormatter: String,
         inventoryOpen: false,
         sfxPause: { play() {} },
         sfxUnpause: { play() {} },
@@ -241,8 +245,23 @@ test('applying a reached floor pauses without discarding the pending event', () 
     assert.equal(game.elements.get('#choice1'), eventButton);
 });
 
-test('Auto Mode settings restore and apply the floor preference', () => {
-    const game = setup({ stopFloor: '9', floor: 4, room: 1 });
+test('Auto Mode stops and leaves each village open, even with Engage disabled', () => {
+    for (const [floor, village, engage] of [[5, 'emberbrook', true], [10, 'ironhaven', false]]) {
+        const game = setup({ floor, room: 1, stopFloor: '0', stopVillage: 'true', engage });
+        game.run(`dungeon.specialEvents.emberbrookBought = true; dungeonEvent()`);
+        assert.equal(game.run('autoMode'), false);
+        assert.equal(game.storage.get('autoMode'), 'false');
+        assert.equal(game.run('dungeon.status.paused'), true);
+        assert.equal(game.run('currentEvent'), village);
+        game.elements.get('#emberbrook-leave').onclick();
+        game.run('setAutoModeEnabled(true); dungeonEvent()');
+        assert.equal(game.run('autoMode'), true);
+        assert.equal(game.run('currentEvent'), 'routeChoice');
+    }
+});
+
+test('Auto Mode settings restore and apply the floor and village preferences', () => {
+    const game = setup({ stopFloor: '9', stopVillage: 'true', floor: 4, room: 1 });
     game.context.menuModalElement = createElement();
     game.context.defaultModalElement = createElement();
     game.context.MAX_EQUIPMENT_LEVEL = 100;
@@ -255,13 +274,16 @@ test('Auto Mode settings restore and apply the floor preference', () => {
     vm.runInContext(modalSource, game.context);
     game.context.window.renderAutoModeSettingsModal(false);
     assert.match(game.context.defaultModalElement.innerHTML, /id="auto-stop-floor-input"[^>]*value="9"/);
+    assert.match(game.context.defaultModalElement.innerHTML, /id="auto-stop-village-toggle"\s+checked/);
     const input = game.elements.get('#auto-stop-floor-input');
     const apply = game.elements.get('#apply-auto');
     input.value = '4';
     input.checkValidity = () => true;
     game.elements.get('#auto-mode-toggle').checked = true;
+    game.elements.get('#auto-stop-village-toggle').checked = false;
     apply.onclick();
     assert.equal(game.storage.get('autoStopFloor'), '4');
+    assert.equal(game.storage.get('autoStopVillage'), 'false');
     assert.equal(game.run('autoMode'), false);
     assert.equal(game.run('dungeon.status.paused'), true);
 
