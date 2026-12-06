@@ -1201,6 +1201,7 @@ const restAtVillage = () => {
     player.stats.hp = player.stats.hpMax;
     dungeon.specialEvents[restKey] = true;
     if (buff > 0) applyFloorBuff('atk', buff);
+    sfxBuff.play();
     playerLoadStats();
     const messages = [];
     if (healed > 0) messages.push(t('emberbrook-rested', { hp: nFormatter(healed) }));

@@ -14,7 +14,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
     const log = { entries: [], querySelectorAll: () => [], appendChild(node) { this.entries.push(node); } };
     Object.defineProperty(log, 'innerHTML', { set() { this.entries = []; } });
     const offer = { category: 'Sword', lvl: 25, tier: 1, rarity: 'Rare', stats: [{ atk: 123 }], icon: '<i></i>' };
-    const calls = { rolls: 0, items: [], music: [] };
+    const calls = { rolls: 0, items: [], music: [], sounds: [] };
     const context = vm.createContext({
         document: {
             querySelector: selector => selector === '#dungeonLog' ? log : selector === '#ironhaven-buy' ? buttons.bomb : buttons[selector.slice('#emberbrook-'.length)] || { addEventListener() {} },
@@ -48,7 +48,9 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         hasEmptyEquipmentSlotFor: () => false,
         inventoryItemCount: () => calls.full ? 100 : 0,
         getMaxInventoryItems: () => 100,
-        sfxSell: sound, sfxConfirm: sound, sfxDeny: sound,
+        sfxSell: sound, sfxConfirm: sound,
+        sfxDeny: { play: () => calls.sounds.push('deny') },
+        sfxBuff: { play: () => calls.sounds.push('buff') },
     });
     const run = code => vm.runInContext(code, context);
     run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
@@ -203,6 +205,22 @@ test('the inn charges exactly 1k gold to fully heal and grant the floor buff onc
     assert.equal(g.player.gold, 29000);
     assert.equal(g.run('dungeon.floorBuffs.atk'), 5);
     assert.equal(g.run('currentEvent'), 'emberbrook');
+});
+
+test('both inns play the restoration cue only when the rest succeeds', () => {
+    for (const floor of [5, 10]) {
+        const g = game({ floor });
+        g.player.stats.hp = g.player.stats.hpMax;
+        g.player.gold = 999;
+        g.run('dungeonEvent()');
+        assert.deepEqual(g.calls.sounds, []);
+        g.buttons.rest.onclick();
+        assert.deepEqual(g.calls.sounds, ['deny']);
+        g.player.gold = 1000;
+        g.buttons.rest.onclick();
+        g.buttons.rest.onclick();
+        assert.deepEqual(g.calls.sounds, ['deny', 'buff']);
+    }
 });
 
 test('the inn offers the buff at full HP, respects the cap, and it expires on the next floor', () => {
