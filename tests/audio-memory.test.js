@@ -21,7 +21,10 @@ function setup() {
         }
         state() { return this.status; }
         load() { this.calls.push('load'); this.status = 'loaded'; return this; }
+        unload() { this.calls.push('unload'); this.status = 'unloaded'; }
         play(...args) { this.calls.push(['play', ...args]); return 42; }
+        pause() { this.calls.push('pause'); }
+        stop() { this.calls.push('stop'); }
         volume(value) { if (value !== undefined) this.level = value; return this.level; }
     }
     const context = vm.createContext({
@@ -56,12 +59,12 @@ test('startup, repeated settings updates and title clicks retain exactly one aud
     assert.equal(game.run('bgmVillage'), initial[3]);
 });
 
-test('long music streams are unloaded until first playback; effects keep low latency', () => {
+test('music loads on first playback; only the village loop prefers a decoded buffer', () => {
     const game = setup();
     game.run('setVolume()');
     for (const name of musicNames) {
         const music = game.run(name);
-        assert.equal(music.options.html5, true);
+        assert.equal(music.options.html5, name !== 'bgmVillage');
         assert.equal(music.options.preload, false);
         assert.equal(music.options.loop, true);
         assert.equal(music.options.pool, 1);
@@ -72,6 +75,23 @@ test('long music streams are unloaded until first playback; effects keep low lat
         assert.equal(effect.options.html5, undefined);
         assert.deepEqual([...effect.options.format], ['opus']);
         assert.equal(effect.state(), 'loaded');
+    }
+});
+
+test('an undecodable village loop falls back to streaming only while the village is open', () => {
+    for (const leave of [false, true]) {
+        const game = setup();
+        game.run('setVolume(); setVillageMusic(true)');
+        const village = game.howls[3];
+        if (leave) game.run('setVillageMusic(false)');
+        village.options.onloaderror();
+        assert.ok(village.calls.includes('unload'));
+        const fallback = game.howls.at(-1);
+        assert.equal(fallback.options.html5, true);
+        assert.equal(fallback.state(), leave ? 'unloaded' : 'loaded');
+        assert.equal(fallback.calls.some(call => call[0] === 'play'), !leave);
+        village.options.onloaderror();
+        assert.equal(game.howls.at(-1), fallback);
     }
 });
 

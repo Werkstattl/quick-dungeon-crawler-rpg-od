@@ -78,9 +78,9 @@ let sfxSell;
 let sfxItem;
 let sfxBuff;
 
-// Keep long tracks out of Web Audio's fully decoded PCM cache. Load each
-// HTML5 stream only when it is first played, including on mobile WebViews.
-const createBackgroundMusic = (file) => {
+// Stream long tracks to keep them out of the decoded PCM cache. The short
+// village track opts into Web Audio so looping needs no pause, seek or replay.
+const createBackgroundMusic = (file, { stream = true, onloaderror } = {}) => {
     const music = new Howl({
         src: [`./assets/bgm/${file}.webm`],
         // These files contain Opus. Howler's generic WebM check tests Vorbis,
@@ -88,9 +88,10 @@ const createBackgroundMusic = (file) => {
         format: ['opus'],
         volume: volume.bgm * volume.master,
         loop: true,
-        html5: true,
+        html5: stream,
         preload: false,
         pool: 1,
+        onloaderror,
         // HTML5 play() is asynchronous. Reapply changes made while its promise
         // was pending, when Howler can update the playing element immediately.
         onplay: () => music.volume(volume.bgm * volume.master)
@@ -121,7 +122,18 @@ const setVolume = () => {
         bgmDungeon = createBackgroundMusic('dungeon');
         bgmBattleMain = createBackgroundMusic('battle_main');
         bgmBattleBoss = createBackgroundMusic('battle_boss');
-        bgmVillage = createBackgroundMusic('village');
+        const village = createBackgroundMusic('village', {
+            stream: false,
+            onloaderror: () => {
+                // Some WebViews can play WebM/Opus as media but cannot
+                // decode it into a Web Audio buffer.
+                if (bgmVillage !== village) return;
+                village.unload();
+                bgmVillage = createBackgroundMusic('village');
+                if (villageMusicActive) bgmVillage.play();
+            }
+        });
+        bgmVillage = village;
 
         const effect = file => new Howl({
             src: [`./assets/sfx/${file}.webm`],
