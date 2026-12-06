@@ -24,6 +24,7 @@ function game({ floor = 5, room = 1, specialEvents = {}, auto = false } = {}) {
         player: { selectedCurseLevel: 1, lvl: 15, gold: 30000, stats: { hp: 200, hpMax: 1000 } },
         t: (key, vars = {}) => `${key} ${Object.values(vars).join(' ')}`,
         autoMode: auto, autoEngage: auto,
+        autoStopVillage: !auto,
         setVillageMusic: active => calls.music.push(active),
         forgeUnlocked: false,
         autoConfirm() {},

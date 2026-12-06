@@ -1177,7 +1177,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             localStorage.setItem("autoSpecialAbility", autoSpecialAbility);
             localStorage.setItem("autoStopLevelUp", autoStopLevelUp);
             localStorage.setItem("autoStopNewPet", autoStopNewPet);
-            localStorage.setItem("autoStopVillage", autoStopVillage);
+            localStorage.setItem("autoSkipVillage", !autoStopVillage);
             localStorage.setItem("autoBossDoors", autoBossDoors);
             localStorage.setItem("autoMonarch", autoMonarch);
             localStorage.setItem("autoEquipBest", autoEquipBest);
