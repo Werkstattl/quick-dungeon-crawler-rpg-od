@@ -30,13 +30,14 @@ const createElement = () => {
     };
 };
 
-function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true, stopVillage = null, engage = true } = {}) {
+function setup({ stopFloor = '3', floor = 2, room = 5, enabled = true, stopVillage = null, skipVillage = null, engage = true } = {}) {
     const storage = new Map([
         ['autoModePermanentUnlocked', 'true'],
         ['autoModeBtnVisible', 'true'],
         ['autoMode', String(enabled)],
         ['autoStopFloor', stopFloor],
         ['autoStopVillage', stopVillage],
+        ['autoSkipVillage', skipVillage],
         ['autoEngage', String(engage)],
     ]);
     const elements = new Map();
@@ -247,18 +248,30 @@ test('applying a reached floor pauses without discarding the pending event', () 
     assert.equal(game.elements.get('#choice1'), eventButton);
 });
 
-test('Auto Mode stops and leaves each village open, even with Engage disabled', () => {
+test('Auto Mode stops by default at both villages, including with a legacy off setting', () => {
     for (const [floor, village, engage] of [[5, 'emberbrook', true], [10, 'ironhaven', false]]) {
-        const game = setup({ floor, room: 1, stopFloor: '0', stopVillage: 'true', engage });
-        game.run(`dungeon.specialEvents.emberbrookBought = true; dungeonEvent()`);
-        assert.equal(game.run('autoMode'), false);
-        assert.equal(game.storage.get('autoMode'), 'false');
-        assert.equal(game.run('dungeon.status.paused'), true);
-        assert.equal(game.run('currentEvent'), village);
-        game.elements.get('#emberbrook-leave').onclick();
-        game.run('setAutoModeEnabled(true); dungeonEvent()');
+        for (const stopVillage of [null, 'false', 'true']) {
+            const game = setup({ floor, room: 1, stopFloor: '0', stopVillage, engage });
+            game.run('dungeon.specialEvents.emberbrookBought = true; dungeonEvent()');
+            assert.equal(game.run('autoMode'), false);
+            assert.equal(game.storage.get('autoMode'), 'false');
+            assert.equal(game.run('dungeon.status.paused'), true);
+            assert.equal(game.run('currentEvent'), village);
+            game.elements.get('#emberbrook-leave').onclick();
+            game.run('setAutoModeEnabled(true); dungeonEvent()');
+            assert.equal(game.run('autoMode'), true);
+            assert.equal(game.run('currentEvent'), 'routeChoice');
+        }
+    }
+});
+
+test('Auto Engage skips villages only after the player opts out of village stops', () => {
+    for (const [floor, village] of [[5, 'emberbrook'], [10, 'ironhaven']]) {
+        const game = setup({ floor, room: 1, stopFloor: '0', skipVillage: 'true' });
+        game.run('dungeon.specialEvents.emberbrookBought = true; dungeonEvent()');
         assert.equal(game.run('autoMode'), true);
-        assert.equal(game.run('currentEvent'), 'routeChoice');
+        assert.equal(game.run('currentEvent'), null);
+        assert.equal(game.run(`dungeon.specialEvents.${village}Visited`), true);
     }
 });
 
@@ -285,7 +298,7 @@ test('Auto Mode settings restore and apply the floor and village preferences', (
     game.elements.get('#auto-stop-village-toggle').checked = false;
     apply.onclick();
     assert.equal(game.storage.get('autoStopFloor'), '4');
-    assert.equal(game.storage.get('autoStopVillage'), 'false');
+    assert.equal(game.storage.get('autoSkipVillage'), 'true');
     assert.equal(game.run('autoMode'), false);
     assert.equal(game.run('dungeon.status.paused'), true);
 

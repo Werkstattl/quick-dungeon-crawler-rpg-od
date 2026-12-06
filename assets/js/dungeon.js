@@ -1283,7 +1283,7 @@ const leaveVillage = () => {
 };
 
 const autoVisitVillage = () => {
-    if (!autoMode || !autoEngage) return false;
+    if (!autoMode || !autoEngage || autoStopVillage) return false;
     leaveVillage();
     return true;
 };
@@ -1291,7 +1291,7 @@ const autoVisitVillage = () => {
 const openVillage = event => {
     dungeon.status.event = true;
     currentEvent = event;
-    if (autoMode && typeof autoStopVillage !== 'undefined' && autoStopVillage) {
+    if (autoMode && autoStopVillage) {
         setAutoModeEnabled(false);
         if (!dungeon.status.paused) dungeonStartPause();
     } else if (autoVisitVillage()) return;
