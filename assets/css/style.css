@@ -296,6 +296,11 @@ main {
     overflow: auto;
 }
 
+#dungeon-main > .logBox {
+    /* Keep the header fixed; only the list of entries scrolls. */
+    overflow: hidden;
+}
+
 .logBox-header {
     display: flex;
     align-items: center;
@@ -349,6 +354,7 @@ main {
 #dungeonLog {
     overflow: auto;
     flex: 1;
+    min-height: 0;
 }
 
 .emberbrook-panel {
