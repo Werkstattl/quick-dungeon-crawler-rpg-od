@@ -1760,6 +1760,7 @@ button:focus-visible {
 }
 
 #special-ability-btn:disabled,
+#ironhaven-bomb-btn:disabled,
 #player-attack-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -1777,14 +1778,16 @@ button:focus-visible {
     background-color: #ffd54f;
 }
 
-#special-ability-btn.is-queued {
+#special-ability-btn.is-queued,
+#ironhaven-bomb-btn.is-queued {
     color: white;
     background-color: rgba(76, 175, 80, 0.3);
     border-color: #66bb6a;
     opacity: 1;
 }
 
-#special-ability-btn.is-queued:hover {
+#special-ability-btn.is-queued:hover,
+#ironhaven-bomb-btn.is-queued:hover {
     background-color: rgba(76, 175, 80, 0.5);
 }
 
