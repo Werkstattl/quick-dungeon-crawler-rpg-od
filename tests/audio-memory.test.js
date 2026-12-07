@@ -43,7 +43,8 @@ function setup() {
 test('startup, repeated settings updates and title clicks retain exactly one audio set', () => {
     const game = setup();
     game.run('setVolume()');
-    assert.equal(game.howls.length, 19);
+    assert.equal(game.howls.length, 20);
+    assert.deepEqual([...game.run('sfxIronhavenBomb').options.src], ['./assets/sfx/ironhaven_bomb.webm']);
     const initial = game.howls.slice();
     for (let i = 0; i < 100; i++) {
         game.run('setVolume()');

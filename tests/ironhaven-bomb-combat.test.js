@@ -24,7 +24,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     };
     nodes.set('combatPanel', combatPanel);
     const sound = { play() {}, pause() {}, stop() {} };
-    const dealt = [], saves = [], timers = [], claims = [];
+    const dealt = [], saves = [], timers = [], claims = [], bombSounds = [];
     const context = vm.createContext({
         document: {
             addEventListener() {}, getElementById: () => null,
@@ -38,6 +38,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
         dungeon: { specialEvents: { ironhavenBombState: state }, statistics: { kills: 0 }, status: {}, progress: {} },
         autoMode: true, autoSpecialAbility: true, autoAttack: false,
         activeCompanion: null, bgmDungeon: sound, sfxEncounter: sound, sfxCombatEnd: sound, sfxUnpause: sound,
+        sfxIronhavenBomb: { play: () => bombSounds.push('play') },
         getBaseEnemyName: () => 'Enemy', getDisplayEnemyName: () => 'Enemy',
         normalizeAffixList: (list) => list, enemyHasAffix: (list, id) => list.includes(id),
         getAffixName: String, getAffixDescription: String,
@@ -63,8 +64,21 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
     run(source);
     run('showCombatInfo(); startCombat(bgmDungeon)');
-    return { run, ...context, dealt, saves, timers, claims, bombButton: () => nodes.get('ironhaven-bomb-btn') };
+    return { run, ...context, dealt, saves, timers, claims, bombSounds, bombButton: () => nodes.get('ironhaven-bomb-btn') };
 };
+
+test('only a successful bomb use plays the explosion cue, once', () => {
+    const fight = setup();
+    const button = fight.bombButton();
+    fight.run('pauseCombatTimers()');
+    button.click();
+    assert.deepEqual(fight.bombSounds, []);
+    const active = setup();
+    const available = active.bombButton();
+    available.click();
+    available.click();
+    assert.deepEqual(active.bombSounds, ['play']);
+});
 
 test('only an available bomb renders; combat start and Auto Mode do not spend it', () => {
     for (const state of [0, 2, null, '1']) assert.equal(setup({ state }).bombButton(), undefined);

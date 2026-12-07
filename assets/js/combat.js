@@ -1717,6 +1717,7 @@ const useIronhavenBomb = () => {
     }
 
     dungeon.specialEvents.ironhavenBombState = 2;
+    sfxIronhavenBomb.play();
     const bombButton = document.querySelector('#ironhaven-bomb-btn');
     if (bombButton) bombButton.remove();
 
