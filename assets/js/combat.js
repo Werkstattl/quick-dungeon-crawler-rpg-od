@@ -1724,6 +1724,23 @@ const combatCounter = () => {
 const hasIronhavenBomb = () => Boolean(dungeon && dungeon.specialEvents
     && dungeon.specialEvents.ironhavenBombState === 1);
 
+const showEnemyHitFeedback = (damage, crit = false) => {
+    const enemySprite = document.querySelector('#enemy-sprite');
+    if (enemySprite) {
+        enemySprite.classList.add('animation-shake');
+        setTimeout(() => enemySprite.classList.remove('animation-shake'), 200);
+    }
+
+    const container = document.querySelector('#dmg-container');
+    if (!container) return;
+    const number = document.createElement('p');
+    number.classList.add('dmg-numbers');
+    number.textContent = nFormatter(damage) + (crit ? '!' : '');
+    if (crit) number.style.color = 'gold';
+    container.appendChild(number);
+    setTimeout(() => number.remove(), 370);
+};
+
 const useIronhavenBomb = () => {
     if (!player || !player.inCombat || combatPaused || player.stats.hp < 1
         || !enemy || !enemy.stats || enemy.stats.hp < 1 || !hasIronhavenBomb()) {
@@ -1752,6 +1769,7 @@ const useIronhavenBomb = () => {
     }
     addCombatLog(t('ironhaven-bomb-hit', { damage: nFormatter(damage) }));
     enemyLoadStats();
+    showEnemyHitFeedback(damage);
     hpValidation();
     saveData();
 };
@@ -1887,27 +1905,7 @@ const useSpecialAbility = () => {
         playerLoadStats();
         enemyLoadStats();
 
-        // Damage effect
-        let enemySprite = document.querySelector("#enemy-sprite");
-        enemySprite.classList.add("animation-shake");
-        setTimeout(() => {
-            enemySprite.classList.remove("animation-shake");
-        }, 200);
-
-        // Damage numbers
-        const dmgContainer = document.querySelector("#dmg-container");
-        const dmgNumber = document.createElement("p");
-        dmgNumber.classList.add("dmg-numbers");
-        if (crit) {
-            dmgNumber.style.color = "gold";
-            dmgNumber.innerHTML = nFormatter(damage) + "!";
-        } else {
-            dmgNumber.innerHTML = nFormatter(damage);
-        }
-        dmgContainer.appendChild(dmgNumber);
-        setTimeout(() => {
-            dmgContainer.removeChild(dmgContainer.lastElementChild);
-        }, 370);
+        showEnemyHitFeedback(damage, crit);
 
         // If the special ability kills the enemy, reset the cooldown immediately
         if (enemy.stats.hp <= 0 || enemyDead) {

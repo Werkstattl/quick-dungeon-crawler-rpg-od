@@ -8,11 +8,20 @@ const source = fs.readFileSync(path.join(__dirname, '../assets/js/combat.js'), '
 
 const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affixes = [], ready = false } = {}) => {
     const nodes = new Map();
-    const makeNode = (id) => ({
-        style: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
-        addEventListener(event, callback) { this[event] = callback; },
-        remove() { nodes.delete(id); },
-    });
+    const makeNode = (id) => {
+        const classes = new Set();
+        return {
+            style: {}, children: [],
+            classList: { toggle() {}, add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) },
+            setAttribute() {}, removeAttribute() {},
+            addEventListener(event, callback) { this[event] = callback; },
+            appendChild(child) { this.children.push(child); child.parent = this; },
+            remove() {
+                if (id) nodes.delete(id);
+                if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this);
+            },
+        };
+    };
     const combatPanel = {
         ...makeNode('combatPanel'),
         set innerHTML(html) {
@@ -28,6 +37,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     const context = vm.createContext({
         document: {
             addEventListener() {}, getElementById: () => null,
+            createElement: () => makeNode(),
             querySelector: (selector) => nodes.get(selector.slice(1)) || null,
         },
         player: { inCombat: false, selectedClass: 'Scout', kills: 0, deaths: 0, gold: 0, stats: { hp: 100, hpMax: 100 } },
@@ -69,6 +79,25 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     return { run, ...context, dealt, saves, timers, claims, bombSounds, readyAttack, bombButton: () => nodes.get('ironhaven-bomb-btn') };
 };
 
+test('a queued bomb shows the actual damage and shakes the enemy only on impact', () => {
+    const fight = setup({ hp: 10 });
+    const sprite = fight.document.querySelector('#enemy-sprite');
+    const numbers = fight.document.querySelector('#dmg-container');
+    const shaking = () => sprite.classList.contains('animation-shake');
+    fight.bombButton().click();
+    assert.equal(shaking(), false);
+    assert.deepEqual(numbers.children, []);
+    fight.readyAttack();
+    assert.equal(shaking(), true);
+    assert.equal(numbers.children.length, 1);
+    assert.equal(numbers.children[0].textContent, '10');
+    assert.equal(numbers.children[0].classList.contains('dmg-numbers'), true);
+    fight.timers.filter(({ delay }) => delay === 200).at(-1).callback();
+    fight.timers.find(({ delay }) => delay === 370).callback();
+    assert.equal(shaking(), false);
+    assert.deepEqual(numbers.children, []);
+});
+
 test('a bomb queues for the next attack and consumes the shared attack turn', () => {
     const fight = setup();
     const button = fight.bombButton();
@@ -82,7 +111,7 @@ test('a bomb queues for the next attack and consumes the shared attack turn', ()
     assert.equal(fight.run('playerAttackReady'), false);
     assert.equal(fight.run('scoutDodgeReady'), false);
     assert.deepEqual(fight.bombSounds, ['play']);
-    fight.timers.at(-1).callback();
+    fight.timers.find(({ delay }) => delay === fight.run('getPlayerAttackCooldown()')).callback();
     assert.equal(fight.run('playerAttackReady'), true);
 });
 
