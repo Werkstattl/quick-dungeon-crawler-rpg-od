@@ -77,6 +77,7 @@ let sfxUnpause;
 let sfxSell;
 let sfxItem;
 let sfxBuff;
+let sfxIronhavenBomb;
 
 // Keep long tracks out of Web Audio's fully decoded PCM cache. Load each
 // HTML5 stream only when it is first played, including on mobile WebViews.
@@ -143,6 +144,7 @@ const setVolume = () => {
         sfxSell = effect('sell');
         sfxItem = effect('item_use');
         sfxBuff = effect('buff');
+        sfxIronhavenBomb = effect('ironhaven_bomb');
     }
 
     [bgmDungeon, bgmBattleMain, bgmBattleBoss, bgmVillage].forEach(sound => {
@@ -152,7 +154,7 @@ const setVolume = () => {
     });
     [sfxEncounter, sfxCombatEnd, sfxAttack, sfxLvlUp, sfxConfirm,
         sfxDecline, sfxDeny, sfxEquip, sfxUnequip, sfxOpen,
-        sfxPause, sfxUnpause, sfxSell, sfxItem, sfxBuff].forEach(sound => {
+        sfxPause, sfxUnpause, sfxSell, sfxItem, sfxBuff, sfxIronhavenBomb].forEach(sound => {
         sound.volume(volume.sfx * volume.master);
     });
 };
