@@ -28,6 +28,7 @@ let specialAbilityTimeout;
 let specialAbilityCooldown = false;
 let specialAbilityCooldownInterval = null;
 let specialAbilityQueued = false;
+let ironhavenBombQueued = false;
 let playerAttackReady = false;
 let autoAttackDelayTimeout = null;
 let combatPaused = false;
@@ -500,7 +501,7 @@ const pauseCombatTimers = () => {
 
     clearAutoAttackDelay();
     stopSpecialAbilityCooldownTicker();
-    updateSpecialAbilityCooldownDisplay();
+    updateSpecialAbilityButtonState();
 };
 
 const resumeCombatTimers = () => {
@@ -657,6 +658,12 @@ const startSpecialAbilityCooldownTicker = () => {
 };
 
 const updateSpecialAbilityButtonState = () => {
+    const bomb = document.querySelector('#ironhaven-bomb-btn');
+    if (bomb) {
+        bomb.disabled = !player || !player.inCombat || combatPaused;
+        bomb.classList.toggle('is-queued', ironhavenBombQueued);
+        bomb.title = ironhavenBombQueued ? t('special-ability-queued') : '';
+    }
     const btn = document.querySelector('#special-ability-btn');
     if (!btn) {
         return;
@@ -768,6 +775,10 @@ const maybeAutoAttack = () => {
     }
     if (specialAbilityQueued && !specialAbilityCooldown) {
         useSpecialAbility();
+        return;
+    }
+    if (ironhavenBombQueued) {
+        useIronhavenBomb();
         return;
     }
 
@@ -1622,6 +1633,7 @@ const startCombat = (battleMusic) => {
     specialAbilityRemaining = null;
     combatTimerWasRunning = false;
     runSummaryReadyInCombat = false;
+    ironhavenBombQueued = false;
 
     // Reset per-enemy status effects
     if (enemy && enemy.bleed) {
@@ -1641,6 +1653,7 @@ const startCombat = (battleMusic) => {
     dungeon.status.event = true;
     combatPanel.style.display = "flex";
 
+    updateSpecialAbilityButtonState();
     window.setTimeout(() => setPlayerAttackReady(true), 200);
     combatTimer = setInterval(combatCounter, 1000);
 }
@@ -1651,6 +1664,7 @@ const endCombat = () => {
     player.inCombat = false;
     const bombButton = document.querySelector('#ironhaven-bomb-btn');
     if (bombButton) bombButton.remove();
+    ironhavenBombQueued = false;
     if (typeof setScreenWakeLockActive === 'function') setScreenWakeLockActive(!playerDead && !dungeon.status.paused);
     combatPaused = false;
     clearCompanionSpecialBuff();
@@ -1716,6 +1730,16 @@ const useIronhavenBomb = () => {
         return;
     }
 
+    specialAbilityQueued = false;
+    if (!playerAttackReady) {
+        ironhavenBombQueued = true;
+        clearAutoAttackDelay();
+        updateSpecialAbilityButtonState();
+        return;
+    }
+
+    ironhavenBombQueued = false;
+    consumePlayerAttackTurn();
     dungeon.specialEvents.ironhavenBombState = 2;
     sfxIronhavenBomb.play();
     const bombButton = document.querySelector('#ironhaven-bomb-btn');
@@ -1732,17 +1756,7 @@ const useIronhavenBomb = () => {
     saveData();
 };
 
-const useSpecialAbility = () => {
-    if (!player || !player.inCombat || specialAbilityCooldown || combatPaused) {
-        return;
-    }
-    if (!playerAttackReady) {
-        specialAbilityQueued = true;
-        clearAutoAttackDelay();
-        updateSpecialAbilityButtonState();
-        return;
-    }
-    specialAbilityQueued = false;
+const consumePlayerAttackTurn = () => {
     setPlayerAttackReady(false);
     if (playerAttackTimeout) {
         clearTimeout(playerAttackTimeout);
@@ -1753,6 +1767,21 @@ const useSpecialAbility = () => {
     if (player.inCombat) {
         schedulePlayerAttackCooldown();
     }
+};
+
+const useSpecialAbility = () => {
+    if (!player || !player.inCombat || specialAbilityCooldown || combatPaused) {
+        return;
+    }
+    ironhavenBombQueued = false;
+    if (!playerAttackReady) {
+        specialAbilityQueued = true;
+        clearAutoAttackDelay();
+        updateSpecialAbilityButtonState();
+        return;
+    }
+    specialAbilityQueued = false;
+    consumePlayerAttackTurn();
     if (player.selectedClass === "Paladin") {
         sfxBuff.play();
         const healAmount = Math.round(player.stats.hpMax * 0.8);

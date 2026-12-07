@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../assets/js/combat.js'), 'utf8');
 
-const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affixes = [] } = {}) => {
+const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affixes = [], ready = false } = {}) => {
     const nodes = new Map();
     const makeNode = (id) => ({
         style: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
@@ -64,8 +64,40 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
     run(fs.readFileSync(path.join(__dirname, '../assets/js/progression.js'), 'utf8'));
     run(source);
     run('showCombatInfo(); startCombat(bgmDungeon)');
-    return { run, ...context, dealt, saves, timers, claims, bombSounds, bombButton: () => nodes.get('ironhaven-bomb-btn') };
+    const readyAttack = () => timers.find(({ delay }) => delay === 200).callback();
+    if (ready) readyAttack();
+    return { run, ...context, dealt, saves, timers, claims, bombSounds, readyAttack, bombButton: () => nodes.get('ironhaven-bomb-btn') };
 };
+
+test('a bomb queues for the next attack and consumes the shared attack turn', () => {
+    const fight = setup();
+    const button = fight.bombButton();
+    button.click();
+    button.click();
+    assert.equal(button.title, 'special-ability-queued');
+    assert.equal(fight.enemy.stats.hp, 101);
+    assert.deepEqual(fight.bombSounds, []);
+    fight.readyAttack();
+    assert.equal(fight.enemy.stats.hp, 61);
+    assert.equal(fight.run('playerAttackReady'), false);
+    assert.equal(fight.run('scoutDodgeReady'), false);
+    assert.deepEqual(fight.bombSounds, ['play']);
+    fight.timers.at(-1).callback();
+    assert.equal(fight.run('playerAttackReady'), true);
+});
+
+test('the last manual choice gets the turn when both abilities are queued', () => {
+    for (const bombLast of [true, false]) {
+        const fight = setup();
+        const bomb = () => fight.bombButton().click();
+        const special = () => fight.run('useSpecialAbility()');
+        (bombLast ? [special, bomb] : [bomb, special]).forEach(click => click());
+        fight.readyAttack();
+        assert.equal(fight.run('scoutDodgeReady'), !bombLast);
+        assert.equal(fight.dungeon.specialEvents.ironhavenBombState, bombLast ? 2 : 1);
+        assert.equal(fight.run('playerAttackReady'), false);
+    }
+});
 
 test('only a successful bomb use plays the explosion cue, once', () => {
     const fight = setup();
@@ -73,7 +105,7 @@ test('only a successful bomb use plays the explosion cue, once', () => {
     fight.run('pauseCombatTimers()');
     button.click();
     assert.deepEqual(fight.bombSounds, []);
-    const active = setup();
+    const active = setup({ ready: true });
     const available = active.bombButton();
     available.click();
     available.click();
@@ -93,7 +125,7 @@ test('only an available bomb renders; combat start and Auto Mode do not spend it
 });
 
 test('manual bomb spends once, rounds down max-HP damage, and persists the resulting combat', () => {
-    const fight = setup({ hp: 80 });
+    const fight = setup({ hp: 80, ready: true });
     const button = fight.bombButton();
     assert.ok(button);
     button.click();
@@ -111,7 +143,7 @@ test('manual bomb spends once, rounds down max-HP damage, and persists the resul
 
 test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () => {
     for (const [condition, phase] of [['guardian', 1], ['sboss', 2]]) {
-        const fight = setup({ condition, hpMax: 100, hp: 65 });
+        const fight = setup({ condition, hpMax: 100, hp: 65, ready: true });
         fight.bombButton().click();
         assert.deepEqual(fight.saves, [{ state: 2, hp: 25, phase, inCombat: true }]);
         assert.match(fight.run('combatBacklog[1]'), /enemy-boss-enrage/);
@@ -119,7 +151,7 @@ test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () =
 });
 
 test('a lethal Guardian bomb awards normal victory without triggering a phase', () => {
-    const fight = setup({ condition: 'guardian', hp: 10 });
+    const fight = setup({ condition: 'guardian', hp: 10, ready: true });
     fight.bombButton().click();
     assert.deepEqual(fight.dealt, [10], 'only actual HP lost counts as damage');
     assert.equal(fight.player.kills, 1);
@@ -130,7 +162,7 @@ test('a lethal Guardian bomb awards normal victory without triggering a phase', 
 });
 
 test('minimum one damage can kill a one-HP enemy, preserving Volatile death ordering', () => {
-    const fight = setup({ hpMax: 1, affixes: ['volatile'] });
+    const fight = setup({ hpMax: 1, affixes: ['volatile'], ready: true });
     fight.player.stats.hp = 5;
     fight.bombButton().click();
     assert.deepEqual(fight.dealt, [1]);
@@ -150,4 +182,14 @@ test('paused and ended combat cannot spend a bomb', () => {
     button.click();
     assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
     assert.deepEqual(fight.saves, []);
+});
+
+test('ending combat discards a pending throw without consuming the bomb', () => {
+    const fight = setup();
+    fight.bombButton().click();
+    fight.run('endCombat(); showCombatInfo(); startCombat(bgmDungeon)');
+    assert.equal(fight.bombButton().title, '');
+    fight.timers.filter(({ delay }) => delay === 200).at(-1).callback();
+    assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
+    assert.deepEqual(fight.bombSounds, []);
 });
