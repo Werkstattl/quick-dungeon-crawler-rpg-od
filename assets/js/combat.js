@@ -1066,27 +1066,7 @@ const playerAttack = () => {
     playerLoadStats();
     enemyLoadStats();
 
-    // Damage effect
-    let enemySprite = document.querySelector("#enemy-sprite");
-    enemySprite.classList.add("animation-shake");
-    setTimeout(() => {
-        enemySprite.classList.remove("animation-shake");
-    }, 200);
-
-    // Damage numbers
-    const dmgContainer = document.querySelector("#dmg-container");
-    const dmgNumber = document.createElement("p");
-    dmgNumber.classList.add("dmg-numbers");
-    if (crit) {
-        dmgNumber.style.color = "gold";
-        dmgNumber.innerHTML = nFormatter(damage) + "!";
-    } else {
-        dmgNumber.innerHTML = nFormatter(damage);
-    }
-    dmgContainer.appendChild(dmgNumber);
-    setTimeout(() => {
-        dmgContainer.removeChild(dmgContainer.lastElementChild);
-    }, 370);
+    showEnemyHitFeedback(damage, crit);
 
     // Attack cooldown timer
     if (player.inCombat) {
@@ -1152,27 +1132,7 @@ const companionAttack = () => {
     playerLoadStats();
     enemyLoadStats();
 
-    // Damage effect
-    let enemySprite = document.querySelector("#enemy-sprite");
-    enemySprite.classList.add("animation-shake");
-    setTimeout(() => {
-        enemySprite.classList.remove("animation-shake");
-    }, 200);
-
-    // Damage numbers
-    const dmgContainer = document.querySelector("#dmg-container");
-    const dmgNumber = document.createElement("p");
-    dmgNumber.classList.add("dmg-numbers");
-    if (crit) {
-        dmgNumber.style.color = "gold";
-        dmgNumber.innerHTML = nFormatter(damage) + "!";
-    } else {
-        dmgNumber.innerHTML = nFormatter(damage);
-    }
-    dmgContainer.appendChild(dmgNumber);
-    setTimeout(() => {
-        dmgContainer.removeChild(dmgContainer.lastElementChild);
-    }, 370);
+    showEnemyHitFeedback(damage, crit);
 
     // Attack Timer
     if (player.inCombat) {

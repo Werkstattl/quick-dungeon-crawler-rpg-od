@@ -16,9 +16,15 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
             setAttribute() {}, removeAttribute() {},
             addEventListener(event, callback) { this[event] = callback; },
             appendChild(child) { this.children.push(child); child.parent = this; },
+            get lastElementChild() { return this.children.at(-1) || null; },
+            removeChild(child) {
+                assert.ok(this.children.includes(child), 'the node must belong to this parent');
+                child.remove();
+            },
             remove() {
                 if (id) nodes.delete(id);
                 if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this);
+                this.parent = null;
             },
         };
     };
@@ -48,6 +54,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
         dungeon: { specialEvents: { ironhavenBombState: state }, statistics: { kills: 0 }, status: {}, progress: {} },
         autoMode: true, autoSpecialAbility: true, autoAttack: false,
         activeCompanion: null, bgmDungeon: sound, sfxEncounter: sound, sfxCombatEnd: sound, sfxUnpause: sound,
+        sfxAttack: sound,
         sfxIronhavenBomb: { play: () => bombSounds.push('play') },
         getBaseEnemyName: () => 'Enemy', getDisplayEnemyName: () => 'Enemy',
         normalizeAffixList: (list) => list, enemyHasAffix: (list, id) => list.includes(id),
@@ -95,6 +102,26 @@ test('a queued bomb shows the actual damage and shakes the enemy only on impact'
     fight.timers.filter(({ delay }) => delay === 200).at(-1).callback();
     fight.timers.find(({ delay }) => delay === 370).callback();
     assert.equal(shaking(), false);
+    assert.deepEqual(numbers.children, []);
+});
+
+test('a lethal bomb does not leave a preceding companion damage number behind', () => {
+    const fight = setup({ hpMax: 100, hp: 50, ready: true });
+    const numbers = fight.document.querySelector('#dmg-container');
+    fight.run("Math.random = () => 0.5; activeCompanion = { name: 'Wolf', atk: 10, atkSpd: 1, critRate: 0 }; enemy.stats.def = 0;");
+    fight.run('companionAttack()');
+    fight.bombButton().click();
+    assert.deepEqual(fight.dealt, [10, 40]);
+    assert.equal(fight.enemy.stats.hp, 0);
+    assert.equal(fight.player.inCombat, false);
+    assert.equal(numbers.children.length, 2);
+
+    const [wolfNumber, bombNumber] = numbers.children;
+    const [expireWolf, expireBomb] = fight.timers.filter(({ delay }) => delay === 370);
+    expireWolf.callback();
+    assert.deepEqual(numbers.children, [bombNumber]);
+    assert.equal(wolfNumber.parent, null);
+    expireBomb.callback();
     assert.deepEqual(numbers.children, []);
 });
 
