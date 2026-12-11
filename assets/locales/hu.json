@@ -321,6 +321,7 @@
   "reroll-description": "Válassz egy tárgyat, hogy lásd, milyen tulajdonságokat kaphat újrasorsoláskor.",
   "refine": "Finomítás",
   "refine-description": "Finomítókővel emelheted a tárgy finomítási szintjét és növelheted a tulajdonságértékeit.",
+  "forge-refine-access": "+5-ig nem kell kovácszseton. +5 felett használj kovácszsetont vagy oldd fel a Kovácsműhelyt.",
   "refine-equipment": "Felszerelés finomítása",
   "refined-stats": "Finomított tulajdonságok",
   "refine-stone": "Finomítókő",

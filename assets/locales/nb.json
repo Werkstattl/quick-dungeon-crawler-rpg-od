@@ -363,6 +363,7 @@
   "reroll-description": "Velg en gjenstand for å forhåndsvise mulige nye egenskaper.",
   "refine": "Foredle",
   "refine-description": "Bruk Foredlingssteiner for å heve foredlingsnivået og egenskapene til en gjenstand.",
+  "forge-refine-access": "Til og med +5 trenger du ingen smiepollett. Over +5: Bruk en smiepollett eller lås opp Smia.",
   "refine-equipment": "Foredle utstyr",
   "refined-stats": "Foredlede egenskaper",
   "refine-stone": "Foredlingsstein",

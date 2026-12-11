@@ -321,6 +321,7 @@
   "reroll-description": "Seleciona um item para ver os atributos possíveis num novo sorteio.",
   "refine": "Refinar",
   "refine-description": "Gasta Pedras de Refinamento para aumentar o nível de refinamento de um item e melhorar os seus atributos.",
+  "forge-refine-access": "Até +5 não precisas de uma ficha da forja. Acima de +5, usa uma ficha da forja ou desbloqueia a forja.",
   "refine-equipment": "Refinar equipamento",
   "refined-stats": "Atributos refinados",
   "refine-stone": "Pedra de Refinamento",

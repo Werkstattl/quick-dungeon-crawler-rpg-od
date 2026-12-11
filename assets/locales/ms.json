@@ -321,6 +321,7 @@
   "reroll-description": "Pilih satu item untuk melihat statistik yang mungkin muncul apabila dirawak semula.",
   "refine": "Perhalus",
   "refine-description": "Gunakan Batu Penghalus untuk menaikkan tahap penghalusan item dan meningkatkan statistiknya.",
+  "forge-refine-access": "Hingga +5, Token Tempaan tidak diperlukan. Melebihi +5, gunakan Token Tempaan atau buka kunci Tempaan.",
   "refine-equipment": "Perhalus peralatan",
   "refined-stats": "Statistik diperhalus",
   "refine-stone": "Batu Penghalus",

@@ -321,6 +321,7 @@
   "reroll-description": "Selectează un obiect pentru a vedea atributele posibile la realeatorizare.",
   "refine": "Rafinează",
   "refine-description": "Cheltuie Pietre de rafinare pentru a crește nivelul de rafinare al unui obiect și a-i îmbunătăți statisticile.",
+  "forge-refine-access": "Până la +5 nu ai nevoie de jeton de forjă. Peste +5, folosește un jeton de forjă sau deblochează forja.",
   "refine-equipment": "Rafinează echipamentul",
   "refined-stats": "Statistici rafinate",
   "refine-stone": "Piatră de rafinare",

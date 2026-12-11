@@ -321,6 +321,7 @@
   "reroll-description": "Chọn một vật phẩm để xem trước các chỉ số có thể nhận.",
   "refine": "Tinh luyện",
   "refine-description": "Dùng Đá Tinh luyện để tăng cấp tinh luyện và chỉ số của vật phẩm.",
+  "forge-refine-access": "Đến +5 không cần Thẻ Rèn. Trên +5, hãy dùng Thẻ Rèn hoặc mở khóa Lò rèn.",
   "refine-equipment": "Tinh luyện trang bị",
   "refined-stats": "Chỉ số tinh luyện",
   "refine-stone": "Đá Tinh luyện",

@@ -321,6 +321,7 @@
   "reroll-description": "Selecciona un objeto para ver las estadísticas posibles al reforjarlo.",
   "refine": "Mejorar",
   "refine-description": "Gasta piedras de mejora para aumentar el nivel de mejora de un objeto y sus estadísticas.",
+  "forge-refine-access": "Hasta +5 no necesitas ficha de forja. Por encima de +5, usa una ficha de forja o desbloquea la forja.",
   "refine-equipment": "Mejorar equipo",
   "refined-stats": "Estadísticas mejoradas",
   "refine-stone": "Piedra de mejora",

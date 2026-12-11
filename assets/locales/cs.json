@@ -321,6 +321,7 @@
   "reroll-description": "Vyberte jeden předmět a zobrazte si náhled možných atributů po přehození.",
   "refine": "Vylepšit",
   "refine-description": "Utraťte kameny vylepšení, zvyšte úroveň vylepšení předmětu a posilte jeho atributy.",
+  "forge-refine-access": "Do +5 nepotřebuješ žeton Kovárny. Nad +5 použij žeton Kovárny nebo odemkni Kovárnu.",
   "refine-equipment": "Vylepšit výbavu",
   "refined-stats": "Vylepšené atributy",
   "refine-stone": "Kámen vylepšení",

@@ -363,6 +363,7 @@
   "reroll-description": "Yeniden atmada çıkabilecek istatistikleri görmek için bir eşya seç.",
   "refine": "Geliştir",
   "refine-description": "Bir eşyanın geliştirme seviyesini yükseltmek ve niteliklerini artırmak için Geliştirme Taşları harca.",
+  "forge-refine-access": "+5’e kadar Demirhane Jetonu gerekmez. +5’in üzerinde Demirhane Jetonu kullan veya Demirhanenin kilidini aç.",
   "refine-equipment": "Ekipmanı Geliştir",
   "refined-stats": "Geliştirilmiş Nitelikler",
   "refine-stone": "Geliştirme Taşı",

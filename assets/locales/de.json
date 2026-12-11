@@ -321,6 +321,7 @@
   "reroll-description": "Wähle einen Gegenstand aus, um mögliche Werte beim Neuwürfeln anzuzeigen.",
   "refine": "Veredeln",
   "refine-description": "Gib Veredelungssteine aus, um die Veredelungsstufe eines Gegenstands zu erhöhen und seine Werte zu verbessern.",
+  "forge-refine-access": "Bis +5 ist kein Schmiede-Token nötig. Über +5: Nutze einen Schmiede-Token oder schalte die Schmiede frei.",
   "refine-equipment": "Ausrüstung veredeln",
   "refined-stats": "Veredelte Werte",
   "refine-stone": "Veredelungsstein",

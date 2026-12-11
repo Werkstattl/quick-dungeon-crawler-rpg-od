@@ -363,6 +363,7 @@
   "reroll-description": "Valitse yksi esine nähdäksesi sen mahdolliset uudelleenarvotut ominaisuudet.",
   "refine": "Paranna",
   "refine-description": "Käytä parannuskiviä nostaaksesi esineen parannustasoa ja kasvattaaksesi sen ominaisuuksia.",
+  "forge-refine-access": "Tasolle +5 asti et tarvitse pajapolettia. Yli +5: käytä pajapoletti tai avaa Paja.",
   "refine-equipment": "Paranna varustetta",
   "refined-stats": "Parannetut ominaisuudet",
   "refine-stone": "Parannuskivi",

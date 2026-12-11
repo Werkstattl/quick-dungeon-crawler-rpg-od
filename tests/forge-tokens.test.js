@@ -271,6 +271,23 @@ test('a free player spends one token for access and still pays the normal gold c
     assert.equal(context.player.inventory.forgeTokens, 1);
 });
 
+test('only Refine through +5 skips tokens and still requires full gold', () => {
+    for (const tokens of [0, 2]) {
+        const context = createForgeContext({ tokens });
+        for (let level = 0; level < 5; level++) {
+            assert.equal(evaluate(context, `payForForgeAction(1000, ${level})`), true);
+        }
+        assert.equal(context.player.gold, 0);
+        assert.equal(context.player.inventory.forgeTokens, tokens);
+        assert.equal(evaluate(context, 'payForForgeAction(1, 4)'), false);
+        context.player.gold = 5000;
+        assert.equal(evaluate(context, 'hasForgeActionAccess()'), tokens > 0);
+        assert.equal(evaluate(context, 'payForForgeAction(1000, 5)'), tokens > 0);
+        assert.equal(context.player.inventory.forgeTokens, tokens ? tokens - 1 : 0);
+        assert.equal(context.player.gold, tokens ? 4000 : 5000);
+    }
+});
+
 test('a Forge Token does not bypass insufficient gold', () => {
     const context = createForgeContext({ unlocked: false, gold: 1199, tokens: 2 });
 
