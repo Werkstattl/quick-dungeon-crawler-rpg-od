@@ -3221,6 +3221,11 @@ header button i {
     opacity: 0.8;
 }
 
+#forge-refine-access {
+    margin-top: 0.4rem;
+    font-size: calc(0.85rem * var(--font-scale));
+}
+
 .forge-target {
     display: flex;
     align-items: center;

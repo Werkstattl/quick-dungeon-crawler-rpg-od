@@ -404,6 +404,7 @@ const updateForgeModeVisibility = () => {
     const refinePanel = document.querySelector('#forge-refine-panel');
     const forgeResultPanel = document.querySelector('#forge-result');
     const description = document.querySelector('#forgeModal .forge-description p:first-child');
+    const refineAccess = document.querySelector('#forge-refine-access');
     const modeButtons = document.querySelectorAll('[data-forge-mode]');
 
     if (mergePanel) {
@@ -426,10 +427,13 @@ const updateForgeModeVisibility = () => {
         if (forgeMode === 'reroll') {
             key = 'reroll-description';
         } else if (forgeMode === 'refine') {
-            key = forgeUnlocked ? 'refine-description' : 'forge-refine-access';
+            key = 'refine-description';
         }
         description.setAttribute('data-i18n', key);
         description.textContent = t(key);
+    }
+    if (refineAccess) {
+        refineAccess.hidden = forgeMode !== 'refine' || forgeUnlocked;
     }
     modeButtons.forEach(button => {
         const isActive = button.dataset.forgeMode === forgeMode;

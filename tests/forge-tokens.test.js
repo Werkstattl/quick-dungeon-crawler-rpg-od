@@ -324,6 +324,36 @@ test('a Forge owner pays gold without spending tokens', () => {
     assert.equal(context.player.inventory.forgeTokens, 2);
 });
 
+test('Refine explains the upgrade to everyone and shows token rules only without Forge access', () => {
+    const context = createForgeContext();
+    const description = { setAttribute(name, value) { this[name] = value; } };
+    const access = { hidden: true };
+    const elements = {
+        '#forgeModal .forge-description p:first-child': description,
+        '#forge-refine-access': access,
+    };
+    context.document = {
+        querySelector: selector => elements[selector],
+        querySelectorAll: () => [],
+    };
+    context.t = key => key;
+    assert.match(indexSource, /id="forge-refine-access" data-i18n="forge-refine-access"/);
+
+    evaluate(context, 'updateForgeModeVisibility()');
+    assert.equal(description.textContent, 'refine-description');
+    assert.equal(description['data-i18n'], 'refine-description');
+    assert.equal(access.hidden, false);
+
+    for (const mode of ['merge', 'reroll']) {
+        evaluate(context, `forgeMode = '${mode}'; updateForgeModeVisibility()`);
+        assert.equal(access.hidden, true);
+    }
+
+    evaluate(context, "forgeMode = 'refine'; unlockForge(); updateForgeModeVisibility()");
+    assert.equal(description.textContent, 'refine-description');
+    assert.equal(access.hidden, true);
+});
+
 test('the Forge hides the token count from players with unlocked access', () => {
     const context = createForgeContext({ unlocked: true, gold: 5000, tokens: 2 });
     context.forgeGold = { innerHTML: '' };
