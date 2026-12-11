@@ -363,6 +363,7 @@
   "reroll-description": "Vælg en genstand for at se dens mulige nye egenskaber.",
   "refine": "Forædl",
   "refine-description": "Brug Forædlingssten til at hæve en genstands forædlingsniveau og forbedre dens egenskaber.",
+  "forge-refine-access": "Til og med +5 kræves ingen smedjemønt. Over +5: Brug en smedjemønt, eller lås Smedjen op.",
   "refine-equipment": "Forædl udstyr",
   "refined-stats": "Forædlede egenskaber",
   "refine-stone": "Forædlingssten",

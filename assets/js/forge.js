@@ -105,15 +105,21 @@ const ensureForgeTokenInventory = () => {
 const getForgeTokenCount = () => ensureForgeTokenInventory();
 const hasForgeToken = () => getForgeTokenCount() > 0;
 const getForgeActionGoldCost = (goldCost) => goldCost;
-const hasForgeActionAccess = () => forgeUnlocked || hasForgeToken();
-const canPayForgeAction = (goldCost) => hasForgeActionAccess() && player.gold >= goldCost;
+const TOKEN_FREE_REFINE_LIMIT = 5;
+const getSelectedRefineLevel = () => selectedRefineItem
+    ? getEquipmentRefineLevel(selectedRefineItem.equipment)
+    : undefined;
+const needsForgeToken = (refineLevel) => !forgeUnlocked
+    && !(Number.isInteger(refineLevel) && refineLevel >= 0 && refineLevel < TOKEN_FREE_REFINE_LIMIT);
+const hasForgeActionAccess = (refineLevel) => !needsForgeToken(refineLevel) || hasForgeToken();
+const canPayForgeAction = (goldCost, refineLevel) => hasForgeActionAccess(refineLevel) && player.gold >= goldCost;
 
-const payForForgeAction = (goldCost) => {
-    if (!canPayForgeAction(goldCost)) {
+const payForForgeAction = (goldCost, refineLevel) => {
+    if (!canPayForgeAction(goldCost, refineLevel)) {
         return false;
     }
     player.gold -= goldCost;
-    if (!forgeUnlocked) {
+    if (needsForgeToken(refineLevel)) {
         player.inventory.forgeTokens -= 1;
     }
     return true;
@@ -419,7 +425,7 @@ const updateForgeModeVisibility = () => {
         if (forgeMode === 'reroll') {
             key = 'reroll-description';
         } else if (forgeMode === 'refine') {
-            key = 'refine-description';
+            key = forgeUnlocked ? 'refine-description' : 'forge-refine-access';
         }
         description.setAttribute('data-i18n', key);
         description.textContent = t(key);
@@ -881,7 +887,7 @@ const displayRefinePreview = () => {
     if (ascensionHint) {
         ascensionHint.style.display = refineCoreCost > 0 ? 'block' : 'none';
     }
-    const hasGold = canPayForgeAction(refineCost);
+    const hasGold = canPayForgeAction(refineCost, getSelectedRefineLevel());
     const hasMaterials = hasRefineMaterials();
     const costElement = costAmount.parentElement;
     if (costElement) {
@@ -1128,14 +1134,14 @@ const updateRefineDisplay = () => {
         return;
     }
 
-    if (!hasForgeActionAccess()) {
+    if (selectedRefineItem && !hasForgeActionAccess(getSelectedRefineLevel())) {
         setForgeUnlockButton(confirmButton);
         return;
     }
 
     const hasStones = (typeof getRefineStoneCount === 'function' ? getRefineStoneCount() : 0) >= refineStoneCost;
     const hasCores = (typeof getGuardianCoreCount === 'function' ? getGuardianCoreCount() : 0) >= refineCoreCost;
-    if (selectedRefineItem && canPayForgeAction(refineCost) && hasStones && hasCores) {
+    if (selectedRefineItem && canPayForgeAction(refineCost, getSelectedRefineLevel()) && hasStones && hasCores) {
         confirmButton.disabled = false;
         confirmButton.setAttribute('data-i18n', 'refine-equipment');
         confirmButton.textContent = t('refine-equipment');
@@ -1158,7 +1164,7 @@ const updateRefineDisplay = () => {
     }
 
     confirmButton.onclick = () => {
-        if (selectedRefineItem && canPayForgeAction(refineCost) && hasStones && hasCores) {
+        if (selectedRefineItem && canPayForgeAction(refineCost, getSelectedRefineLevel()) && hasStones && hasCores) {
             executeRefine();
         } else {
             sfxDeny.play();
@@ -1601,7 +1607,9 @@ const applyRefinedEquipment = (equipment) => {
 };
 
 const executeRefine = () => {
-    if (!selectedRefineItem || !canPayForgeAction(refineCost) || !hasRefineMaterials()) {
+    // Equipped items are mutated in place. Charge based on the level before refinement.
+    const previousLevel = getSelectedRefineLevel();
+    if (!selectedRefineItem || !canPayForgeAction(refineCost, previousLevel) || !hasRefineMaterials()) {
         sfxDeny.play();
         return;
     }
@@ -1648,7 +1656,7 @@ const executeRefine = () => {
     }
 
     ensureRefineInventory();
-    payForForgeAction(refineCost);
+    payForForgeAction(refineCost, previousLevel);
     player.inventory.refineStones -= refineStoneCost;
     player.inventory.guardianCores -= refineCoreCost;
     saveData();

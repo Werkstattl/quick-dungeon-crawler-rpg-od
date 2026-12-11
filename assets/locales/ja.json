@@ -321,6 +321,7 @@
   "reroll-description": "再抽選で出現する可能性のあるステータスを見るには、アイテムを1つ選択してください。",
   "refine": "精錬",
   "refine-description": "精錬石を消費してアイテムの精錬レベルを上げ、ステータスを強化します。",
+  "forge-refine-access": "+5までは鍛冶トークン不要。+5を超えるには鍛冶トークンを使うか、鍛冶場を解放してください。",
   "refine-equipment": "装備を精錬",
   "refined-stats": "精錬後のステータス",
   "refine-stone": "精錬石",

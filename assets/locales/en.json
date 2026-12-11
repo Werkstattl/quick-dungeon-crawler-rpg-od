@@ -321,6 +321,7 @@
   "reroll-description": "Select one item to preview its possible reroll stats.",
   "refine": "Refine",
   "refine-description": "Spend Refine Stones to raise an item's refine level and increase its stats.",
+  "forge-refine-access": "Up to +5: no Forge Token needed. Beyond +5: use a Forge Token or unlock the Forge.",
   "refine-equipment": "Refine Equipment",
   "refined-stats": "Refined Stats",
   "refine-stone": "Refine Stone",

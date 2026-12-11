@@ -321,6 +321,7 @@
   "reroll-description": "재굴림에서 나올 수 있는 능력치를 보려면 아이템 하나를 선택하세요.",
   "refine": "강화",
   "refine-description": "강화석을 사용해 아이템의 강화 레벨을 올리고 능력치를 증가시킵니다.",
+  "forge-refine-access": "+5까지는 대장간 토큰이 필요 없습니다. +5를 넘기려면 대장간 토큰을 사용하거나 대장간을 잠금 해제하세요.",
   "refine-equipment": "장비 강화",
   "refined-stats": "강화된 능력치",
   "refine-stone": "강화석",

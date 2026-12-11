@@ -363,6 +363,7 @@
   "reroll-description": "Välj ett föremål för att förhandsvisa dess möjliga nya egenskaper.",
   "refine": "Förädla",
   "refine-description": "Använd Förädlingsstenar för att höja ett föremåls förädlingsnivå och egenskaper.",
+  "forge-refine-access": "Till och med +5 behövs ingen smedjepollett. Över +5: använd en smedjepollett eller lås upp Smedjan.",
   "refine-equipment": "Förädla utrustning",
   "refined-stats": "Förädlade egenskaper",
   "refine-stone": "Förädlingssten",

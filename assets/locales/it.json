@@ -321,6 +321,7 @@
   "reroll-description": "Seleziona un oggetto per vedere le statistiche possibili al rilancio.",
   "refine": "Raffina",
   "refine-description": "Spendi pietre di raffinazione per aumentare il livello di raffinazione di un oggetto e migliorarne le statistiche.",
+  "forge-refine-access": "Fino a +5 non serve un gettone della forgia. Oltre +5, usa un gettone della forgia o sblocca la forgia.",
   "refine-equipment": "Raffina equipaggiamento",
   "refined-stats": "Statistiche raffinate",
   "refine-stone": "Pietra di raffinazione",

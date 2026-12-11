@@ -321,6 +321,7 @@
   "reroll-description": "Wybierz jeden przedmiot, aby zobaczyć możliwe statystyki po przelosowaniu.",
   "refine": "Ulepsz",
   "refine-description": "Wydaj kamienie ulepszenia, aby podnieść poziom ulepszenia przedmiotu i zwiększyć jego statystyki.",
+  "forge-refine-access": "Do +5 nie potrzebujesz żetonu kuźni. Powyżej +5 użyj żetonu kuźni lub odblokuj kuźnię.",
   "refine-equipment": "Ulepsz wyposażenie",
   "refined-stats": "Ulepszone statystyki",
   "refine-stone": "Kamień ulepszenia",

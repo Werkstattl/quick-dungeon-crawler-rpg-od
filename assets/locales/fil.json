@@ -321,6 +321,7 @@
   "reroll-description": "Pumili ng isang item upang makita ang posibleng mga stat nito pagkatapos i-reroll.",
   "refine": "Pinuhin",
   "refine-description": "Gumastos ng mga Bato ng Pagpino upang itaas ang antas ng pagpino ng item at palakasin ang mga stat nito.",
+  "forge-refine-access": "Hanggang +5, hindi kailangan ng Token ng Pandayan. Lampas +5, gumamit ng Token ng Pandayan o i-unlock ang Pandayan.",
   "refine-equipment": "Pinuhin ang Kagamitan",
   "refined-stats": "Mga Pinahusay na Stat",
   "refine-stone": "Bato ng Pagpino",

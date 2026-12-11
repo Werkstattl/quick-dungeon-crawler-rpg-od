@@ -321,6 +321,7 @@
   "reroll-description": "Sélectionnez un objet pour voir ses stats de relance possibles.",
   "refine": "Améliorer",
   "refine-description": "Dépense des pierres d'amélioration pour augmenter le niveau d'amélioration d'un objet et renforcer ses stats.",
+  "forge-refine-access": "Jusqu’à +5, aucun jeton de forge n’est nécessaire. Au-delà de +5, utilise un jeton de forge ou déverrouille la forge.",
   "refine-equipment": "Améliorer l'équipement",
   "refined-stats": "Stats améliorées",
   "refine-stone": "Pierre d'amélioration",

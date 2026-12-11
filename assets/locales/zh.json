@@ -312,6 +312,7 @@
   "reroll-description": "选择一件物品以查看重随可能出现的属性。",
   "refine": "精炼",
   "refine-description": "消耗精炼石来提升物品的精炼等级并提高其属性。",
+  "forge-refine-access": "精炼至 +5 无需锻造代币。超过 +5 需使用锻造代币或解锁锻造所。",
   "refine-equipment": "精炼装备",
   "refined-stats": "精炼属性",
   "refine-stone": "精炼石",

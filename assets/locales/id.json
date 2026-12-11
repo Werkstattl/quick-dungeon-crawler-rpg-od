@@ -321,6 +321,7 @@
   "reroll-description": "Pilih satu item untuk melihat stat yang mungkin muncul saat diacak ulang.",
   "refine": "Sempurnakan",
   "refine-description": "Gunakan Batu Penyempurna untuk menaikkan level penyempurnaan item dan meningkatkan statistiknya.",
+  "forge-refine-access": "Hingga +5 tidak perlu Token Tempa. Di atas +5, gunakan Token Tempa atau buka kunci Forge.",
   "refine-equipment": "Sempurnakan Peralatan",
   "refined-stats": "Statistik yang Disempurnakan",
   "refine-stone": "Batu Penyempurna",

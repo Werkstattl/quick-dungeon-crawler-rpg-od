@@ -363,6 +363,7 @@
   "reroll-description": "Selecteer een voorwerp om de mogelijke nieuwe eigenschappen te bekijken.",
   "refine": "Verfijnen",
   "refine-description": "Besteed Verfijnstenen om het verfijnniveau en de eigenschappen van een voorwerp te verhogen.",
+  "forge-refine-access": "Tot en met +5 heb je geen smederijfiche nodig. Boven +5: gebruik een smederijfiche of ontgrendel de Smederij.",
   "refine-equipment": "Uitrusting verfijnen",
   "refined-stats": "Verfijnde eigenschappen",
   "refine-stone": "Verfijnsteen",
