@@ -3,7 +3,8 @@
 
 let forgeModalElement = null;
 let forgeGoldElement = null;
-let forgeMode = 'merge';
+const DEFAULT_FORGE_MODE = 'refine';
+let forgeMode = DEFAULT_FORGE_MODE;
 let selectedForgeItems = [null, null, null];
 let selectedForgeCategory = '';
 let forgeResult = null;
@@ -565,7 +566,7 @@ const openForgeModal = () => {
         dimDungeon.style.filter = "brightness(50%)";
     }
     
-    forgeMode = 'merge';
+    forgeMode = DEFAULT_FORGE_MODE;
     resetForgeState();
     updateForgeModeVisibility();
     
