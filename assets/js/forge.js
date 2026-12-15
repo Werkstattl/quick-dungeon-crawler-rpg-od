@@ -543,6 +543,23 @@ const getRefineStoneCost = (equipment) => {
     const currentLevel = typeof getEquipmentRefineLevel === 'function' ? getEquipmentRefineLevel(equipment) : 0;
     return Math.max(1, Math.ceil((currentLevel + 1) * 0.75));
 };
+const quoteRefinement = (item, target) => {
+    const from = getEquipmentRefineLevel(item);
+    if (!Number.isSafeInteger(target) || target <= from || target > getEquipmentRefineMaxLevel(item)) return null;
+    const total = {gold: 0, stones: 0, tokens: 0, cores: 0};
+    const copy = {...item};
+    for (let level = from; level < target; level++) {
+        copy.refineLevel = level;
+        total.gold += getForgeActionGoldCost(getRefineCost(copy));
+        // Ascended costs grow exponentially. Stop on overflow even with malformed save levels.
+        if (!Number.isFinite(total.gold)) return null;
+        total.stones += getRefineStoneCost(copy);
+        total.tokens += Number(needsForgeToken(level));
+        total.cores += getRefineGuardianCoreCost(copy);
+    }
+    return Object.values(total).every(Number.isFinite) ? total : null;
+};
+
 const getRefineGuardianCoreCost = (equipment) => {
     const step = getAscendedRefineStep(equipment);
     return step > 0 ? Math.ceil(Math.pow(ASCENDED_REFINE_CORE_GROWTH, step - 1)) : 0;

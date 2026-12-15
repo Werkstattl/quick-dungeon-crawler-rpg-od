@@ -215,6 +215,24 @@ const createForgeContext = ({ unlocked = false, gold = 5000, tokens = 0 } = {}) 
     return context;
 };
 
+test('comparison quote counts only remaining steps and never mutates the item', () => {
+    for (const unlocked of [true, false]) {
+        const ctx = createForgeContext({unlocked});
+        ctx.REFINE_MAX_LEVEL = 10;
+        ctx.getEquipmentRefineLevel = item => item.refineLevel;
+        ctx.getEquipmentRefineMaxLevel = item => item.cap;
+        ctx.item = Object.freeze({value: 1000, refineLevel: 0, cap: 10});
+        const quote = target => evaluate(ctx, `quoteRefinement(item, ${target})`);
+        assert.deepEqual({...quote(5)}, {gold: 56250, stones: 13, tokens: 0, cores: 0});
+        assert.equal(quote(6).tokens, unlocked ? 0 : 1);
+        assert.equal(quote(11), null);
+        ctx.item = Object.freeze({value: 1000, refineLevel: 10, cap: Infinity});
+        assert.equal(quote(10), null);
+        assert.equal(quote(11).cores, 1);
+        assert.equal(quote(11).stones, 9);
+    }
+});
+
 const createPersistentForgeContext = (storage) => {
     const localStorage = {
         getItem(key) {

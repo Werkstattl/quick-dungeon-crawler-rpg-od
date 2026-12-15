@@ -1337,6 +1337,23 @@ button:focus-visible {
     color: #999;
 }
 
+#equipmentInfo .match-quote {
+    background: #19212a;
+    border: 1px solid #415369;
+    border-radius: .4rem;
+    padding: .6rem .75rem;
+    font-size: .85rem;
+    text-align: left;
+}
+#equipmentInfo .match-heading, #equipmentInfo .match-materials {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem;
+}
+#equipmentInfo .match-heading { justify-content: space-between; color: #b6dcff; }
+#equipmentInfo .match-heading label { display: flex; align-items: center; gap: .35rem; cursor: pointer; color: #eee; }
+#equipmentInfo .match-materials { margin-top: .5rem; color: #fff; }
+#equipmentInfo .match-materials span { white-space: normal; overflow-wrap: anywhere; margin-left: 0; }
+#equipmentInfo .match-gold i { color: #ffd700; }
+
 #equipmentInfo .content .equipment-info-note {
     margin: 0;
     font-size: 0.75rem;
@@ -3645,7 +3662,8 @@ header button i {
     outline-offset: 2px;
 }
 
-.forge-refinement-toggle input {
+.forge-refinement-toggle input,
+#equipmentInfo .match-heading input {
     width: 1rem;
     height: 1rem;
     margin: 0;
