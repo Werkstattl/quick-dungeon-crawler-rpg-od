@@ -581,6 +581,8 @@ const initialDungeonLoad = () => {
     dungeonActivity.textContent = t('explore');
     updateExploreButtonAttention();
     dungeon.initialized = true;
+    // Do not advance playtime or regenerate HP behind a restored defeat summary.
+    if (hasSavedDefeat()) return;
     lastDungeonEventTimestamp = Date.now();
     dungeonTimer = setInterval(dungeonEventTick, DUNGEON_TIMER_TICK_MS);
     playTimer = setInterval(dungeonCounter, 1000);
