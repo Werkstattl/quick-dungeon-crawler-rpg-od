@@ -1407,7 +1407,7 @@ const enterDungeon = () => {
 // Save all the data into local storage
 let isSaving = false;
 let lastSaveTime = Date.now();
-const saveData = ({ forceDungeon = false } = {}) => {
+const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
     if (isSaving || !player) return; // Never manufacture a save before character creation.
     isSaving = true;
     try {
@@ -1449,7 +1449,7 @@ const saveData = ({ forceDungeon = false } = {}) => {
     } finally {
         isSaving = false;
         // Native snapshots must still be attempted when localStorage writes fail.
-        if (typeof saveNativeBackup === 'function') saveNativeBackup({ force: forceDungeon, forceDungeon });
+        if (typeof saveNativeBackup === 'function') saveNativeBackup({ force: forceDungeon || forceNative, forceDungeon });
     }
 }
 

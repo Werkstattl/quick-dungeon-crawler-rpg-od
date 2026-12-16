@@ -108,6 +108,20 @@ test('Auto Mode still buys from both wandering merchants', () => {
     }
 });
 
+test('only kept Heirloom chest drops force a checkpoint after the event finishes', () => {
+    const context = createDungeonContext();
+    setDungeonState(context);
+    context.sfxConfirm = { play() {} };
+    context.randomizeNum = () => 2;
+    const saves = [];
+    context.saveData = options => saves.push([options.forceNative, evaluate(context, 'dungeon.status.event')]);
+    for (const [rarity, autoSold] of [['Common', false], ['Heirloom', true], ['Heirloom', false]]) {
+        context.createEquipmentPrint = () => ({ item: { rarity }, autoSold });
+        evaluate(context, 'dungeon.status.event = true; chestEvent()');
+    }
+    assert.deepEqual(saves, [[true, false]]);
+});
+
 test('the Forge Token merchant is forced once on Floor 13 each run', () => {
     const context = createDungeonContext();
     setDungeonState(context);
@@ -146,6 +160,8 @@ test('the Floor 13 Forge Token offer uses the Wandering Merchant styling', () =>
 test('buying the Floor 13 offer exchanges exactly 10000 gold for one persistent Forge Token', () => {
     const context = createDungeonContext();
     setDungeonState(context, { gold: 25000, tokens: 2 });
+    const saves = [];
+    context.saveData = options => saves.push([options?.forceNative, evaluate(context, 'dungeon.status.event')]);
 
     evaluate(context, 'forgeTokenMerchantEvent()');
     const buy = context.buttons['#choice1'].onclick;
@@ -156,6 +172,7 @@ test('buying the Floor 13 offer exchanges exactly 10000 gold for one persistent 
     assert.equal(evaluate(context, 'dungeon.status.event'), false);
 
     buy();
+    assert.deepEqual(saves, [[true, false]]);
     assert.equal(context.player.gold, 15000);
     assert.equal(context.player.inventory.forgeTokens, 3);
 });

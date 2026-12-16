@@ -997,6 +997,20 @@ test('title-screen snapshots use saved run and companions instead of defaults', 
     assert.deepEqual(captures[1].companions, []);
 });
 
+test('critical saves bypass native throttling without changing routine saves', async () => {
+    const game = gameSession();
+    await game.initialize();
+    await game.checkpoint();
+    game.run('player.gold = 123; saveData()');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(game.disk.has(slot(1)), false);
+    game.run('player.gold = 42; saveData({ forceNative: true })');
+    await new Promise(resolve => setImmediate(resolve));
+    const restarted = gameSession({ disk: game.disk, storage: new Map() });
+    await restarted.initialize();
+    assert.equal(restarted.load('playerData').gold, 42);
+});
+
 test('localStorage save failure still schedules the native checkpoint', () => {
     const main = read('main.js');
     const captures = [];

@@ -1611,7 +1611,7 @@ const executeReroll = () => {
         ensureRefineInventory();
         player.inventory.refineStones -= paidRerollStoneCost;
     }
-    saveData();
+    saveData({ forceNative: true });
     playerLoadStats();
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
@@ -1681,7 +1681,7 @@ const executeRefine = () => {
     payForForgeAction(refineCost, previousLevel);
     player.inventory.refineStones -= refineStoneCost;
     player.inventory.guardianCores -= refineCoreCost;
-    saveData();
+    saveData({ forceNative: true });
     playerLoadStats();
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
@@ -1757,7 +1757,7 @@ const executeForging = () => {
     const completedForgeResult = cloneEquipment(forgeResult);
 
     // Add forged item to inventory or auto equip if slots are available
-    receiveEquipment(forgeResult);
+    receiveEquipment(forgeResult, { forceNative: true });
     sfxEquip.play();
 
     // Clear consumed materials and the preview, keeping the target for another craft.

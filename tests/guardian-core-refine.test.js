@@ -94,11 +94,13 @@ test('Guardian Cores drop only from floor bosses on Floor 20 or deeper', () => {
     assert.equal(context.player.inventory.guardianCores, 1);
     assert.match(context.combatLogs.at(-1), /guardian-core/);
 
-    assert.match(combatSource, /enemy\.condition === 'guardian' && typeof grantGuardianCoreDrop === 'function'\) \{\s*grantGuardianCoreDrop\(dungeon\.progress\.floor\);/);
+    assert.match(combatSource, /enemy\.condition === 'guardian' && typeof grantGuardianCoreDrop === 'function'\) \{\s*valuableDrop = grantGuardianCoreDrop\(dungeon\.progress\.floor\) > 0 \|\| valuableDrop;/);
 });
 
 test('refining past +10 spends Guardian Cores and blocks without them', () => {
     const context = createContext({ cores: 0 });
+    const saves = [];
+    context.saveData = options => saves.push([options?.forceNative, context.player.inventory.guardianCores]);
     context.document = { querySelector: () => null, querySelectorAll: () => [] };
     context.sfxDeny = { play() {} };
     context.sfxEquip = { play() {} };
@@ -116,6 +118,7 @@ test('refining past +10 spends Guardian Cores and blocks without them', () => {
     evaluate(context, 'executeRefine()');
     assert.equal(JSON.parse(context.player.inventory.equipment[0]).refineLevel, 11);
     assert.equal(context.player.inventory.guardianCores, 2);
+    assert.deepEqual(saves, [[true, 2]]);
 });
 
 const createRefinePanelContext = ({ source = 'inventory', level = 100, refineLevel = 10, ...resources } = {}) => {

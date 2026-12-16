@@ -888,12 +888,14 @@ const hpValidation = () => {
             recordRunGoldEarned(goldReward);
         }
         playerLoadStats();
+        let valuableDrop = false;
         if (enemy.rewards.drop) {
             const lootOptions = enemy.condition === 'sboss'
                 ? { minRarity: 'Heirloom' }
                 : {};
             const lootDetails = createEquipmentPrint("combat", lootOptions);
             if (lootDetails && lootDetails.item) {
+                valuableDrop = !lootDetails.autoSold && lootDetails.item.rarity === 'Heirloom';
                 if (!lootDetails.autoSold) {
                     latestCombatLoot = {
                         item: lootDetails.item,
@@ -911,7 +913,7 @@ const hpValidation = () => {
             rollRefineStoneDrop('combat');
         }
         if (enemy.condition === 'guardian' && typeof grantGuardianCoreDrop === 'function') {
-            grantGuardianCoreDrop(dungeon.progress.floor);
+            valuableDrop = grantGuardianCoreDrop(dungeon.progress.floor) > 0 || valuableDrop;
         }
         if (enemy.condition === 'sboss') {
             grantMonarchDepthRewards();
@@ -932,6 +934,8 @@ const hpValidation = () => {
         if (typeof syncPlayerTitleUnlocks === 'function') {
             syncPlayerTitleUnlocks({ announce: true, log: addCombatLog });
         }
+        // Capture rewards after combat ends, not partway through a drop.
+        if (valuableDrop && typeof saveData === 'function') saveData({ forceNative: true });
         bindClaimButton();
         autoClaim();
     } else {
@@ -1367,7 +1371,7 @@ const handleSpecialBossVictory = () => {
         playTimer = null;
     }
 	updateCombatLog();
-    if (typeof saveData === 'function') saveData();
+    if (typeof saveData === 'function') saveData({ forceNative: true });
 };
 
 const hasSellableCombatLoot = () => {

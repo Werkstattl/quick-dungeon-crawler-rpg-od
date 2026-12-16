@@ -711,14 +711,14 @@ const createEquipment = (addToInventory = true, options = {}) => {
     return equipment;
 }
 
-const receiveEquipment = (equipment) => {
+const receiveEquipment = (equipment, { forceNative = false } = {}) => {
     if (isCompanionCharm(equipment)) {
         if (!player.companionCharm) {
             player.companionCharm = equipment;
         } else {
             player.inventory.equipment.push(JSON.stringify(equipment));
         }
-        saveData();
+        saveData({ forceNative });
         playerLoadStats();
         if (typeof updateCompanionUI === 'function') {
             updateCompanionUI();
@@ -734,7 +734,7 @@ const receiveEquipment = (equipment) => {
     } else {
         player.inventory.equipment.push(JSON.stringify(equipment));
     }
-    saveData();
+    saveData({ forceNative });
     playerLoadStats();
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
