@@ -6,7 +6,9 @@ const createNativeSaveBackup = ({ loadFiles, readLocal, hasLocalSave, restoreLoc
     const validEquipped = value => Array.isArray(value) || (isObject(value)
         && Object.values(value).every(item => item === null || isObject(item)));
     const validPlayer = value => isObject(value) && typeof value.name === 'string'
-        && isObject(value.stats) && isObject(value.baseStats) && isObject(value.exp)
+        // HP starts as null before allocation; zero is a saved defeat.
+        && isObject(value.stats) && (!value.allocated || Number.isFinite(value.stats.hp))
+        && isObject(value.baseStats) && isObject(value.exp)
         && isObject(value.inventory) && Array.isArray(value.inventory.equipment)
         && Array.isArray(value.inventory.consumables) && validEquipped(value.equipped);
     const validDungeon = value => isObject(value) && isObject(value.progress)

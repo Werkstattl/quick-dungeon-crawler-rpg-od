@@ -68,6 +68,20 @@ function setup({ disk = new Map(), local = new Map(), native = true, failure = n
         advance: amount => { time += amount; } };
 }
 
+test('recovery rejects a player with missing run HP and falls back only to a readable backup', async () => {
+    for (const withBackup of [true, false]) {
+        const game = gameSession({ native: false });
+        const original = game.storage.get('playerData');
+        const broken = JSON.parse(original);
+        delete broken.stats.hp;
+        if (withBackup) game.storage.set('playerData_backup', original);
+        game.storage.set('playerData', JSON.stringify(broken));
+        const { allowed } = await startRecovery(game);
+        assert.equal(allowed, withBackup);
+        assert.equal(game.storage.get('playerData'), withBackup ? original : JSON.stringify(broken));
+    }
+});
+
 async function seed() {
     const state = setup();
     await state.backup.initialize();
