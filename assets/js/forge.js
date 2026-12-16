@@ -228,8 +228,8 @@ const openForgeUnlockModal = () => {
 
 const setForgeUnlockButton = (confirmButton) => {
     confirmButton.disabled = false;
-    confirmButton.setAttribute('data-i18n', 'unlock-the-forge-premium');
-    confirmButton.textContent = t('unlock-the-forge-premium');
+    confirmButton.setAttribute('data-i18n', 'unlock-the-forge');
+    confirmButton.textContent = t('unlock-the-forge');
     confirmButton.onclick = openForgeUnlockModal;
 };
 
@@ -318,7 +318,7 @@ const updateForgeGold = () => {
             : '';
         const forgeTokenCount = forgeUnlocked
             ? ''
-            : ` <span class="forge-material-count" title="${t('forge-tokens')}"><i class="ra ra-anvil"></i>${nFormatter(getForgeTokenCount())}</span>`;
+            : ` <span class="forge-material-count forge-token-count" title="${t('forge-tokens')}"><i class="ra ra-anvil"></i>${nFormatter(getForgeTokenCount())}</span>`;
         forgeGoldElement.innerHTML = `<i class="fas fa-coins" style="color: #FFD700;"></i>${nFormatter(player.gold)} <span class="forge-material-count"><i class="ra ra-crystal-ball"></i>${nFormatter(refineStoneCount)}</span>${guardianCoreMarkup}${forgeTokenCount}`;
     }
 };
@@ -381,6 +381,8 @@ const resetRefineState = () => {
     if (refineCostContainer) {
         refineCostContainer.style.display = 'none';
     }
+    const hint = document.querySelector('#refine-ascension-hint');
+    if (hint) hint.style.display = 'none';
     const currentItem = document.querySelector('#refine-current-item');
     if (currentItem) {
         currentItem.innerHTML = '';
@@ -429,6 +431,7 @@ const updateForgeModeVisibility = () => {
         } else if (forgeMode === 'refine') {
             key = 'refine-description';
         }
+        description.hidden = forgeMode === 'refine' && !!selectedRefineItem;
         description.setAttribute('data-i18n', key);
         description.textContent = t(key);
     }
@@ -909,11 +912,10 @@ const displayRefinePreview = () => {
     if (ascensionHint) {
         ascensionHint.style.display = refineCoreCost > 0 ? 'block' : 'none';
     }
-    const hasGold = canPayForgeAction(refineCost, getSelectedRefineLevel());
-    const hasMaterials = hasRefineMaterials();
+    const hasGold = player.gold >= getForgeActionGoldCost(refineCost);
     const costElement = costAmount.parentElement;
     if (costElement) {
-        costElement.style.color = hasGold && hasMaterials ? '#4CAF50' : '#F44336';
+        costElement.style.color = hasGold ? '' : '#ff9986';
     }
     previewContainer.style.display = 'grid';
     costContainer.style.display = 'block';
@@ -1011,11 +1013,10 @@ const displayRerollPreview = () => {
         stoneAmount.textContent = nFormatter(rerollStoneCost);
         stoneCostContainer.style.display = rerollStoneCost > 0 ? 'inline-flex' : 'none';
     }
-    const hasGold = canPayForgeAction(rerollCost);
-    const hasStones = (typeof getRefineStoneCount === 'function' ? getRefineStoneCount() : 0) >= rerollStoneCost;
+    const hasGold = player.gold >= getForgeActionGoldCost(rerollCost);
     const costElement = costAmount.parentElement;
     if (costElement) {
-        costElement.style.color = hasGold && hasStones ? '#4CAF50' : '#F44336';
+        costElement.style.color = hasGold ? '' : '#ff9986';
     }
     previewContainer.style.display = 'grid';
     costContainer.style.display = 'block';
@@ -1165,8 +1166,8 @@ const updateRefineDisplay = () => {
     const hasCores = (typeof getGuardianCoreCount === 'function' ? getGuardianCoreCount() : 0) >= refineCoreCost;
     if (selectedRefineItem && canPayForgeAction(refineCost, getSelectedRefineLevel()) && hasStones && hasCores) {
         confirmButton.disabled = false;
-        confirmButton.setAttribute('data-i18n', 'refine-equipment');
-        confirmButton.textContent = t('refine-equipment');
+        confirmButton.removeAttribute('data-i18n');
+        confirmButton.textContent = t('forge-refine-to', { level: getSelectedRefineLevel() + 1 });
     } else if (selectedRefineItem && !hasStones) {
         confirmButton.disabled = true;
         confirmButton.setAttribute('data-i18n', 'not-enough-refine-stones');
@@ -1194,8 +1195,30 @@ const updateRefineDisplay = () => {
     };
 };
 
+// Only quote a complete selection. A token covers access, not the other costs.
+const updateForgeQuote = () => {
+    const quote = document.querySelector('#forge-quote');
+    if (!quote) return;
+    const refining = forgeMode === 'refine';
+    const selected = refining ? selectedRefineItem : forgeMode === 'reroll' ? selectedRerollItem : forgeResult;
+    const level = refining ? getSelectedRefineLevel() : undefined;
+    const needsToken = !!selected && needsForgeToken(level);
+    const missing = needsToken && !hasForgeToken();
+    quote.hidden = !selected;
+    document.querySelector('#forge-token-cost').hidden = !needsToken;
+    document.querySelector('#forge-merchant-hint').hidden = !missing;
+    const label = document.querySelector('#forge-token-label');
+    if (label && needsToken) {
+        label.textContent = t(missing ? 'forge-token-missing' : 'forge-token-price');
+        label.parentElement.classList.toggle('missing', missing);
+    }
+    const mergeCost = document.querySelector('#forge-merge-cost');
+    if (mergeCost) mergeCost.hidden = forgeMode !== 'merge';
+};
+
 // Update forge display
 const updateForgeDisplay = () => {
+    updateForgeQuote();
     updateForgeGold();
     updateForgeModeVisibility();
     if (forgeMode === 'reroll') {
@@ -1481,11 +1504,7 @@ const displayForgeResult = () => {
     
     // Color cost based on affordability
     const costElement = costAmount.parentElement;
-    if (canPayForgeAction(forgeCost)) {
-        costElement.style.color = '#4CAF50';
-    } else {
-        costElement.style.color = '#F44336';
-    }
+    costElement.style.color = player.gold >= getForgeActionGoldCost(forgeCost) ? '' : '#ff9986';
     updateForgeGold();
 };
 

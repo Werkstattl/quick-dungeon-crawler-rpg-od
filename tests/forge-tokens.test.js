@@ -389,6 +389,30 @@ test('Refine explains the upgrade to everyone and shows token rules only without
     assert.equal(access.hidden, true);
 });
 
+test('Merge and Reroll show token costs only with a quote and hide the hint once covered', () => {
+    for (const [mode, selection] of [['merge', 'forgeResult'], ['reroll', 'selectedRerollItem']]) {
+        const context = createForgeContext({ tokens: 0 });
+        const elements = {
+            '#forge-quote': {}, '#forge-token-cost': {}, '#forge-merchant-hint': {},
+            '#forge-token-label': { parentElement: { classList: { toggle() {} } } },
+        };
+        context.document = { querySelector: id => elements[id] || null };
+        context.t = key => key;
+        evaluate(context, `forgeMode = '${mode}'; updateForgeQuote()`);
+        assert.equal(elements['#forge-quote'].hidden, true);
+        assert.equal(elements['#forge-merchant-hint'].hidden, true);
+        evaluate(context, `${selection} = {}; updateForgeQuote()`);
+        assert.equal(elements['#forge-merchant-hint'].hidden, false);
+        assert.equal(elements['#forge-token-label'].textContent, 'forge-token-missing');
+        context.player.inventory.forgeTokens = 1;
+        evaluate(context, 'updateForgeQuote()');
+        assert.equal(elements['#forge-merchant-hint'].hidden, true);
+        assert.equal(elements['#forge-token-label'].textContent, 'forge-token-price');
+        evaluate(context, 'forgeUnlocked = true; updateForgeQuote()');
+        assert.equal(elements['#forge-token-cost'].hidden, true);
+    }
+});
+
 test('the Forge hides the token count from players with unlocked access', () => {
     const context = createForgeContext({ unlocked: true, gold: 5000, tokens: 2 });
     context.forgeGold = { innerHTML: '' };
@@ -432,6 +456,12 @@ test('the Forge unlock modal explains the free Forge Token path before paid opti
 
 test('every locale includes the Forge Token event and Forge UI text', () => {
     const requiredKeys = [
+        'forge-refine-access',
+        'forge-refine-to',
+        'forge-merchant-hint',
+        'forge-token-price',
+        'forge-token-missing',
+        'forge-balance',
         'forge-token',
         'forge-tokens',
         'forge-token-merchant-offer',

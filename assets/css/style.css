@@ -3233,9 +3233,14 @@ header button i {
 
 .forge-description {
     text-align: center;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     font-size: calc(0.9rem * var(--font-scale));
-    opacity: 0.8;
+    opacity: 0.9;
+}
+
+/* The comparison repeats the selected item. Keep the reset button in reach. */
+#forge-refine-panel .reroll-slot-container {
+    display: none;
 }
 
 #forge-refine-access {
@@ -3572,14 +3577,40 @@ header button i {
     font-size: calc(0.9rem * var(--font-scale));
 }
 
-.forge-cost {
+#forge-quote:not([hidden]) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    color: #e5d7c6;
+    font-size: calc(1rem * var(--font-scale));
     text-align: center;
-    font-weight: bold;
-    font-size: calc(1.1rem * var(--font-scale));
 }
 
-.forge-cost i {
-    margin: 0 0.3rem;
+#forge-merchant-hint {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #f3c681;
+    font-size: calc(0.9rem * var(--font-scale));
+    line-height: 1.25;
+    margin: 0;
+}
+
+.forge-price-gold {
+    white-space: nowrap;
+    color: #ffda50;
+}
+
+#forge-token-cost,
+#forge-player-gold .forge-token-count {
+    color: #efb472;
+}
+
+#forge-token-cost.missing {
+    color: #ff9986;
+    border-bottom: 1px dashed currentColor;
 }
 
 .forge-material-count,
@@ -3845,24 +3876,44 @@ header button i {
 }
 
 .forge-buttons {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.5rem;
     position: sticky;
     top: -8px;
     z-index: 2;
     margin: 0.5rem -0.5rem 1rem;
     padding: 0.6rem 0.5rem;
     background: rgb(36, 29, 25);
+    border-top: 1px solid #735133;
     border-bottom: 1px solid var(--border-soft);
+    box-shadow: 0 3px 8px #0004;
 }
 
 .forge-buttons button {
-    min-width: 8rem;
-    padding: 0.8rem 1.5rem;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.5rem 0.3rem;
     font-weight: bold;
+    overflow-wrap: anywhere;
 }
+
+#forge-confirm:enabled {
+    border-color: #d19a4f;
+    color: #ffe4a3;
+    background: linear-gradient(#624529, #3c291b);
+}
+
+#forge-clear {
+    font-size: calc(0.9rem * var(--font-scale));
+}
+
+/* Leave room to scroll through equipment on short landscape screens. */
+@media (max-height: 480px) {
+    .forge-buttons { position: static; }
+}
+
 
 #forge-confirm:disabled {
     opacity: 0.5;
@@ -3965,10 +4016,7 @@ header button i {
     .equipment-info p {
         font-size: calc(0.75rem * var(--font-scale));
     }
-    .forge-buttons button {
-        padding: 0.8rem 0.8rem;
-        min-width: inherit;
-    }
+
 }
 
 /* Bestiary */

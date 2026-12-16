@@ -127,7 +127,7 @@ const createRefinePanelContext = ({ source = 'inventory', level = 100, refineLev
     for (const id of ['refine-preview', 'refine-cost', 'refine-current-item', 'refine-preview-item',
         'refine-cost-amount', 'refine-stone-cost-amount', 'refine-core-cost', 'refine-core-cost-amount',
         'refine-slot', 'forge-confirm']) {
-        elements[`#${id}`] = { style: {}, innerHTML: '', textContent: '', setAttribute() {} };
+        elements[`#${id}`] = { style: {}, innerHTML: '', textContent: '', setAttribute() {}, removeAttribute() {} };
     }
     context.document = { querySelector: selector => elements[selector] || null, querySelectorAll: () => [] };
     context.sfxDeny = context.sfxEquip = { play() {} };
@@ -145,6 +145,36 @@ const createRefinePanelContext = ({ source = 'inventory', level = 100, refineLev
     evaluate(context, `forgeMode = 'refine'; selectRefineEquipment(${JSON.stringify(equipmentStr)}, ${JSON.stringify(source)}, ${source === 'companionCharm' ? -1 : 0}, refineTestEquipment);`);
     return { context, elements };
 };
+
+test('the sticky quote shows the merchant only for a missing token on a selected action', () => {
+    const { context, elements } = createRefinePanelContext({ refineLevel: 4 });
+    const quote = elements['#forge-quote'] = {};
+    const token = elements['#forge-token-cost'] = {};
+    const hint = elements['#forge-merchant-hint'] = {};
+    const button = elements['#forge-confirm'];
+    evaluate(context, 'forgeUnlocked = false; updateForgeDisplay()');
+    assert.equal(quote.hidden, false);
+    assert.equal(token.hidden, true);
+    assert.equal(hint.hidden, true);
+    assert.match(button.textContent, /5/);
+    button.onclick();
+    assert.equal(token.hidden, false);
+    assert.equal(hint.hidden, false);
+    assert.equal(button.textContent, 'unlock-the-forge');
+    context.player.inventory.forgeTokens = 1;
+    evaluate(context, 'updateForgeDisplay()');
+    assert.equal(token.hidden, false);
+    assert.equal(hint.hidden, true);
+    assert.match(button.textContent, /6/);
+    button.onclick();
+    assert.equal(hint.hidden, false);
+    evaluate(context, 'forgeUnlocked = true; updateForgeDisplay()');
+    assert.equal(token.hidden, true);
+    assert.equal(hint.hidden, true);
+    evaluate(context, 'forgeUnlocked = false; resetRefineState(); updateForgeDisplay()');
+    assert.equal(quote.hidden, true);
+    assert.equal(hint.hidden, true);
+});
 
 for (const source of ['inventory', 'equipped', 'companionCharm']) {
     test(`successive refinements keep ${source} selected and refresh the preview and costs`, () => {
