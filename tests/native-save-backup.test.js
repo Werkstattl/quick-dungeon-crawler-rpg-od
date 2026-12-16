@@ -14,7 +14,7 @@ const fixture = (level = 20) => ({
     player: {
         name: '勇者', lvl: level, allocated: true, inCombat: true,
         stats: { hp: 50, hpMax: 100 }, baseStats: {}, equippedStats: {}, bonusStats: {},
-        exp: {}, inventory: { equipment: ['sword'], consumables: [], refineStones: 12 },
+        exp: {}, inventory: { equipment: [JSON.stringify({ category: 'Sword', stats: [{ atk: 3 }] })], consumables: [], refineStones: 12 },
         equipped: [], selectedCurseLevel: 2, maxUnlockedCurseLevel: 3,
     },
     dungeon: { progress: { floor: 7, room: 3 }, settings: {}, statistics: {}, backlog: ['log'] },
@@ -124,6 +124,20 @@ function gameSession({ disk = new Map(), storage, failKeys = [], failReads = [],
         load: key => clone(run(`safeLoad('${key}', '${key}_backup')`)),
     };
 }
+
+test('recovery rejects a player with a malformed bag entry and falls back only to a readable backup', async () => {
+    for (const withBackup of [true, false]) {
+        const game = gameSession({ native: false });
+        const original = game.storage.get('playerData');
+        const broken = JSON.parse(original);
+        broken.inventory.equipment = ['{'];
+        if (withBackup) game.storage.set('playerData_backup', original);
+        game.storage.set('playerData', JSON.stringify(broken));
+        const { allowed } = await startRecovery(game);
+        assert.equal(allowed, withBackup);
+        assert.equal(game.storage.get('playerData'), withBackup ? original : JSON.stringify(broken));
+    }
+});
 
 // Exercise the real startup gate and recovery export, not just the backup factory.
 async function startRecovery(game) {
