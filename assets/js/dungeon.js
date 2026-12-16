@@ -1073,15 +1073,19 @@ const chestEvent = () => {
     if (eventRoll == 1) {
         mimicBattle("chest");
     } else if (eventRoll == 2) {
+        let loot;
         if (isGoldOnlyFloor()) {
             goldDrop();
         } else {
-            createEquipmentPrint("dungeon");
+            loot = createEquipmentPrint("dungeon");
             if (typeof rollRefineStoneDrop === 'function') {
                 rollRefineStoneDrop('chest');
             }
         }
         dungeon.status.event = false;
+        if (loot && loot.item && !loot.autoSold && loot.item.rarity === 'Heirloom') {
+            saveData({ forceNative: true });
+        }
     } else if (eventRoll == 3) {
         goldDrop();
         dungeon.status.event = false;
@@ -1209,7 +1213,7 @@ const restAtVillage = () => {
     if (healed > 0) messages.push(t('emberbrook-rested', { hp: nFormatter(healed) }));
     if (buff > 0) messages.push(renderEmberbrookRestBuff(buff));
     addDungeonLog(messages.join('<br>'));
-    saveData();
+    saveData({ forceNative: true });
 };
 
 const buyAtEmberbrook = () => {
@@ -1227,7 +1231,7 @@ const buyAtEmberbrook = () => {
     dungeon.specialEvents.emberbrookBought = true;
     sfxSell.play();
     item.icon = equipmentIcon(item.category);
-    receiveEquipment(item);
+    receiveEquipment(item, { forceNative: true });
     const itemLabel = `<span class="${item.rarity}">${equipmentDisplayLabel(item)}</span>`;
     addDungeonLog(t('emberbrook-bought', { item: itemLabel, gold: renderEmberbrookGold(cost) }));
 };
@@ -1260,7 +1264,7 @@ const buyIronhavenBomb = () => {
     sfxSell.play();
     playerLoadStats();
     addDungeonLog(t('ironhaven-bomb-bought', { gold: renderEmberbrookGold(cost) }));
-    saveData();
+    saveData({ forceNative: true });
 };
 
 const leaveVillage = () => {
@@ -1351,6 +1355,7 @@ const wanderingShopEvent = () => {
         playerLoadStats();
         dungeon.status.event = false;
         currentEvent = null;
+        saveData({ forceNative: true });
     };
     document.querySelector("#choice2").onclick = function () {
         ignoreEvent();
@@ -1393,9 +1398,9 @@ const forgeTokenMerchantEvent = () => {
         sfxSell.play();
         addDungeonLog(t(`forge-token-merchant-purchase${keySuffix}`, { cost: costMarkup, count: tokenCount }));
         playerLoadStats();
-        saveData();
         dungeon.status.event = false;
         currentEvent = null;
+        saveData({ forceNative: true });
     }
     document.querySelector("#choice2").onclick = function () {
         ignoreEvent();
