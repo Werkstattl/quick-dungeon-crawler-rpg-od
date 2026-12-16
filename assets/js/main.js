@@ -39,6 +39,8 @@ const canContinueRun = () => {
     return !!(savedPlayer && savedPlayer.allocated);
 };
 
+const hasSavedDefeat = () => player && player.allocated && player.stats && player.stats.hp === 0;
+
 const refreshTitleRunProgress = () => {
     const prompt = document.querySelector('#title-play-prompt');
     const progressElement = document.querySelector('#title-run-progress');
@@ -50,7 +52,7 @@ const refreshTitleRunProgress = () => {
         : safeLoad(STORAGE_KEYS.dungeon, STORAGE_KEYS.dungeonBackup);
     const progress = (currentDungeon && currentDungeon.progress) || dungeon.progress;
     const canContinue = canContinueRun();
-    const promptKey = canContinue ? 'continue-run' : 'tap-to-explore';
+    const promptKey = canContinue ? (hasSavedDefeat() ? 'run-summary' : 'continue-run') : 'tap-to-explore';
     prompt.setAttribute('data-i18n', promptKey);
     prompt.textContent = t(promptKey);
     progressElement.hidden = !canContinue;
@@ -1377,6 +1379,12 @@ const enterDungeon = () => {
     runLoad("dungeon-main", "flex");
     initCompanions();
     initialDungeonLoad();
+    // Death was already counted before the autosave. Only Start new run should reset it.
+    if (hasSavedDefeat()) {
+        player.inCombat = false;
+        showEndgameScreen(createRunSummary('defeat'));
+        return;
+    }
     const hadSavedCombat = player.inCombat;
     if (restoreSavedCombatState()) {
         showCombatInfo();
@@ -1386,9 +1394,6 @@ const enterDungeon = () => {
             saveData();
         }
         bgmDungeon.play();
-    }
-    if (player.stats.hp == 0) {
-        progressReset(true);
     }
     grantEquipmentSlotMigrationAccessory(equipmentSlotMigrationNoticePending);
     addNewRunIntroLog();

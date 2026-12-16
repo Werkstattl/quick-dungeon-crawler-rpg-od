@@ -228,3 +228,31 @@ test('forced save persists a reset dungeon before normal initialization', () => 
 test('new-run reset forces the reset dungeon to replace stale saved progress', () => {
     assert.match(mainSource, /const progressReset[\s\S]*?resetEnemyState\(\)[\s\S]*?saveData\(\{ forceDungeon: true \}\)/);
 });
+for (const hardcore of [false, true]) {
+    test(`a saved defeat opens the summary before combat or reset (hardcore: ${hardcore})`, () => {
+        const player = { allocated: true, lvl: 14, stats: { hp: 0 }, hardcore, inCombat: hardcore, deaths: 1 };
+        const saved = { progress: { floor: 5, room: 2 } };
+        const label = { style: {}, setAttribute() {} };
+        const progress = { querySelector: () => ({ setAttribute() {} }) };
+        const calls = [];
+        const context = vm.createContext({
+            player, dungeon: createDungeon(), STORAGE_KEYS: { player: 'player' },
+            safeLoad: key => key === 'player' ? player : saved,
+            document: { querySelector: selector => selector === '#title-run-progress' ? progress : label },
+            t: key => key, sfxConfirm: { play() {} }, runLoad() {}, initCompanions() {},
+            initialDungeonLoad: () => { context.dungeon = saved; },
+            createRunSummary: result => ({ result, floor: context.dungeon.progress.floor }),
+            showEndgameScreen: summary => calls.push(summary),
+            progressReset: () => assert.fail('reset before confirmation'),
+            bgmDungeon: { play() {} },
+        });
+        const entry = mainSource.slice(mainSource.indexOf('const enterDungeon ='), mainSource.indexOf('let isSaving ='));
+        vm.runInContext(startupHelpersSource + entry + '\nrefreshTitleRunProgress();', context);
+        assert.equal(label.textContent, 'run-summary');
+        vm.runInContext('enterDungeon()', context);
+        assert.deepEqual(calls, [{ result: 'defeat', floor: 5 }]);
+        assert.equal(player.deaths, 1);
+        assert.equal(player.stats.hp, 0);
+        assert.equal(player.inCombat, false);
+    });
+}
