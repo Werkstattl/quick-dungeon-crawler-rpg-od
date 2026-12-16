@@ -8,6 +8,11 @@ const createNativeSaveBackup = ({ loadFiles, readLocal, hasLocalSave, restoreLoc
     const validPlayer = value => isObject(value) && typeof value.name === 'string'
         && isObject(value.stats) && isObject(value.baseStats) && isObject(value.exp)
         && isObject(value.inventory) && Array.isArray(value.inventory.equipment)
+        // Bag items are nested JSON strings, parsed separately by the inventory UI.
+        && value.inventory.equipment.every(item => {
+            try { return typeof item === 'string' && isObject(JSON.parse(item)); }
+            catch (error) { return false; }
+        })
         && Array.isArray(value.inventory.consumables) && validEquipped(value.equipped);
     const validDungeon = value => isObject(value) && isObject(value.progress)
         && Number.isFinite(value.progress.floor) && value.progress.floor >= 1
