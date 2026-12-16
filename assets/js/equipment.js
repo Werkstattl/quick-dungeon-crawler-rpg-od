@@ -1244,6 +1244,19 @@ const showItemInfo = (item, icon, action, i) => {
     }
     const showRollQualityChecked = readEquipmentInfoPreference(EQUIPMENT_SHOW_ROLL_QUALITY_STORAGE_KEY, false) ? ' checked' : '';
     const includeRefinementChecked = readEquipmentInfoPreference(EQUIPMENT_INCLUDE_REFINEMENT_STORAGE_KEY, true) ? ' checked' : '';
+    const target = hasComparisonItem && !isCompanionAction ? getEquipmentRefineLevel(comparisonItem) : 0;
+    const quote = target && typeof quoteRefinement === 'function' ? quoteRefinement(item, target) : null;
+    const costLine = (amount, label, icon, style = 'refine-material-cost') => amount ?
+        `<span class="${style}"><i class="${icon}" aria-hidden="true"></i> ${nFormatter(amount)} ${label}</span>` : '';
+    const quoteMarkup = quote ? `<div class="match-quote">
+        <div class="match-heading"><strong>${t('compare-refine-cost', { level: target })}</strong>
+        <label><input id="match-preview" type="checkbox"> ${t('compare-preview-stats')}</label></div>
+        <div class="match-materials">
+        ${costLine(quote.gold, t('gold'), 'fas fa-coins', 'match-gold')}
+        ${costLine(quote.stones, t(quote.stones === 1 ? 'refine-stone' : 'refine-stones'), 'ra ra-crystal-ball')}
+        ${costLine(quote.tokens, t(quote.tokens === 1 ? 'forge-token' : 'forge-tokens'), 'ra ra-anvil')}
+        ${costLine(quote.cores, t(quote.cores === 1 ? 'guardian-core' : 'guardian-cores'), 'ra ra-crystal-cluster', 'refine-material-cost guardian-core-cost')}
+        </div></div>` : '';
     const comparisonSection = `
             <div class="equipment-info-options">
                 <label class="forge-refinement-toggle">
@@ -1260,6 +1273,7 @@ const showItemInfo = (item, icon, action, i) => {
                 ${hasComparisonItem ? '<div id="equipment-comparison-card" class="equipment-compare-slot"></div>' : ''}
             </div>
             ${compareHintMarkup}
+            ${quoteMarkup}
             <div id="equipment-roll-quality-info"></div>
             <p class="equipment-info-note" id="equipment-info-note"></p>`;
     const actionKey = isCompanionAction
@@ -1282,12 +1296,15 @@ const showItemInfo = (item, icon, action, i) => {
                 </div>
             </div>`;
 
+    const previewToggle = itemInfo.querySelector('#match-preview');
     const rollFocus = { card: 'selected', stat: null };
     const renderItemInfoCards = () => {
         const showRollQuality = readEquipmentInfoPreference(EQUIPMENT_SHOW_ROLL_QUALITY_STORAGE_KEY, false);
-        const includeRefinement = readEquipmentInfoPreference(EQUIPMENT_INCLUDE_REFINEMENT_STORAGE_KEY, true);
+        const preview = previewToggle && previewToggle.checked;
+        const includeRefinement = preview || readEquipmentInfoPreference(EQUIPMENT_INCLUDE_REFINEMENT_STORAGE_KEY, true);
         const totalsFor = (equipment) => getEquipmentStatTotals(includeRefinement ? equipment : { ...equipment, refineLevel: 0 });
-        const selectedTotals = totalsFor(item);
+        const displayItem = preview ? { ...item, refineLevel: target } : item;
+        const selectedTotals = totalsFor(displayItem);
         const comparisonTotals = hasComparisonItem ? totalsFor(comparisonItem) : null;
         if (showRollQuality && !rollFocus.stat) {
             rollFocus.stat = getOrderedEquipmentStats(selectedTotals)
@@ -1297,11 +1314,11 @@ const showItemInfo = (item, icon, action, i) => {
         const comparisonCardContainer = itemInfo.querySelector('#equipment-comparison-card');
         if (selectedCardContainer) {
             selectedCardContainer.innerHTML = renderEquipmentCard({
-                item,
+                item: displayItem,
                 icon,
                 totals: selectedTotals,
                 comparisonTotals,
-                labelFallback: selectedLabelFallback,
+                labelFallback: preview ? t('compare-preview-level', { level: target }) : selectedLabelFallback,
                 highlightDiff: Boolean(comparisonTotals),
                 showRollQuality,
                 activeRollStat: rollFocus.card === 'selected' ? rollFocus.stat : null,
@@ -1350,6 +1367,12 @@ const showItemInfo = (item, icon, action, i) => {
     };
     bindInfoPreference('#equipment-show-roll-quality', EQUIPMENT_SHOW_ROLL_QUALITY_STORAGE_KEY);
     bindInfoPreference('#equipment-include-refinement', EQUIPMENT_INCLUDE_REFINEMENT_STORAGE_KEY);
+    if (previewToggle) previewToggle.onchange = () => {
+        const include = itemInfo.querySelector('#equipment-include-refinement');
+        include.disabled = previewToggle.checked;
+        include.checked = previewToggle.checked || readEquipmentInfoPreference(EQUIPMENT_INCLUDE_REFINEMENT_STORAGE_KEY, true);
+        renderItemInfoCards();
+    };
 
     const cardsContainer = itemInfo.querySelector('#equipment-info-cards');
     if (cardsContainer) {
