@@ -153,6 +153,51 @@ test('recovery rejects a player with a malformed bag entry and falls back only t
     }
 });
 
+test('legacy post-defeat runs retain their build and progress after local or native recovery', async () => {
+    for (const native of [false, true]) {
+        const source = gameSession({ native });
+        const data = fixture(7);
+        delete data.player.allocated;
+        Object.assign(data.player, { deaths: 1, inCombat: false, selectedClass: 'Knight',
+            selectedPassive: 'Remnant Razor', skills: ['Remnant Razor'] });
+        data.dungeon.statistics.kills = 4;
+        source.storage.set('playerData', JSON.stringify(data.player));
+        source.storage.set('dungeonData', JSON.stringify(data.dungeon));
+        if (native) {
+            await source.initialize();
+            await source.run(`nativeSaveBackup.save(${JSON.stringify(data)}, { force: true })`);
+            source.storage.clear();
+        }
+        const game = gameSession({ native, storage: source.storage, disk: source.disk });
+        assert.equal((await startRecovery(game)).allowed, true);
+        assert.equal(game.run('canContinueRun()'), true);
+        const restored = clone(game.context.player);
+        delete restored._saveRevision;
+        assert.deepEqual(restored, { ...data.player, allocated: true });
+        assert.deepEqual(game.load('dungeonData'), data.dungeon);
+    }
+});
+
+test('legacy allocation repair requires a prior build and run evidence, not just the floor', async () => {
+    for (const [changes, kills, expected] of [
+        [{ lvl: 1 }, 0, false], [{ deaths: 0 }, 3, false], [{ skills: [] }, 3, false],
+        [{ allocated: false }, 3, false], [{ lvl: 7 }, 0, false], [{ inCombat: true, lvl: 1 }, 0, true],
+        [{ stats: { hp: 0 } }, 3, true], [{ stats: { hp: null } }, 3, false],
+    ]) {
+        const game = gameSession({ native: false });
+        const data = fixture(7);
+        delete data.player.allocated;
+        Object.assign(data.player, { deaths: 1, inCombat: false, selectedClass: 'Knight',
+            selectedPassive: 'Remnant Razor', skills: ['Remnant Razor'] }, changes);
+        data.dungeon.statistics.kills = kills;
+        game.storage.set('playerData', JSON.stringify(data.player));
+        game.storage.set('dungeonData', JSON.stringify(data.dungeon));
+        assert.equal((await startRecovery(game)).allowed, true);
+        assert.equal(game.run('canContinueRun()'), expected, JSON.stringify(changes));
+        assert.equal(game.run('!!hasSavedDefeat()'), data.player.stats.hp === 0);
+    }
+});
+
 // Exercise the real startup gate and recovery export, not just the backup factory.
 async function startRecovery(game) {
     const elements = new Map();

@@ -34,9 +34,24 @@ const restoreSavedCombatState = () => {
     return true;
 };
 
-const canContinueRun = () => {
-    const savedPlayer = safeLoad(STORAGE_KEYS.player, STORAGE_KEYS.playerBackup);
-    return !!(savedPlayer && savedPlayer.allocated);
+const canContinueRun = () => !!(player && player.allocated);
+
+// 4.5.1 could reset a saved defeat inside enterDungeon, leaving a playable
+// run without its allocation flag. A normal reset also keeps the old build,
+// so require evidence of play since the reset, not just a remembered class.
+const restoreLegacyRunAllocation = () => {
+    if (!player || player.allocated !== undefined || !(player.deaths > 0)
+        || !player.selectedClass || !player.selectedPassive
+        || !Array.isArray(player.skills) || !player.skills.includes(player.selectedPassive)
+        || !Number.isFinite(player.stats.hp) || player.stats.hp < 0) return;
+
+    const saved = safeLoad(STORAGE_KEYS.dungeon, STORAGE_KEYS.dungeonBackup, nativeSaveBackup.validDungeon);
+    if (!saved) return;
+    const earnedProgress = (player.lvl > 1 || player.exp.expCurr > 0) && saved.statistics.kills > 0;
+    if (earnedProgress || player.inCombat === true || player.stats.hp === 0) {
+        // Persist with the next normal save, never overwrite a checkpoint at startup.
+        player.allocated = true;
+    }
 };
 
 const hasSavedDefeat = () => player && player.allocated && player.stats && player.stats.hp === 0;
@@ -72,6 +87,7 @@ const initializeNativeSaveRecovery = async () => {
     try {
         await nativeSaveBackup.initialize();
         player = safeLoad(STORAGE_KEYS.player, STORAGE_KEYS.playerBackup, nativeSaveBackup.validPlayer);
+        restoreLegacyRunAllocation();
         normalizeLoadedPlayer();
         return true;
     } catch (error) {
