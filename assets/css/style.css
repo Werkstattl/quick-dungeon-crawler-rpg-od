@@ -928,6 +928,51 @@ button:focus-visible {
     overflow-y: auto;
 }
 
+#endgame-share-btn[hidden], #run-share:not([open]), #run-share [hidden] {
+    display: none;
+}
+
+#run-share {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(94vw, 26rem);
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow: auto;
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-main);
+    background: var(--surface), #110e0d;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--panel-shadow);
+    z-index: 3;
+}
+
+#run-share::backdrop { background: rgba(0, 0, 0, 0.8); }
+#run-share-title, #run-share-status, #endgame-share-btn { color: var(--accent-strong); }
+#run-share-preview, #run-share-text {
+    display: block;
+    width: 100%;
+    margin: 0.8rem auto;
+    max-height: 56vh;
+    object-fit: contain;
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+}
+#run-share-text { padding: 0.5rem; resize: none; }
+#run-share .button-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}
+#run-share button, #endgameModal button { min-height: 44px; overflow-wrap: anywhere; }
+#run-share-send, #run-share-save { background-color: #53401d; }
+#run-share-status:not(:empty) { margin-bottom: 0.75rem; }
+
 .endgame-player {
     display: flex;
     justify-content: center;

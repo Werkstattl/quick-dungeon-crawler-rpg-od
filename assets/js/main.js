@@ -1934,6 +1934,11 @@ const showEndgameScreen = (summary) => {
         dungeonMain.style.filter = "brightness(35%)";
     }
 
+    const shareButton = modal.querySelector("#endgame-share-btn");
+    if (shareButton && typeof openRunShare === 'function') {
+        shareButton.hidden = false;
+        shareButton.onclick = () => openRunShare(safeSummary);
+    }
     const startButton = modal.querySelector("#endgame-start-btn");
     if (startButton && typeof startButton.focus === "function") {
         try {

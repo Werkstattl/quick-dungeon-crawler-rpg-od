@@ -185,10 +185,23 @@
                 <ul class="endgame-stats" id="endgame-stats"></ul>
                 <p class="endgame-hint" data-i18n="run-summary-hint">Start a new run to dive back into the dungeon.</p>
                 <div class="button-container">
+                    <button type="button" id="endgame-share-btn" aria-haspopup="dialog" hidden><i class="fas fa-share-nodes" aria-hidden="true"></i> <span data-i18n="share-run">Share run</span></button>
                     <button id="endgame-start-btn" data-i18n="start-new-run">Start new Run</button>
                 </div>
             </div>
         </div>
+        <dialog id="run-share" aria-labelledby="run-share-title">
+            <h3 id="run-share-title" tabindex="-1" autofocus data-i18n="share-run">Share run</h3>
+            <img id="run-share-preview" alt="" hidden>
+            <textarea id="run-share-text" aria-labelledby="run-share-title" rows="8" readonly hidden></textarea>
+            <div role="status" id="run-share-status"></div>
+            <div class="button-container">
+                <button type="button" id="run-share-send" data-i18n="share-run" hidden>Share run</button>
+                <button type="button" id="run-share-save" data-i18n="share-run-save" hidden>Save image</button>
+                <button type="button" id="run-share-copy" data-i18n="share-run-copy">Copy text</button>
+                <button type="button" id="run-share-close" data-i18n="close">Close</button>
+            </div>
+        </dialog>
         <div class="modal-container" id="lvlupPanel">
             <div class="content" id="lvlupSelect"></div>
         </div>
@@ -368,6 +381,7 @@
     <script src="./assets/js/enemy.js"></script>
     <script src="./assets/js/bestiary.js"></script>
     <script src="./assets/js/language.js"></script>
+    <script src="./assets/js/share-run.js"></script>
     <script src="./assets/js/main.js"></script>
     <script>
         if (typeof navigator.serviceWorker !== 'undefined' && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {

@@ -61,6 +61,8 @@ const createRunSummary = (result = 'defeat') => ({
     level: player && typeof player.lvl === 'number' ? player.lvl : 1,
     hardcore: !!(player && player.hardcore),
     playerClass: player && player.selectedClass ? player.selectedClass : '',
+    companionKey: typeof activeCompanion !== 'undefined' && activeCompanion && activeCompanion.isActive
+        ? activeCompanion.nameKey : null,
     playerPassive: player && player.selectedPassive ? player.selectedPassive : '',
     curseLevel: (player && Number.isFinite(player.selectedCurseLevel)) ? Math.round(player.selectedCurseLevel) : null,
     runtime: dungeon && dungeon.statistics ? dungeon.statistics.runtime : 0,
