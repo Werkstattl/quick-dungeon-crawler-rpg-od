@@ -699,7 +699,12 @@ const generateLvlStats = (rerolls, percentages) => {
                 let marginalValue = 0.0;
                 if (selectedStats[i] == "hp") {
                     const companionBonuses = getCurrentCompanionBonuses();
-                    let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (player.bonusStats.hp + (companionBonuses.hp || 0) + percentages["hp"]) / 100 + player.equippedStats.hp);
+                    const hpBonusPct = (player.bonusStats.hp || 0) + percentages["hp"] + (companionBonuses.hp || 0);
+                    let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (hpBonusPct / 100) + player.equippedStats.hp);
+                    const altarCost = dungeon.floorBuffs.altarCost;
+                    if ([20, 35].includes(altarCost)) {
+                        statFinal = Math.max(1, Math.round(statFinal * (100 - altarCost) / 100));
+                    }
                     let statInitial = player.stats.hpMax;
                     marginalValue = (statFinal - statInitial) / statInitial;
                 } else if (selectedStats[i] == "atk") {
