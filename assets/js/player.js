@@ -363,6 +363,9 @@ const playerLoadStats = () => {
         const normalColor = '#FFD700';
         const maxColor = '#e30b5c';
         bonusStatsHTML += `<h4 style="color: ${normalColor};">${t('floor-buffs')}</h4>`;
+        if (dungeon.floorBuffs.altarCost) {
+            bonusStatsHTML += `<p style="color: #ff9999;">${t('blood-altar')} −${dungeon.floorBuffs.altarCost}% Max HP</p>`;
+        }
         if (dungeon.floorBuffs.atk > 0) {
             let color = dungeon.floorBuffs.atk >= 50 ? maxColor : normalColor;
             bonusStatsHTML += `<p style="color: ${color};"><i class="ra ra-sword"></i>+${dungeon.floorBuffs.atk}%</p>`;
@@ -696,7 +699,12 @@ const generateLvlStats = (rerolls, percentages) => {
                 let marginalValue = 0.0;
                 if (selectedStats[i] == "hp") {
                     const companionBonuses = getCurrentCompanionBonuses();
-                    let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (player.bonusStats.hp + (companionBonuses.hp || 0) + percentages["hp"]) / 100 + player.equippedStats.hp);
+                    const hpBonusPct = (player.bonusStats.hp || 0) + percentages["hp"] + (companionBonuses.hp || 0);
+                    let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (hpBonusPct / 100) + player.equippedStats.hp);
+                    const altarCost = dungeon.floorBuffs.altarCost;
+                    if ([20, 35].includes(altarCost)) {
+                        statFinal = Math.max(1, Math.round(statFinal * (100 - altarCost) / 100));
+                    }
                     let statInitial = player.stats.hpMax;
                     marginalValue = (statFinal - statInitial) / statInitial;
                 } else if (selectedStats[i] == "atk") {

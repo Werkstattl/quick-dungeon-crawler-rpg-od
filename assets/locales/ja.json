@@ -67,6 +67,8 @@
   "exploring": "探索中...",
   "clear-log": "ログをクリア",
   "resting": "休憩中",
+  "blood-altar": "血の祭壇",
+  "altar-duration": "次の階に進むまで",
   "floor-buffs": "フローバフ",
   "floor-count": "{floor}階",
   "room-count": "{room}部屋",

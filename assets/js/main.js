@@ -1553,6 +1553,9 @@ const calculateStats = () => {
     const companionAtkBonusPct = companionBonuses.atk || 0;
 
     player.stats.hpMax = Math.round((playerHpBase + playerHpBase * (hpBonusPct / 100)) + player.equippedStats.hp);
+    if ([20, 35].includes(dungeon.floorBuffs.altarCost)) {
+        player.stats.hpMax = Math.max(1, Math.round(player.stats.hpMax * (100 - dungeon.floorBuffs.altarCost) / 100));
+    }
     player.stats.atk = Math.round(((playerAtkBase + playerAtkBase * (atkBonusPct / 100)) + player.equippedStats.atk) * (1 + (dungeon.floorBuffs.atk / 100)) * (1 + (companionAtkBonusPct / 100)));
     player.stats.def = Math.round(((playerDefBase + playerDefBase * (defBonusPct / 100)) + player.equippedStats.def) * (1 + (dungeon.floorBuffs.def / 100)));
     const atkSpdValue = (playerAtkSpdBase + playerAtkSpdBase * (atkSpdBonusPct / 100) + playerAtkSpdBase * (dungeon.floorBuffs.atkSpd / 100)) + equipmentAtkSpd + (equipmentAtkSpd * (player.equippedStats.atkSpd / 100));

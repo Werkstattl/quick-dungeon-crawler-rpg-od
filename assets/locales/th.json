@@ -65,6 +65,8 @@
   "exploring": "กำลังสำรวจ...",
   "clear-log": "ล้างบันทึก",
   "resting": "กำลังพัก",
+  "blood-altar": "แท่นบูชาโลหิต",
+  "altar-duration": "จนถึงชั้นถัดไป",
   "floor-buffs": "บัฟประจำชั้น",
   "floor-count": "ชั้น {floor}",
   "room-count": "ห้อง {room}",

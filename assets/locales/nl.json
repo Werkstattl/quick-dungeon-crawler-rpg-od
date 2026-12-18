@@ -107,6 +107,8 @@
   "exploring": "Aan het verkennen...",
   "clear-log": "Logboek wissen",
   "resting": "Aan het rusten",
+  "blood-altar": "Bloedaltaar",
+  "altar-duration": "Tot de volgende verdieping",
   "floor-buffs": "Verdiepingseffecten",
   "floor-count": "Verdieping {floor}",
   "room-count": "Kamer {room}",

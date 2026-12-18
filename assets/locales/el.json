@@ -65,6 +65,8 @@
   "exploring": "Σε εξερεύνηση…",
   "clear-log": "Εκκαθάριση ιστορικού",
   "resting": "Ανάπαυση",
+  "blood-altar": "Βωμός αίματος",
+  "altar-duration": "Μέχρι τον επόμενο όροφο",
   "floor-buffs": "Ενισχύσεις ορόφου",
   "floor-count": "Όροφος {floor}",
   "room-count": "Δωμάτιο {room}",

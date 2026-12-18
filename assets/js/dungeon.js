@@ -35,6 +35,9 @@ const createDefaultDungeonStory = () => ({
 });
 
 const createDefaultSpecialEvents = () => ({
+    encounterRollFloor: 0,
+    lastAltarFloor: 0,
+    pendingEncounter: '',
     // Keep the old merchant flag so existing runs can't meet the traveler twice.
     floor6WanderingShopVisited: false,
     floor8WanderingShopVisited: false,
@@ -662,6 +665,68 @@ const loadDungeonProgress = () => {
 }
 
 // ========== Events in the Dungeon ==========
+const rollFloorEncounter = () => {
+    const { floor, room } = dungeon.progress;
+    if (floor < 2 || room !== 1 || dungeon.action !== 0 || getDungeonStoryBeatKey(floor)
+        || [EMBERBROOK_FLOOR, IRONHAVEN_FLOOR, WANDERING_SHOP_FLOOR, FORGE_TOKEN_MERCHANT_FLOOR].includes(floor)) return '';
+
+    ensureSpecialEventsState();
+    const state = dungeon.specialEvents;
+    if (state.encounterRollFloor === floor) return state.pendingEncounter;
+    state.encounterRollFloor = floor;
+    state.pendingEncounter = '';
+    const pool = [];
+    if (!state.lastAltarFloor || floor - state.lastAltarFloor > 3) pool.push('bloodAltar');
+    if (pool.length && randomizeNum(1, 100) <= 10) {
+        state.pendingEncounter = pool[randomizeNum(1, pool.length) - 1];
+        if (state.pendingEncounter === 'bloodAltar') state.lastAltarFloor = floor;
+    }
+    saveData();
+    return state.pendingEncounter;
+};
+
+const altarOffers = [{ cost: 20, attack: 15 }, { cost: 35, attack: 25 }];
+
+const setAltarCost = cost => {
+    const ratio = player.stats.hp / player.stats.hpMax;
+    dungeon.floorBuffs.altarCost = cost;
+    calculateStats();
+    player.stats.hp = ratio > 0 ? Math.max(1, Math.round(player.stats.hpMax * ratio)) : 0;
+};
+
+const resolveBloodAltar = cost => {
+    const state = dungeon.specialEvents;
+    if (currentEvent !== 'bloodAltar' || state.pendingEncounter !== 'bloodAltar'
+        || state.encounterRollFloor !== dungeon.progress.floor) return;
+    const offer = !autoMode && altarOffers.find(item => item.cost === cost);
+    state.pendingEncounter = '';
+    currentEvent = null;
+    dungeon.status.event = false;
+    if (offer && dungeon.floorBuffs.atk + offer.attack <= MAX_FLOOR_BUFF) {
+        applyFloorBuff('atk', offer.attack);
+        setAltarCost(cost);
+        playerLoadStats();
+        addDungeonLog(`${t('blood-altar')} · −${cost}% Max HP / +${offer.attack}% ATK`);
+    } else if (!autoMode) {
+        addDungeonLog(t('ignored-move-on'));
+    }
+    saveData();
+};
+
+const renderBloodAltar = () => `<div class="blood-altar">
+    <strong><i class="fas fa-tint"></i> ${t('blood-altar')}</strong>
+    <small>${t('altar-duration')}</small>
+    ${altarOffers.map(({ cost, attack }) => `<button data-altar="${cost}" ${dungeon.floorBuffs.atk + attack > MAX_FLOOR_BUFF ? 'disabled' : ''}>
+        <span>−${cost}% Max HP</span><b>+${attack}% ATK</b></button>`).join('')}
+    <button data-altar="0">${t('ignore')}</button></div>`;
+
+const openBloodAltar = () => {
+    dungeon.status.event = true;
+    currentEvent = 'bloodAltar';
+    if (autoMode) resolveBloodAltar(0);
+    else updateDungeonLog();
+};
+
 const selectDungeonRoute = (routeKey) => {
     const selectedRoute = DUNGEON_ROUTE_KEYS.includes(routeKey) ? routeKey : "balanced";
     sfxConfirm.play();
@@ -716,6 +781,10 @@ const dungeonEvent = () => {
             return;
         }
 
+        if (rollFloorEncounter() === 'bloodAltar') {
+            openBloodAltar();
+            return;
+        }
         dungeon.action++;
         let choices;
         let eventRoll;
@@ -853,6 +922,7 @@ const dungeonEvent = () => {
                 document.querySelector("#choice1").onclick = function () {
                     sfxConfirm.play();
                     dungeon.progress.floor += 1;
+                    clearFloorBuffs();
                     dungeon.progress.room = 1;
                     dungeon.action = 0;
                     dungeon.progress.stairsFloor = dungeon.progress.floor;
@@ -1573,6 +1643,7 @@ const clearFloorBuffs = () => {
             addDungeonLog(t('shrine-blessings-fade'));
         }
         
+        if (dungeon.floorBuffs.altarCost) setAltarCost(0);
         dungeon.floorBuffs.atk = 0;
         dungeon.floorBuffs.def = 0;
         dungeon.floorBuffs.atkSpd = 0;
@@ -1587,6 +1658,8 @@ const updateDungeonLog = (choices, isNewEntry) => {
     let dungeonLog = document.querySelector("#dungeonLog");
     const showVillage = isVillageOpen();
     if (showVillage) choices = renderVillage();
+    const showAltar = dungeon.status.event && currentEvent === 'bloodAltar';
+    if (showAltar) choices = renderBloodAltar();
     dungeonLog.innerHTML = "";
 
     // Determine log flow direction (default: bottom)
@@ -1632,6 +1705,11 @@ const updateDungeonLog = (choices, isNewEntry) => {
     }
 
     bindDungeonSellButtons();
+    if (showAltar) {
+        dungeonLog.querySelectorAll('[data-altar]').forEach(button => {
+            button.onclick = () => resolveBloodAltar(Number(button.dataset.altar));
+        });
+    }
     if (showVillage) {
         const ironhaven = isIronhavenOpen();
         dungeonAction.textContent = ironhaven ? 'Ironhaven' : 'Emberbrook';

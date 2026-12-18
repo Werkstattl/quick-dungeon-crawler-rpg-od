@@ -67,6 +67,8 @@
   "exploring": "探索中……",
   "clear-log": "清除记录",
   "resting": "休息中",
+  "blood-altar": "鲜血祭坛",
+  "altar-duration": "直到下一层",
   "floor-buffs": "楼层增益",
   "floor-count": "第 {floor} 层",
   "room-count": "第 {room} 间房",

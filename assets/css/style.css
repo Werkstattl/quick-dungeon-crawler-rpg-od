@@ -2784,6 +2784,34 @@ header button i {
 }
 
 /* Decision Panel */
+.blood-altar {
+    max-width: 22rem;
+    margin: .6rem auto;
+    padding: .7rem;
+    text-align: center;
+    background: radial-gradient(ellipse at top, #491f2a, #1a1419 75%);
+    border: 1px solid #94454b;
+    border-radius: .5rem;
+}
+.blood-altar strong { display: block; color: #ffcb98; font-size: 1.25em; }
+.blood-altar i { color: #ff666b; }
+.blood-altar small { color: #eddcd1; }
+.blood-altar button {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    margin: .5rem 0 0;
+    padding: .5rem .7rem;
+    background: #321c23;
+    border: 1px solid #975157;
+    color: #ffaca7;
+}
+.blood-altar b { color: #ffda8c; }
+.blood-altar button:last-child { justify-content: center; color: #ddd; background: #27262a; border-color: #585359; }
+
 .decision-panel {
     display: flex;
     flex-wrap: wrap;

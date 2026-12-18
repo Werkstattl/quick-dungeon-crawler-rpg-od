@@ -17,6 +17,8 @@ for (const scenario of [
     { name: 'Phoenix hp bonus larger than upgrade', companionHp: 12, companionDef: 0, bonus: 0 },
     { name: 'companion def bonus larger than upgrade', companionHp: 0, companionDef: 10, bonus: 0 },
     { name: 'equipment and floor buffs', companionHp: 12, companionDef: 10, bonus: 5, equipment: 40, floor: 10 },
+    { name: '20% blood altar', altarCost: 20, companionHp: 0.5, equipment: 40 },
+    { name: '35% blood altar', altarCost: 35, companionHp: 0.5, equipment: 40 },
 ]) {
     test(`HP/DEF level-up preview matches actual upgrade: ${scenario.name}`, () => {
         const element = () => ({
@@ -47,7 +49,7 @@ for (const scenario of [
                 equippedStats: { hp: scenario.equipment || 0, atk: 0, def: scenario.equipment || 0, atkSpd: 0, vamp: 0, critRate: 0, critDmg: 0, dodge: 0 },
                 stats: {},
             };
-            dungeon = { floorBuffs: { atk: 0, def: scenario.floor || 0, atkSpd: 0 } };
+            dungeon = { floorBuffs: { atk: 0, def: scenario.floor || 0, atkSpd: 0, altarCost: scenario.altarCost } };
             calculateStats();
             const beforeHp = player.stats.hpMax;
             const beforeDef = player.stats.def;

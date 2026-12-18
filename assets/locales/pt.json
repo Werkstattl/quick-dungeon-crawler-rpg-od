@@ -67,6 +67,8 @@
   "exploring": "Explorando...",
   "clear-log": "Limpar log",
   "resting": "Descansando",
+  "blood-altar": "Altar de sangue",
+  "altar-duration": "Até o próximo andar",
   "floor-buffs": "Bônus do andar",
   "floor-count": "Andar {floor}",
   "room-count": "Sala {room}",

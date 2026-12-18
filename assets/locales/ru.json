@@ -67,6 +67,8 @@
   "exploring": "Исследование...",
   "clear-log": "Очистить журнал",
   "resting": "Отдых",
+  "blood-altar": "Алтарь крови",
+  "altar-duration": "До следующего этажа",
   "floor-buffs": "Бонусы этажа",
   "floor-count": "Этаж {floor}",
   "room-count": "Комната {room}",

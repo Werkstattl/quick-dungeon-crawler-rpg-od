@@ -107,6 +107,8 @@
   "exploring": "Utforskar...",
   "clear-log": "Rensa loggen",
   "resting": "Vilar",
+  "blood-altar": "Blodsaltare",
+  "altar-duration": "Till nästa våning",
   "floor-buffs": "Våningseffekter",
   "floor-count": "Våning {floor}",
   "room-count": "Rum {room}",
