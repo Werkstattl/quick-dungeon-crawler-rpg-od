@@ -224,6 +224,8 @@ main {
 
 
 #auto-tab {
+    width: 18rem;
+    width: max(18rem, 18em);
     gap: 0.35em;
 }
 
@@ -249,6 +251,28 @@ main {
 
 #auto-tab input[type="checkbox"] {
     margin: 0;
+}
+
+.auto-blood-altar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .25rem;
+}
+
+.auto-blood-altar small {
+    color: var(--text-muted);
+}
+
+.auto-blood-altar select {
+    min-width: 0;
+    /* Native selects cannot wrap. Keep both sides of the trade readable. */
+    font-size: 1rem;
+    font-size: min(1em, 5vw);
+    padding-left: .45rem;
+    padding-right: 1.5rem;
+    background-position: right .45rem center;
 }
 
 #apply-auto {
@@ -2829,6 +2853,16 @@ header button i {
 }
 
 /* Decision Panel */
+.blood-altar-log {
+    display: block;
+    padding: .35rem .5rem;
+    border-inline-start: 3px solid #bf4955;
+    background: linear-gradient(90deg, #481c26, #2a141a);
+    color: #ffabae;
+}
+.blood-altar-log i,
+.auto-blood-altar i,
+.blood-altar i { color: #ff666b; }
 .blood-altar {
     max-width: 22rem;
     margin: .6rem auto;
@@ -2839,7 +2873,6 @@ header button i {
     border-radius: .5rem;
 }
 .blood-altar strong { display: block; color: #ffcb98; font-size: 1.25em; }
-.blood-altar i { color: #ff666b; }
 .blood-altar small { color: #eddcd1; }
 .blood-altar button {
     display: flex;

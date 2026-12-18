@@ -1035,6 +1035,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
     // Function to render the auto mode settings modal
     window.renderAutoModeSettingsModal = function (returnToMenu = true) {
         sfxOpen.play();
+        const selectedAltarOffer = getAutoBloodAltarOffer();
         const autoSellLevelOptions = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
         const autoSellBelowLevelSelected = Number.isNaN(autoSellBelowLevel)
             ? 0
@@ -1075,6 +1076,14 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 <label id="auto-route-label"><span data-i18n="auto-route">Path</span> <select id="auto-route-select">
                     ${AUTO_ROUTE_KEYS.map(route => `<option value="${route}" ${autoRoute === route ? 'selected' : ''} data-i18n="route-${route}">${t(`route-${route}`)}</option>`).join('')}
                 </select></label>
+                <div class="auto-blood-altar">
+                    <label for="auto-blood-altar-select"><i class="fas fa-tint" aria-hidden="true"></i><span data-i18n="blood-altar">Blood Altar</span></label>
+                    <small id="auto-altar-duration" data-i18n="altar-duration">Until the next floor</small>
+                    <select id="auto-blood-altar-select" aria-describedby="auto-altar-duration">
+                        <option value="0" ${!selectedAltarOffer ? 'selected' : ''} data-i18n="ignore">Ignore</option>
+                        ${altarOffers.map(offer => `<option value="${offer.cost}" ${selectedAltarOffer === offer ? 'selected' : ''} dir="ltr">${formatAltarOffer(offer)}</option>`).join('')}
+                    </select>
+                </div>
                 <label id="auto-engage-label"><input type="checkbox" id="auto-engage-toggle" ${autoEngage ? 'checked' : ''}> <span data-i18n="engage">Engage</span></label>
                 <label id="auto-bless-label"><input type="checkbox" id="auto-bless-toggle" ${autoBlessings ? 'checked' : ''}> <span class="Legendary" data-i18n="blessings">Blessings</span></label>
                 <label id="auto-heal-label"><input type="checkbox" id="auto-heal-toggle" ${autoHeal ? 'checked' : ''}> <span class="Epic" data-i18n="heal">Heal</span></label>
@@ -1117,6 +1126,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         applyTranslations(defaultModalElement);
         let autoToggle = document.querySelector('#auto-mode-toggle');
         let autoRouteSelect = document.querySelector('#auto-route-select');
+        const autoBloodAltarSelect = document.querySelector('#auto-blood-altar-select');
         let autoEngageToggle = document.querySelector('#auto-engage-toggle');
         let autoBlessToggle = document.querySelector('#auto-bless-toggle');
         let autoHealToggle = document.querySelector('#auto-heal-toggle');
@@ -1133,8 +1143,6 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         let autoDoorIgnoreSelect = document.querySelector('#auto-doorignore-select');
         let autoLevelUpPrioritySelects = Array.from(document.querySelectorAll('.auto-levelup-priority-select'));
         let applyAuto = document.querySelector('#apply-auto');
-        let autoTab = document.querySelector('#auto-tab');
-        autoTab.style.width = "18rem";
         let autoClose = document.querySelector('#auto-close');
         const updateAutoLevelUpPriorityControls = () => {
             autoLevelUpPrioritySelects.forEach(select => {
@@ -1166,6 +1174,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 autoMode = false;
             }
             setAutoRoute(autoRouteSelect.value);
+            localStorage.setItem('autoBloodAltar', autoBloodAltarSelect.value);
             autoEngage = autoEngageToggle.checked;
             autoBlessings = autoBlessToggle.checked;
             autoHeal = autoHealToggle.checked;

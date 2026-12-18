@@ -37,6 +37,7 @@ const createDefaultDungeonStory = () => ({
 const createDefaultSpecialEvents = () => ({
     encounterRollFloor: 0,
     lastAltarFloor: 0,
+    altarMisses: 0,
     pendingEncounter: '',
     // Keep the old merchant flag so existing runs can't meet the traveler twice.
     floor6WanderingShopVisited: false,
@@ -83,6 +84,10 @@ const LEGACY_SECOND_STORY_BEAT_FLOOR = 10;
 const EMBERBROOK_REST_COST = 1000;
 const EMBERBROOK_REST_ATK_BONUS = 5;
 const MAX_FLOOR_BUFF = 25;
+const FIRST_ALTAR_LAST_FLOOR = 4;
+const ALTAR_CHANCE_PERCENT = 20;
+const ALTAR_COOLDOWN_FLOORS = 3;
+const ALTAR_MAX_MISSES = 4;
 const WANDERING_SHOP_FLOOR = 8;
 const WANDERING_SHOP_MIN_RARITY = 'Rare';
 const WANDERING_SHOP_COST_PER_LEVEL = 300;
@@ -665,6 +670,14 @@ const loadDungeonProgress = () => {
 }
 
 // ========== Events in the Dungeon ==========
+const shouldSpawnBloodAltar = (floor, state) => {
+    if (!state.lastAltarFloor && floor <= FIRST_ALTAR_LAST_FLOOR) {
+        // Pick uniformly among the remaining introductory floors (1/3, 1/2, then certain).
+        return floor === FIRST_ALTAR_LAST_FLOOR || randomizeNum(1, FIRST_ALTAR_LAST_FLOOR - floor + 1) === 1;
+    }
+    return state.altarMisses >= ALTAR_MAX_MISSES || randomizeNum(1, 100) <= ALTAR_CHANCE_PERCENT;
+};
+
 const rollFloorEncounter = () => {
     const { floor, room } = dungeon.progress;
     if (floor < 2 || room !== 1 || dungeon.action !== 0 || getDungeonStoryBeatKey(floor)
@@ -675,17 +688,23 @@ const rollFloorEncounter = () => {
     if (state.encounterRollFloor === floor) return state.pendingEncounter;
     state.encounterRollFloor = floor;
     state.pendingEncounter = '';
-    const pool = [];
-    if (!state.lastAltarFloor || floor - state.lastAltarFloor > 3) pool.push('bloodAltar');
-    if (pool.length && randomizeNum(1, 100) <= 10) {
-        state.pendingEncounter = pool[randomizeNum(1, pool.length) - 1];
-        if (state.pendingEncounter === 'bloodAltar') state.lastAltarFloor = floor;
+    if (!state.lastAltarFloor || floor - state.lastAltarFloor > ALTAR_COOLDOWN_FLOORS) {
+        if (shouldSpawnBloodAltar(floor, state)) {
+            state.pendingEncounter = 'bloodAltar';
+            state.lastAltarFloor = floor;
+            state.altarMisses = 0;
+            // Save the discovery with the roll so resuming a pending altar never repeats it.
+            appendDungeonLog(`<span class="blood-altar-log"><i class="fas fa-tint" aria-hidden="true"></i> ${t('blood-altar-found')}</span>`);
+        } else {
+            state.altarMisses++;
+        }
     }
     saveData();
     return state.pendingEncounter;
 };
 
 const altarOffers = [{ cost: 20, attack: 15 }, { cost: 35, attack: 25 }];
+const formatAltarOffer = ({ cost, attack }) => `−${cost}% Max HP / +${attack}% ATK`;
 
 const setAltarCost = cost => {
     const ratio = player.stats.hp / player.stats.hpMax;
@@ -698,17 +717,19 @@ const resolveBloodAltar = cost => {
     const state = dungeon.specialEvents;
     if (currentEvent !== 'bloodAltar' || state.pendingEncounter !== 'bloodAltar'
         || state.encounterRollFloor !== dungeon.progress.floor) return;
-    const offer = !autoMode && altarOffers.find(item => item.cost === cost);
+    const offer = autoMode ? getAutoBloodAltarOffer() : altarOffers.find(item => item.cost === cost);
     state.pendingEncounter = '';
     currentEvent = null;
     dungeon.status.event = false;
     if (offer && dungeon.floorBuffs.atk + offer.attack <= MAX_FLOOR_BUFF) {
         applyFloorBuff('atk', offer.attack);
-        setAltarCost(cost);
+        setAltarCost(offer.cost);
         playerLoadStats();
-        addDungeonLog(`${t('blood-altar')} · −${cost}% Max HP / +${offer.attack}% ATK`);
-    } else if (!autoMode) {
-        addDungeonLog(t('ignored-move-on'));
+        addDungeonLog(`${t('blood-altar')} · <bdi dir="ltr">${formatAltarOffer(offer)}</bdi>`);
+    } else if (offer) {
+        addDungeonLog(t('blood-altar-limit', { limit: MAX_FLOOR_BUFF }));
+    } else {
+        addDungeonLog(t('blood-altar-ignored'));
     }
     saveData();
 };
@@ -723,7 +744,7 @@ const renderBloodAltar = () => `<div class="blood-altar">
 const openBloodAltar = () => {
     dungeon.status.event = true;
     currentEvent = 'bloodAltar';
-    if (autoMode) resolveBloodAltar(0);
+    if (autoMode) resolveBloodAltar();
     else updateDungeonLog();
 };
 
@@ -1719,12 +1740,15 @@ const updateDungeonLog = (choices, isNewEntry) => {
     }
 }
 
-// Add a log to the dungeon backlog
-const addDungeonLog = (message, choices) => {
+const appendDungeonLog = message => {
     dungeon.backlog.push(message);
     if (dungeon.backlog.length > DUNGEON_BACKLOG_LIMIT) {
         dungeon.backlog.shift();
     }
+};
+
+const addDungeonLog = (message, choices) => {
+    appendDungeonLog(message);
     updateDungeonLog(choices, true);
 }
 

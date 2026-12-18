@@ -7,6 +7,11 @@ const setAutoRoute = (route) => {
     autoRoute = normalizeAutoRoute(route);
     localStorage.setItem("autoRoute", autoRoute);
 };
+const getAutoBloodAltarOffer = () => {
+    const savedCost = localStorage.getItem('autoBloodAltar');
+    // Only an exact match to a live offer authorizes spending HP.
+    return altarOffers.find(offer => String(offer.cost) === savedCost);
+};
 let autoEngage = true;
 if (localStorage.getItem("autoEngage") === "false") {
     autoEngage = false;
@@ -383,8 +388,7 @@ const setAutoModeEnabled = (enabled) => {
     localStorage.setItem("autoMode", autoMode);
     if (autoMode && stopAutoModeAtFloor()) return;
     if (autoMode && typeof currentEvent !== 'undefined' && currentEvent === 'bloodAltar') {
-        resolveBloodAltar(0);
-        updateDungeonLog();
+        resolveBloodAltar();
     }
     if (autoMode && typeof window !== 'undefined' && typeof window.maybeAutoAttack === 'function') {
         window.maybeAutoAttack();
