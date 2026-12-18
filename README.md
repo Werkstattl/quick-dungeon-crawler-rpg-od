@@ -81,3 +81,4 @@ This game began as a fork of [Dungeon crawler on Demand](https://github.com/redp
 - [phoenix1291](https://phoenix1291.itch.io/sound-effects-pack-2) - Level up SFX
 - [Leviathan_Music](https://soundcloud.com/leviathan254) - Battle Music
 - [Sara Garrard](https://sonatina.itch.io/letsadventure) - Dungeon Music
+- [Sara Garrard](https://sonatina.itch.io/) - Village Music: “Andante (Town Theme)” from [Cosy Café BGMs](https://sonatina.itch.io/cosy-cafe-bgms), © 2025 Sara Garrard. Used under the pack's terms; not covered by the game's code license.
