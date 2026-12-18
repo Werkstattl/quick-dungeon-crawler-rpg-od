@@ -65,6 +65,8 @@
   "exploring": "Esplorazione...",
   "clear-log": "Cancella registro",
   "resting": "Riposo",
+  "blood-altar": "Altare di sangue",
+  "altar-duration": "Fino al piano successivo",
   "floor-buffs": "Bonus del piano",
   "floor-count": "Piano {floor}",
   "room-count": "Stanza {room}",

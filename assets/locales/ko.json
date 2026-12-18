@@ -65,6 +65,8 @@
   "exploring": "탐험 중...",
   "clear-log": "로그 지우기",
   "resting": "휴식 중",
+  "blood-altar": "피의 제단",
+  "altar-duration": "다음 층에 도달할 때까지",
   "floor-buffs": "층 버프",
   "floor-count": "{floor}층",
   "room-count": "{room}번 방",

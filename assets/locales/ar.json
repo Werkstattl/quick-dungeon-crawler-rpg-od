@@ -107,6 +107,8 @@
   "exploring": "جار الاستكشاف...",
   "clear-log": "مسح السجل",
   "resting": "استراحة",
+  "blood-altar": "مذبح الدم",
+  "altar-duration": "حتى الطابق التالي",
   "floor-buffs": "تعزيزات الطابق",
   "floor-count": "الطابق {floor}",
   "room-count": "الغرفة {room}",

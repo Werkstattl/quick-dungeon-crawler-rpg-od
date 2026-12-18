@@ -107,6 +107,8 @@
   "exploring": "Keşfediliyor...",
   "clear-log": "Günlüğü temizle",
   "resting": "Dinleniyor",
+  "blood-altar": "Kan Sunağı",
+  "altar-duration": "Sonraki kata kadar",
   "floor-buffs": "Kat Güçlendirmeleri",
   "floor-count": "Kat {floor}",
   "room-count": "Oda {room}",

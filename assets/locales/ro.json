@@ -67,6 +67,8 @@
   "exploring": "În curs de explorare...",
   "clear-log": "Șterge jurnalul",
   "resting": "Se odihnește",
+  "blood-altar": "Altar de sânge",
+  "altar-duration": "Până la etajul următor",
   "floor-buffs": "Buff-uri de etaj",
   "floor-count": "Etaj {floor}",
   "room-count": "Cameră {room}",

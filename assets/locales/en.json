@@ -65,6 +65,8 @@
   "exploring": "Exploring...",
   "clear-log": "Clear log",
   "resting": "Resting",
+  "blood-altar": "Blood Altar",
+  "altar-duration": "Until the next floor",
   "floor-buffs": "Floor Buffs",
   "floor-count": "Floor {floor}",
   "room-count": "Room {room}",

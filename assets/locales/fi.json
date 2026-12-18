@@ -107,6 +107,8 @@
   "exploring": "Tutkitaan...",
   "clear-log": "Tyhjennä loki",
   "resting": "Levossa",
+  "blood-altar": "Verialttari",
+  "altar-duration": "Seuraavaan kerrokseen asti",
   "floor-buffs": "Kerrosvahvistukset",
   "floor-count": "Kerros {floor}",
   "room-count": "Huone {room}",

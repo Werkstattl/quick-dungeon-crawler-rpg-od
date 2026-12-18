@@ -107,6 +107,8 @@
   "exploring": "অন্বেষণ চলছে...",
   "clear-log": "লগ মুছুন",
   "resting": "বিশ্রাম",
+  "blood-altar": "রক্তের বেদি",
+  "altar-duration": "পরবর্তী তলা পর্যন্ত",
   "floor-buffs": "তলার বাফ",
   "floor-count": "তলা {floor}",
   "room-count": "কক্ষ {room}",

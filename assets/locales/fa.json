@@ -107,6 +107,8 @@
   "exploring": "در حال کاوش...",
   "clear-log": "پاک‌کردن گزارش",
   "resting": "استراحت",
+  "blood-altar": "محراب خون",
+  "altar-duration": "تا طبقهٔ بعدی",
   "floor-buffs": "تقویت‌های طبقه",
   "floor-count": "طبقه {floor}",
   "room-count": "اتاق {room}",

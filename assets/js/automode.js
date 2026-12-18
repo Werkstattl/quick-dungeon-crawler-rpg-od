@@ -382,6 +382,10 @@ const setAutoModeEnabled = (enabled) => {
     updateAutoModeBtn();
     localStorage.setItem("autoMode", autoMode);
     if (autoMode && stopAutoModeAtFloor()) return;
+    if (autoMode && typeof currentEvent !== 'undefined' && currentEvent === 'bloodAltar') {
+        resolveBloodAltar(0);
+        updateDungeonLog();
+    }
     if (autoMode && typeof window !== 'undefined' && typeof window.maybeAutoAttack === 'function') {
         window.maybeAutoAttack();
     }

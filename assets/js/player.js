@@ -363,6 +363,9 @@ const playerLoadStats = () => {
         const normalColor = '#FFD700';
         const maxColor = '#e30b5c';
         bonusStatsHTML += `<h4 style="color: ${normalColor};">${t('floor-buffs')}</h4>`;
+        if (dungeon.floorBuffs.altarCost) {
+            bonusStatsHTML += `<p style="color: #ff9999;">${t('blood-altar')} −${dungeon.floorBuffs.altarCost}% Max HP</p>`;
+        }
         if (dungeon.floorBuffs.atk > 0) {
             let color = dungeon.floorBuffs.atk >= 50 ? maxColor : normalColor;
             bonusStatsHTML += `<p style="color: ${color};"><i class="ra ra-sword"></i>+${dungeon.floorBuffs.atk}%</p>`;

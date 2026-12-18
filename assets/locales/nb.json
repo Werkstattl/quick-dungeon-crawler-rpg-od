@@ -107,6 +107,8 @@
   "exploring": "Utforsker...",
   "clear-log": "Tøm loggen",
   "resting": "Hviler",
+  "blood-altar": "Blodalter",
+  "altar-duration": "Til neste etasje",
   "floor-buffs": "Etasjeeffekter",
   "floor-count": "Etasje {floor}",
   "room-count": "Rom {room}",

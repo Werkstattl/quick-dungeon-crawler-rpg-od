@@ -107,6 +107,8 @@
   "exploring": "Udforsker...",
   "clear-log": "Ryd loggen",
   "resting": "Hviler",
+  "blood-altar": "Blodalter",
+  "altar-duration": "Indtil næste etage",
   "floor-buffs": "Etageeffekter",
   "floor-count": "Etage {floor}",
   "room-count": "Rum {room}",

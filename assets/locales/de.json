@@ -65,6 +65,8 @@
   "exploring": "Erkunde...",
   "clear-log": "Log löschen",
   "resting": "Rasten",
+  "blood-altar": "Blutaltar",
+  "altar-duration": "Bis zur nächsten Ebene",
   "floor-buffs": "Etagen-Buffs",
   "floor-count": "Etage {floor}",
   "room-count": "Raum {room}",

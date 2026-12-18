@@ -65,6 +65,8 @@
   "exploring": "Exploration...",
   "clear-log": "Effacer le journal",
   "resting": "Repos",
+  "blood-altar": "Autel de sang",
+  "altar-duration": "Jusqu’au prochain étage",
   "floor-buffs": "Bonus d'étage",
   "floor-count": "Étage {floor}",
   "room-count": "Salle {room}",
