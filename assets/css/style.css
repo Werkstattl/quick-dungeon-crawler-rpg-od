@@ -3566,6 +3566,7 @@ header svg { display: block; }
 }
 
 .dmg-numbers {
+    white-space: nowrap;
     color: white;
     font-size: calc(1.8em * var(--font-scale));
     font-weight: 500;
