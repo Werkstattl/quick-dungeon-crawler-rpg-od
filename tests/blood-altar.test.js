@@ -22,6 +22,8 @@ function setup({ auto = false, preference = null } = {}) {
         if (!elements.has(selector)) elements.set(selector, createElement());
         return elements.get(selector);
     };
+    const sounds = [];
+    const record = name => ({ play: () => sounds.push(name) });
     const sound = { play() {} };
     const ctx = vm.createContext({
         document: { querySelector: element, createElement, querySelectorAll: () => [] },
@@ -31,7 +33,8 @@ function setup({ auto = false, preference = null } = {}) {
         },
         window: {}, defaultModalElement: createElement(), menuModalElement: createElement(),
         player: { stats: { hp: 600, hpMax: 1000 } },
-        sfxConfirm: sound, sfxOpen: sound, sfxPause: sound, sfxUnpause: sound, sfxDecline: sound,
+        sfxConfirm: record('confirm'), sfxBuff: record('buff'), sfxDeny: record('deny'),
+        sfxOpen: sound, sfxPause: sound, sfxUnpause: sound, sfxDecline: sound,
         randomizeNum: () => 1, t: key => key, applyTranslations() {}, MAX_EQUIPMENT_LEVEL: 100,
         STORAGE_KEYS: {}, setInterval() {}, formatRunDuration: String, hasSavedDefeat: () => false,
     });
@@ -46,7 +49,7 @@ function setup({ auto = false, preference = null } = {}) {
         dungeon.status.exploring = true;
         dungeon.status.paused = false;`);
     const roll = floor => run(`dungeon.progress.floor = ${floor}; rollFloorEncounter()`);
-    return { run, ctx, roll, storage, element };
+    return { run, ctx, roll, storage, element, sounds };
 }
 
 test('the first altar is uniform over floors 2–4 in every run without changing player data', () => {
@@ -141,11 +144,12 @@ test('a saved pending altar resumes after the route without duplicating its log 
 for (const [cost, atk] of [[20, 15], [35, 25], [0, 0]]) {
     for (const auto of [false, true]) {
         test(`${auto ? 'auto' : 'manual'} altar ${cost}: preserve HP ratio, consume once and expire`, () => {
-            const { run, roll } = setup({ auto, preference: auto ? String(cost) : '35' });
+            const { run, roll, sounds } = setup({ auto, preference: auto ? String(cost) : '35' });
             assert.equal(roll(2), 'bloodAltar');
             run('openBloodAltar()');
             if (!auto) run(`resolveBloodAltar(${cost})`);
             run('resolveBloodAltar(35)');
+            assert.deepEqual(sounds, [cost ? 'buff' : 'confirm']);
             assert.equal(run('player.stats.hp'), 600 - 6 * cost);
             assert.equal(run('player.stats.hpMax'), 1000 - 10 * cost);
             assert.equal(run('dungeon.floorBuffs.atk'), atk);
@@ -178,11 +182,12 @@ test('missing or corrupt auto choices never sacrifice HP', () => {
 });
 
 test('an unavailable sacrifice is skipped with a reason, never replaced by a smaller one', () => {
-    const { run, roll } = setup({ auto: true, preference: '35' });
+    const { run, roll, sounds } = setup({ auto: true, preference: '35' });
     roll(2);
     run('applyFloorBuff("atk", 5); openBloodAltar()');
     assert.equal(run('player.stats.hpMax'), 1000);
     assert.equal(run('player.stats.hp'), 600);
+    assert.deepEqual(sounds, ['deny']);
     assert.equal(run('dungeon.floorBuffs.atk'), 5);
     assert.equal(run('dungeon.backlog.at(-1)'), 'blood-altar-limit');
     assert.equal(run('dungeon.status.event'), false);
