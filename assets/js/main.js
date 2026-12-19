@@ -67,6 +67,8 @@ const refreshTitleRunProgress = () => {
         : safeLoad(STORAGE_KEYS.dungeon, STORAGE_KEYS.dungeonBackup);
     const progress = (currentDungeon && currentDungeon.progress) || dungeon.progress;
     const canContinue = canContinueRun();
+    const heroName = document.querySelector('#title-hero-name');
+    if (heroName) heroName.textContent = player && player.name;
     const promptKey = canContinue ? (hasSavedDefeat() ? 'run-summary' : 'continue-run') : 'tap-to-explore';
     prompt.setAttribute('data-i18n', promptKey);
     prompt.textContent = t(promptKey);
@@ -176,11 +178,78 @@ const initializeNativeSaveRecovery = async () => {
     }
 };
 
+const syncSoundToggles = () => {
+    const enabled = volume.master > 0;
+    document.querySelectorAll('.sound-toggle').forEach(button => {
+        button.setAttribute('aria-pressed', String(enabled));
+        button.querySelector('i').className = enabled ? 'fas fa-volume-high' : 'fas fa-volume-xmark';
+    });
+};
+
+const setNameError = key => {
+    const input = document.querySelector('#name-input');
+    const alert = document.querySelector('#alert');
+    if (key) {
+        input.setAttribute('aria-invalid', 'true');
+        alert.setAttribute('data-i18n', key);
+        alert.textContent = t(key);
+    } else {
+        input.removeAttribute('aria-invalid');
+        alert.removeAttribute('data-i18n');
+        alert.textContent = '';
+    }
+};
+
+// Keep the warning in sync with what switching to Hardcore would remove.
+const hasHardcoreItems = hero => {
+    const inventory = hero.inventory || {};
+    return !!(hero.gold > 0 || hero.companionCharm || (hero.equipped && hero.equipped.length)
+        || (inventory.consumables && inventory.consumables.length)
+        || (inventory.equipment && inventory.equipment.length));
+};
+
+const initEntranceControls = () => {
+    syncSoundToggles();
+    document.querySelectorAll('.sound-toggle').forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            if (volume.master > 0) {
+                volume.lastMaster = volume.master;
+                volume.master = 0;
+            } else {
+                volume.master = volume.lastMaster || 1;
+            }
+            localStorage.setItem('volumeData', JSON.stringify(volume));
+            setVolume();
+            syncSoundToggles();
+            if (volume.master > 0) sfxConfirm.play();
+        });
+    });
+
+    const language = document.querySelector('#creation-language');
+    if (!language) return; // An older cached opening screen has no language or dice buttons.
+    window.languageOptions.forEach(({ code, label }) => language.add(new Option(label, code)));
+    language.value = document.documentElement.lang;
+    language.onchange = () => setLanguage(language.value);
+
+    const input = document.querySelector('#name-input');
+    input.addEventListener('input', () => setNameError());
+    document.querySelector('#roll-name').onclick = () => {
+        const names = ['Arden', 'Bryn', 'Cora', 'Darius', 'Elara', 'Faelan', 'Garrick', 'Isolde',
+            'Kestrel', 'Lyra', 'Mira', 'Orin', 'Rowan', 'Sable', 'Thorin', 'Vale', 'Wren', 'Zora'];
+        const options = names.filter(name => name !== input.value);
+        input.value = options[Math.floor(Math.random() * options.length)];
+        setNameError();
+        sfxEquip.play();
+    };
+};
+
 // Use DOMContentLoaded so interactions are available as soon as the DOM is ready
 // rather than waiting for all assets to finish loading
 window.addEventListener("DOMContentLoaded", async function () {
     if (!await initializeNativeSaveRecovery()) return;
     migratePlayerEquipmentSlots();
+    initEntranceControls();
 
     // Apply saved font size on page load
     const advancedStatsDetails = document.querySelector('#advanced-stats');
@@ -258,10 +327,10 @@ window.addEventListener("DOMContentLoaded", async function () {
 
         var format = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
         if (format.test(playerName)) {
-            document.querySelector("#alert").textContent = t('name-special-characters');
+            setNameError('name-special-characters');
         } else {
             if (playerName.length < 3 || playerName.length > 15) {
-                document.querySelector("#alert").textContent = t('name-length');
+                setNameError('name-length');
             } else {
 			    if (player === null) {
                 player = {
@@ -366,8 +435,7 @@ window.addEventListener("DOMContentLoaded", async function () {
                 player.name = playerName;
                 if (typeof normalizePlayerTitles === 'function') normalizePlayerTitles(player);
                 if (hardcore && !wasHardcore) {
-                    if ((player.inventory && (player.inventory.consumables.length > 0 || player.inventory.equipment.length > 0)) ||
-                        (player.equipped && player.equipped.length > 0) || player.companionCharm || player.gold > 0) {
+                    if (hasHardcoreItems(player)) {
                         player.inventory = {
                             consumables: [],
                             equipment: [],
@@ -410,15 +478,17 @@ window.addEventListener("DOMContentLoaded", async function () {
     // Warn about hardcore mode enabling if player already has items or gold
     const hcCheckbox = document.querySelector("#hardcore-checkbox");
     hcCheckbox.addEventListener("change", function (e) {
-        if (e.target.checked && player && !player.hardcore &&
-            ((player.inventory && (player.inventory.consumables.length > 0 || player.inventory.equipment.length > 0)) || player.companionCharm || player.gold > 0)) {
+        if (e.target.checked && player && !player.hardcore && hasHardcoreItems(player)) {
+            // Dismissing the warning by tapping the backdrop must also leave this off.
+            hcCheckbox.checked = false;
             sfxOpen.play();
             let dimTarget = document.querySelector('#character-creation');
             dimTarget.style.filter = "brightness(50%)";
             defaultModalElement.style.display = "flex";
             defaultModalElement.innerHTML = `
-            <div class="content">
-                <p>${t('hardcore-enable-warning')}</p>
+            <div class="content hardcore-warning" role="alertdialog" aria-modal="true" aria-labelledby="hc-title" aria-describedby="hc-description">
+                <h3 id="hc-title"><i class="fas fa-skull" aria-hidden="true"></i> ${t('hardcore')}</h3>
+                <p id="hc-description">${t('hardcore-enable-warning')}</p>
                 <div class="button-container">
                     <button id="hc-enable">${t('enable')}</button>
                     <button id="hc-cancel">${t('cancel')}</button>
@@ -426,6 +496,7 @@ window.addEventListener("DOMContentLoaded", async function () {
             </div>`;
             let confirm = document.querySelector('#hc-enable');
             let cancel = document.querySelector('#hc-cancel');
+            cancel.focus();
             confirm.onclick = function () {
                 sfxConfirm.play();
                 defaultModalElement.style.display = "none";
@@ -946,8 +1017,6 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             logFlow = this.value;
         };
         let applyVol = document.querySelector('#apply-volume');
-        let volumeTab = document.querySelector('#volume-tab');
-        volumeTab.style.width = "15rem";
         let volumeClose = document.querySelector('#volume-close');
         const closeSettingsModal = () => {
             defaultModalElement.style.display = "none";
@@ -981,6 +1050,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         };
 
         applyVol.onclick = function () {
+            if (Number(master) === 0 && volume.master > 0) volume.lastMaster = volume.master;
             volume.master = master / 100;
             volume.bgm = (bgm / 100) / 2;
             volume.sfx = sfx / 100;
@@ -1006,6 +1076,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 }
             }
             setVolume();
+            syncSoundToggles();
             applyFontSize();
             localStorage.setItem("volumeData", JSON.stringify(volume));
             localStorage.setItem("fontSizeData", JSON.stringify(fontSize));
@@ -1316,6 +1387,11 @@ const runLoad = (id, display) => {
 
 // Display character creation screen and keep hardcore status in sync
 const showCharacterCreation = () => {
+    const confirmLabel = document.querySelector('#hero-confirm');
+    if (confirmLabel) {
+        confirmLabel.setAttribute('data-i18n', player ? 'confirm' : 'create-hero');
+        applyTranslations(confirmLabel.parentNode);
+    }
     const checkbox = document.querySelector("#hardcore-checkbox");
     if (checkbox) {
         checkbox.checked = !!(player && player.hardcore);
@@ -1324,7 +1400,9 @@ const showCharacterCreation = () => {
     if (nameInput && player && player.name) {
         nameInput.value = player.name;
     }
-    runLoad("character-creation", "flex");
+    // The form is already in the document once save recovery has finished.
+    if (typeof setScreenWakeLockActive === 'function') setScreenWakeLockActive(false);
+    document.querySelector('#character-creation').style.display = 'flex';
 }
 
 const isFreshDungeonRun = () => {
@@ -2177,20 +2255,23 @@ const allocationPopup = () => {
         <div class="content" id="allocate-stats">
             <div class="content-head">
                 <h3 data-i18n="allocate-stats">Allocate Stats</h3>
-                <p id="allocate-close"><i class="fa fa-xmark"></i></p>
+                <button type="button" class="title-close" id="allocate-close" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <div class="row">
-                <label for="select-class" data-i18n="class">Class</label>
-                <select id="select-class">
-                    <option value="Knight" data-i18n="knight">Knight</option>
-                    <option value="Paladin" data-i18n="paladin">Paladin</option>
-                    <option value="Beastmaster" data-i18n="beastmaster">Beastmaster</option>
-                    <option value="Scout" data-i18n="scout">Scout</option>
-                    <option value="Rogue" data-i18n="rogue">Rogue</option>
-                </select>
-            </div>
-            <div class="row primary-panel pad">
-                <p id="class-desc" data-i18n="knight-class-description">Special ability to deal 1.5x ATK damage.</p>
+            <div class="class-preview primary-panel">
+                <span class="portrait" id="class-portrait" aria-hidden="true"></span>
+                <div>
+                    <div class="row">
+                        <label for="select-class" data-i18n="class">Class</label>
+                        <select id="select-class">
+                            <option value="Knight" data-i18n="knight">Knight</option>
+                            <option value="Paladin" data-i18n="paladin">Paladin</option>
+                            <option value="Beastmaster" data-i18n="beastmaster">Beastmaster</option>
+                            <option value="Scout" data-i18n="scout">Scout</option>
+                            <option value="Rogue" data-i18n="rogue">Rogue</option>
+                        </select>
+                    </div>
+                    <p id="class-desc" data-i18n="knight-class-description">Special ability to deal 1.5x ATK damage.</p>
+                </div>
             </div>
             <div class="row">
                 <p><i class="fas fa-heart"></i><span data-i18n="hp">HP:</span> <span id="hpDisplay">${stats.hp}</span></p>
@@ -2233,7 +2314,7 @@ const allocationPopup = () => {
                     <button id="allocate-auto" data-i18n-attr="aria-label:auto,title:auto" aria-label="Auto" title="Auto"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span data-i18n="auto">Auto</span></button>
                 </div>
             </div>
-            <div class="row">
+            <div class="row skill-picker">
                 <label for="select-skill" data-i18n="allocation-passive-skill">Passive skill</label>
                 <select id="select-skill">
                     <option value="Remnant Razor" data-i18n="remnant-razor">Remnant Razor</option>
@@ -2265,10 +2346,10 @@ const allocationPopup = () => {
                 <p class="curse-progress" data-i18n="curse-levels-unlocked" data-i18n-params='{"current":${maxUnlockedCurse},"max":${MAX_CURSE_LEVEL}}'>${t('curse-levels-unlocked', { current: maxUnlockedCurse, max: MAX_CURSE_LEVEL })}</p>
                 <p data-i18n="${curseUnlockHint.key}" data-i18n-params='${JSON.stringify(curseUnlockHint.params)}'>${t(curseUnlockHint.key, curseUnlockHint.params)}</p>
             </div>
-            <div class="row" id="forge-button-row" style="margin-top: 15px">
-                <button id="open-forge-btn" style="width: 100%; margin-bottom: 10px;"><i class="ra ra-anvil"></i> <span data-i18n="the-forge">The Forge</span></button>
+            <div class="row" id="forge-button-row">
+                <button id="open-forge-btn"><i class="ra ra-anvil"></i> <span data-i18n="the-forge">The Forge</span></button>
+                <button id="allocate-confirm" data-i18n="confirm">Confirm</button>
             </div>
-            <button id="allocate-confirm" data-i18n="confirm">Confirm</button>
         </div>`;
     }
     defaultModalElement.style.display = "flex";
@@ -2389,6 +2470,7 @@ const allocationPopup = () => {
         }
         selectClass.onchange = function () {
             currentClass = selectClass.value;
+            document.querySelector('#class-portrait').dataset.class = currentClass;
             if (selectClass.value == "Knight") {
                 classDesc.setAttribute('data-i18n', 'knight-class-description');
             }

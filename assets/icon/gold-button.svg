@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 66" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="frame" x2="0" y2="1">
+      <stop stop-color="#ffe4a0"/>
+      <stop offset=".45" stop-color="#b77528"/>
+      <stop offset=".55" stop-color="#ffe0a2"/>
+      <stop offset="1" stop-color="#804211"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#ffe8a0"/>
+      <stop offset=".18" stop-color="#f8c46b"/>
+      <stop offset=".54" stop-color="#edab47"/>
+      <stop offset=".55" stop-color="#eaa23d"/>
+      <stop offset=".95" stop-color="#c57822"/>
+      <stop offset="1" stop-color="#8c4613"/>
+    </linearGradient>
+    <radialGradient id="light" r=".61">
+      <stop stop-color="#ffdf81"/>
+      <stop offset="1" stop-color="#ffe483" stop-opacity="0"/>
+    </radialGradient>
+    <path id="face" d="M13 4H387L396 13V51L387 60H13L4 51V13Z"/>
+    <g id="mark">
+      <path d="M11 32l10-6 10 6-10 6Z" fill="#864815" stroke="#ffdf91"/>
+      <path d="M15 32l6-3 6 3-6 3Z" fill="#532f12"/>
+      <path d="M15 32l6-3 6 3Z" fill="#c17d29"/>
+    </g>
+  </defs>
+  <path d="M11 1H389L399 11V55L389 65H11L1 55V11Z" fill="#361a09" stroke="url(#frame)" stroke-width="2"/>
+  <use href="#face" fill="url(#metal)"/>
+  <use href="#face" fill="url(#light)"/>
+  <use href="#face" fill="none" stroke="#ffe59e"/>
+  <path d="M15 8H385L392 15V49L385 56H15L8 49V15Z" fill="none" stroke="#985415" opacity=".8"/>
+  <path d="M20 5H380L362 7H38Z" fill="#fff3ba"/>
+  <path d="M13 58H387L378 62H22Z" fill="#713507" opacity=".45"/>
+  <use href="#mark"/>
+  <use href="#mark" transform="translate(358)"/>
+</svg>

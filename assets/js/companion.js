@@ -870,8 +870,12 @@ function updateCompanionUI() {
     const companionBonus = document.getElementById('companion-bonus');
     const companionAtkSpd = document.getElementById('companion-atkspd');
     const summonBtn = document.getElementById('summon-companion');
+    const portrait = document.getElementById('companion-portrait');
+    const stats = document.getElementById('companion-stats');
+    if (stats) stats.hidden = !activeCompanion;
 
     if (activeCompanion) {
+        if (portrait) portrait.setAttribute('data-companion', activeCompanion.id);
         const combatStats = getCompanionCombatStats(activeCompanion);
         companionName.removeAttribute('data-i18n');
         companionName.removeAttribute('data-i18n-params');
@@ -893,6 +897,7 @@ function updateCompanionUI() {
         summonBtn.textContent = t('change');
         summonBtn.classList.remove('attention');
     } else {
+        if (portrait) portrait.removeAttribute('data-companion');
         companionName.setAttribute('data-i18n', 'none');
         companionName.textContent = t('none');
         companionName.className = "";
@@ -922,11 +927,24 @@ function openCompanionModal() {
     
     // Clear previous content
     companionList.innerHTML = '';
-    
+
+    const makeOption = () => {
+        const option = document.createElement('div');
+        option.className = 'companion-option';
+        option.setAttribute('role', 'button');
+        option.tabIndex = 0;
+        option.onkeydown = event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                option.click();
+            }
+        };
+        return option;
+    };
+
     // Add option to dismiss companion
     if (activeCompanion) {
-        const dismissOption = document.createElement('div');
-        dismissOption.className = 'companion-option';
+        const dismissOption = makeOption();
 
         const dismissHeader = document.createElement('h4');
         dismissHeader.setAttribute('data-i18n', 'dismiss-companion');
@@ -945,8 +963,9 @@ function openCompanionModal() {
 
     // Add each companion as an option
     playerCompanions.forEach(companion => {
-        const option = document.createElement('div');
-        option.className = `companion-option ${companion.rarity}`;
+        const option = makeOption();
+        option.classList.add(companion.rarity);
+        option.setAttribute('data-companion', companion.id);
         const bonusSummary = buildCompanionBonusList(companion);
         const passiveKey = companion.passiveDescriptionKey;
         const combatStats = getCompanionCombatStats(companion);

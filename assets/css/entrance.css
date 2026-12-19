@@ -1,0 +1,471 @@
+/* The gate fills the window. Only the controls scroll on short screens. */
+.entrance {
+    display: none;
+    container: entrance / inline-size;
+    position: fixed;
+    top: 0;
+    left: 0;
+    max-width: none;
+    isolation: isolate;
+    background: #060e18;
+    --entry-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --entry-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --entry-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --entry-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+}
+
+.gate-scene {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, #030a1373, #030a134d 35%, transparent 53%),
+        url("../scenes/skull-gate.webp") 71% 40% / cover no-repeat;
+}
+
+/* Sparse sparks above the braziers. */
+.gate-scene::before,
+.gate-scene::after {
+    content: "";
+    position: absolute;
+    top: 38%;
+    left: 47%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    color: #ffaf51;
+    box-shadow:
+        0 7vh 2px 1px, -1vw 9vh, 3vw 0 1px, 5vw 6vh 1px #ff7129,
+        -3vw 3vh 1px, 1vw -5vh 1px #ff762e, -6vw 10vh, -9vw 6vh 2px,
+        41vw -2vh 1px, 47vw 4vh 1px, 48vw -6vh 2px, 51vw -1vh #ff762e;
+    animation: gate-sparks 5.5s ease-in infinite;
+}
+
+.gate-scene::after {
+    margin: -2vh 0 0 1.5vw;
+    animation-delay: -3s;
+    animation-duration: 7s;
+}
+
+@keyframes gate-sparks {
+    0% { opacity: 0; transform: translate(0, 3vh); }
+    18% { opacity: .9; }
+    65% { opacity: .45; transform: translate(-2vw, -8vh); }
+    100% { opacity: 0; transform: translate(-1vw, -22vh); }
+}
+
+.entrance-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48%;
+    height: 100%;
+    margin-right: auto;
+    padding: calc(1.5rem + var(--entry-top)) 1rem calc(1.5rem + var(--entry-bottom)) calc(1rem + var(--entry-left));
+    text-align: center;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.game-wordmark {
+    flex: none;
+    width: 90%;
+    max-width: 100%;
+    width: min(35vw, 61vh, 37rem);
+    margin: auto 0 0;
+    line-height: 1;
+    filter: drop-shadow(0 .4rem .8rem rgba(0, 0, 0, .8));
+}
+
+.game-wordmark img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+}
+
+.entrance-controls {
+    flex: none;
+    width: 100%;
+    max-width: 24rem;
+    max-width: clamp(20rem, 28vw, 27rem);
+    margin: 2rem 0 auto;
+    margin-top: clamp(1.6rem, 4.5vh, 3.5rem);
+    text-shadow: 0 2px 5px #010309;
+    overflow-wrap: anywhere;
+}
+
+.entrance i {
+    margin: 0;
+}
+
+.entrance-heading {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: #fff0cf;
+    font-size: calc(1.625rem * var(--font-scale));
+    line-height: 1.15;
+    margin-bottom: .85rem;
+    text-wrap: balance;
+}
+
+.entrance-heading::before,
+.entrance-heading::after {
+    content: "";
+    flex: 1;
+    height: .55rem;
+    background:
+        linear-gradient(45deg, #865928, #ffdb86) right center / .5rem .5rem no-repeat,
+        linear-gradient(90deg, transparent, #daa35a) center / 100% 1px no-repeat;
+    clip-path: polygon(0 43%, calc(100% - .5rem) 43%, calc(100% - .25rem) 0,
+        100% 50%, calc(100% - .25rem) 100%, calc(100% - .5rem) 57%, 0 57%);
+}
+
+.entrance-heading::after {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .entrance-heading::before { transform: scaleX(-1); }
+[dir="rtl"] .entrance-heading::after { transform: none; }
+
+.hero-name-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid #aa8750;
+    border-radius: .4rem;
+    background: linear-gradient(175deg, #080e16, #141f2b);
+    box-shadow: inset 0 3px 8px #01040a, 0 2px 6px #03070c;
+    color: #d7ad68;
+}
+
+.hero-name-field:focus-within {
+    border-color: #ffdb86;
+    box-shadow: 0 0 0 3px rgba(255, 195, 91, .21);
+}
+
+.hero-name-field > i {
+    flex: 0 0 3.3rem;
+    font-size: 1.25rem;
+    pointer-events: none;
+}
+
+#name-input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 3.4rem;
+    font-size: calc(1.35rem * var(--font-scale));
+    margin: 0;
+    padding: .5rem 0;
+    color: #fff7e6;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    caret-color: #ffcf69;
+}
+
+[dir="rtl"] #name-input { text-align: right; }
+
+#roll-name {
+    position: relative;
+    padding: 0;
+    width: 3.5rem;
+    align-self: stretch;
+    font-size: 1.35rem;
+    color: inherit;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+#roll-name::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    inset-inline-start: 0;
+    top: 22%;
+    height: 56%;
+    width: 1px;
+    background: #766345;
+}
+
+#roll-name:hover, #roll-name:focus-visible {
+    color: #ffe4a0;
+    background: rgba(253, 196, 89, .09);
+}
+
+#roll-name i { transition: transform .2s; }
+#roll-name:hover i { transform: rotate(12deg); }
+#roll-name:active i { transform: rotate(-24deg); }
+
+#alert:not(:empty) {
+    margin-top: .6rem;
+    color: #ffb6a3;
+}
+
+.hardcore-option {
+    display: flex;
+    gap: .9rem;
+    align-items: center;
+    padding: 1.25rem .4rem 1.5rem;
+    text-align: start;
+    font-size: calc(1.25rem * var(--font-scale));
+    cursor: pointer;
+    color: #fff1d8;
+}
+
+.hardcore-option i {
+    font-size: 1.55rem;
+    color: #e97161;
+}
+
+.hardcore-option small {
+    display: block;
+    color: #bec6d1;
+    margin-top: .2rem;
+    font: calc(.9rem * var(--font-scale))/1.35 system-ui, sans-serif;
+    text-wrap: pretty;
+}
+
+#hardcore-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 3rem;
+    width: 3rem;
+    height: 1.65rem;
+    margin: 0;
+    margin-inline-start: auto;
+    padding: 3px;
+    border-radius: 2rem;
+    border-color: #887354;
+    background: #0c1421;
+    box-shadow: inset 0 2px 5px #020508;
+    cursor: pointer;
+}
+
+#hardcore-checkbox::before {
+    content: "";
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    background: linear-gradient(150deg, #ffefc2, #b79059);
+    border-radius: 50%;
+    box-shadow: inset 0 1px #fff3d4, 0 1px 3px #01030a;
+    transition: transform .18s;
+}
+
+#hardcore-checkbox:checked {
+    background: #ab2d29;
+    border-color: #ff9a79;
+}
+
+#hardcore-checkbox:checked::before { transform: translateX(1.35rem); }
+[dir="rtl"] #hardcore-checkbox:checked::before { transform: translateX(-1.35rem); }
+#hardcore-checkbox:focus-visible { outline: 2px solid #ffdb86; outline-offset: 3px; }
+.hardcore-option:hover #hardcore-checkbox { border-color: #ffdb86; }
+
+.entrance .gate-action {
+    display: flex;
+    gap: .65rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 4rem;
+    padding: .95rem 2.45rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent url("../icon/gold-button.svg") center / 100% 100% no-repeat;
+    box-shadow: none;
+    color: #2a1709;
+    font-size: calc(1.45rem * var(--font-scale));
+    line-height: 1.16;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    text-shadow: 0 1px rgba(255, 247, 185, .7);
+    filter: drop-shadow(0 4px 3px #010307) drop-shadow(0 1px 12px rgba(254, 172, 49, .24));
+    transition: filter .2s, transform .15s;
+}
+
+.gate-action i { font-size: 1.24em; }
+
+.entrance .gate-action:hover, .entrance .gate-action:focus-visible {
+    background-color: transparent;
+    box-shadow: none;
+    filter: brightness(1.12) drop-shadow(0 3px 12px rgba(255, 180, 51, .42));
+    transform: translateY(-2px);
+}
+
+.entrance .gate-action:active {
+    filter: brightness(.94);
+    transform: translateY(2px);
+}
+
+#title-screen {
+    cursor: pointer;
+}
+
+#title-screen .gate-action {
+    font-size: calc(1.25rem * var(--font-scale));
+    letter-spacing: .025em;
+    margin-top: 1.5rem;
+}
+
+#title-screen .entrance-heading i {
+    color: #efc783;
+    font-size: .9em;
+}
+
+#title-run-progress {
+    font-size: calc(1.15rem * var(--font-scale));
+    color: #efc783;
+}
+
+.entrance-tools {
+    display: flex;
+    gap: .7rem;
+    position: absolute;
+    top: calc(1.6rem + var(--entry-top));
+    right: calc(1.8rem + var(--entry-right));
+}
+
+.entrance-tools button, .entrance-language {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.95rem;
+    height: 2.95rem;
+    padding: 0;
+    color: #f3d190;
+    border: 1px solid #b68b4f;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #213143, #080e18 80%);
+    box-shadow: 0 3px 6px #01030780, inset 0 0 0 3px #070d15, inset 0 0 0 4px #80664580;
+    font-size: 1.17rem;
+}
+
+.entrance-tools button:hover, .entrance-language:hover, .entrance-language:focus-within {
+    color: #ffe9b7;
+    border-color: #ffde9e;
+    box-shadow: 0 0 .7rem #ecae5266, inset 0 0 0 3px #070d15, inset 0 0 0 4px #806645;
+}
+
+#creation-language {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    opacity: 0;
+}
+
+/* Limit vertical cropping on wide monitors. The unlit wall extends to the left. */
+@media (min-aspect-ratio: 19/10) {
+    .gate-scene {
+        width: 194vh;
+        left: auto;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%);
+        mask-image: linear-gradient(90deg, transparent, #000 20%);
+    }
+}
+
+@media (max-aspect-ratio: 7/5) {
+    .gate-scene {
+        background-image: linear-gradient(90deg, #030c16fa, #050d19ce 35%, transparent 61%), url("../scenes/skull-gate.webp");
+    }
+}
+
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+    .entrance-tools { flex-direction: column; }
+}
+
+@media (max-height: 610px) {
+    .entrance-body { padding-top: calc(.75rem + var(--entry-top)); padding-bottom: calc(.75rem + var(--entry-bottom)); }
+    .game-wordmark { width: 53vh; width: min(39vw, 53vh); }
+    .entrance-controls { margin-top: .8rem; }
+    .entrance-heading { font-size: calc(1.3rem * var(--font-scale)); margin-bottom: .45rem; }
+    #name-input { min-height: 2.75rem; }
+    .hardcore-option { padding: .67rem .35rem; font-size: calc(1.1rem * var(--font-scale)); }
+    .hardcore-option small { margin: 0; font-size: calc(.8rem * var(--font-scale)); }
+    .entrance .gate-action { min-height: 3.1rem; padding: .7rem 2rem; font-size: calc(1.16rem * var(--font-scale)); }
+}
+
+@media (max-height: 355px) {
+    .game-wordmark { width: 40vh; }
+    .entrance-controls { margin-top: .5rem; }
+    .hardcore-option { gap: .45rem; padding: .5rem 0; }
+}
+
+@media (max-width: 760px), (max-height: 610px), (orientation: portrait) {
+    .entrance-tools { top: calc(.9rem + var(--entry-top)); right: calc(.9rem + var(--entry-right)); }
+    .entrance-tools button, .entrance-language { width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+}
+
+/* Portrait phones and tablets put the controls below the gate. */
+@media (max-aspect-ratio: 5/6), (max-width: 500px) {
+    .gate-scene {
+        height: 52%;
+        background:
+            linear-gradient(180deg, transparent 63%, #060e18 100%),
+            url("../scenes/skull-gate.webp") 94% top / cover no-repeat;
+    }
+
+    .entrance-body {
+        width: 100%;
+        padding: 31vh calc(1.4rem + var(--entry-right)) calc(3vh + var(--entry-bottom)) calc(1.4rem + var(--entry-left));
+        padding-top: min(38vh, max(23vh, 74vh - 16rem));
+    }
+
+    .game-wordmark { width: 95%; width: min(80vw, 38vh, 27rem); max-width: 100%; }
+    .entrance-controls { margin-top: 2vh; max-width: 24rem; }
+    .entrance-heading { font-size: calc(1.4rem * var(--font-scale)); margin-bottom: .6rem; }
+    #name-input { min-height: 3rem; }
+    .hardcore-option { padding: 1rem .25rem; gap: .7rem; }
+    .hardcore-option small { font-size: calc(.84rem * var(--font-scale)); }
+    .entrance .gate-action { min-height: 3.6rem; font-size: calc(1.25rem * var(--font-scale)); }
+    .entrance-tools { left: calc(.9rem + var(--entry-left)); flex-direction: row; justify-content: space-between; pointer-events: none; }
+    .entrance-tools > * { pointer-events: auto; }
+}
+
+@media (max-aspect-ratio: 5/6) and (min-aspect-ratio: 3/5) {
+    .gate-scene {
+        height: 57%;
+        background-size: 100% 100%, 179% auto;
+        background-position: center, right top;
+    }
+}
+
+@media (max-width: 500px) and (max-height: 680px) {
+    .gate-scene { height: 47%; background-size: 100% 100%, cover; }
+    .entrance-body { padding-top: 28vh; }
+    .hardcore-option { padding-block: .7rem; }
+    .game-wordmark { width: min(76vw, 36vh); }
+}
+
+@media (max-height: 520px) and (max-width: 500px) {
+    .entrance-body { padding-top: 18vh; }
+    .gate-scene { height: 42%; }
+}
+
+/* Leave room for enlarged text on the smallest phones. */
+@media (max-height: 700px) {
+    @container entrance (max-width: 17em) {
+        #character-creation .gate-scene { height: 36%; }
+        #name-submit { padding: 16vh .9rem calc(.75rem + var(--entry-bottom)); }
+        #name-submit .game-wordmark { width: min(60vw, 29vh); }
+        #name-submit .entrance-heading { font-size: 1.1em; margin-bottom: .4rem; }
+        #name-submit .hardcore-option { gap: .5rem; padding: .5rem 0; }
+        #name-submit .hardcore-option small { font-size: calc(.74rem * var(--font-scale)); }
+        #name-submit .gate-action { font-size: 1.05em; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gate-scene::before, .gate-scene::after { animation: none; }
+    .entrance .gate-action, #roll-name i, #hardcore-checkbox::before { transition: none; }
+}

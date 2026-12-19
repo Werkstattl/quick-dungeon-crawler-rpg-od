@@ -1976,15 +1976,20 @@ const showCombatInfo = () => {
             </div>
         </div>
         <div class="battle-info-panel primary-panel" id="playerPanel">
-            <p id="player-combat-info"></p>
-            <div class="battle-bar empty-bar bb-hp">
-                <div class="battle-bar dmg bb-hp" id="player-hp-dmg"></div>
-                <div class="battle-bar current bb-hp" id="player-hp-battle">
-                    &nbsp${nFormatter(player.stats.hp)}/${nFormatter(player.stats.hpMax)}(${player.stats.hpPercent}%)
+            <div class="combat-vitals">
+                <span class="portrait" id="battle-portrait" aria-hidden="true"></span>
+                <div class="combat-bars">
+                    <p id="player-combat-info"></p>
+                    <div class="battle-bar empty-bar bb-hp">
+                        <div class="battle-bar dmg bb-hp" id="player-hp-dmg"></div>
+                        <div class="battle-bar current bb-hp" id="player-hp-battle">
+                            &nbsp${nFormatter(player.stats.hp)}/${nFormatter(player.stats.hpMax)}(${player.stats.hpPercent}%)
+                        </div>
+                    </div>
+                    <div class="battle-bar empty-bar bb-xb">
+                        <div class="battle-bar current bb-xb" id="player-exp-bar">${t('experience-short')}</div>
+                    </div>
                 </div>
-            </div>
-            <div class="battle-bar empty-bar bb-xb">
-                <div class="battle-bar current bb-xb" id="player-exp-bar">${t('experience-short')}</div>
             </div>
             <div class="attack-controls">
                 <button id="player-attack-btn" data-i18n="attack">${t('attack')}</button>
@@ -2004,6 +2009,8 @@ const showCombatInfo = () => {
         </div>
     </div>
     `;
+    const portrait = document.querySelector('#battle-portrait');
+    if (portrait) portrait.setAttribute('data-class', player.selectedClass || 'Knight');
     const attackBtn = document.querySelector('#player-attack-btn');
     if (attackBtn) {
         attackBtn.addEventListener('click', () => {

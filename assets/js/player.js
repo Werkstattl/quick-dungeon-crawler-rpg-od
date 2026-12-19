@@ -253,9 +253,11 @@ const playerLoadStats = () => {
     }
 
     // Header
-    document.querySelector("#player-name").innerHTML = `<i class="fas fa-user"></i>${playerNameText} ${t('level-value', { level: player.lvl })}${titleHTML}`;
+    const portrait = document.querySelector('#player-portrait');
+    if (portrait) portrait.setAttribute('data-class', player.selectedClass || 'Knight');
+    playerNameElement.innerHTML = `${playerNameText} <span class="player-level">${t('level-value', { level: player.lvl })}</span>${titleHTML}`;
     const expElement = document.querySelector("#player-exp");
-    expElement.innerHTML = `<p>${t('experience-short')}</p> ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)`;
+    expElement.innerHTML = `<span>${t('experience-short')}</span> ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)`;
     expElement.style.setProperty('--exp-progress', player.exp.expPercent / 100);
     const goldElement = document.querySelector("#player-gold");
     const goldText = nFormatter(player.gold);
@@ -270,6 +272,7 @@ const playerLoadStats = () => {
     const hpPercentInt = Math.round(parseFloat(player.stats.hpPercent));
     const hpPercentText = hpPercentInt >= 100 ? "" : ` (${hpPercentInt}%)`;
     playerHpElement.innerHTML = `${nFormatter(player.stats.hp)}${hpPercentText}`;
+    playerHpElement.style.setProperty('--health', `${player.stats.hpPercent}%`);
     const heartIcon = document.getElementById('player-hp-icon');
     if (heartIcon) {
         if (player.stats.hp <= 0 || (typeof playerDead !== 'undefined' && playerDead)) {
@@ -340,23 +343,15 @@ const playerLoadStats = () => {
     }
 
     // Player Bonus Stats (hide 0% entries)
-    let bonusStatsHTML = `<h4>${t('bonus')}</h4>`;
-    const bonusEntries = [
-        { val: player.bonusStats.hp, icon: '<i class="fas fa-heart"></i>' },
-        { val: player.bonusStats.atk, icon: '<i class="ra ra-sword"></i>' },
-        { val: player.bonusStats.def, icon: '<i class="ra ra-round-shield"></i>' },
-        { val: player.bonusStats.atkSpd, icon: '<i class="ra ra-plain-dagger"></i>' },
-        { val: player.bonusStats.vamp, icon: '<i class="ra ra-dripping-blade"></i>' },
-        { val: player.bonusStats.critRate, icon: '<i class="ra ra-lightning-bolt"></i>' },
-        { val: player.bonusStats.critDmg, icon: '<i class="ra ra-focused-lightning"></i>' },
-        { val: player.bonusStats.dodge, icon: '<i class="ra ra-player-dodge"></i>' },
-        { val: player.bonusStats.luck, icon: '<i class="ra ra-perspective-dice-one"></i>' }
-    ];
-    bonusEntries.forEach(({ val, icon }) => {
-        if (Number(val) > 0) {
-            bonusStatsHTML += `<p>${icon}+${Number(val).toFixed(2).replace(rx, '$1')}%</p>`;
+    let bonusStatsHTML = '';
+    Object.keys(playerStatIcons).forEach(stat => {
+        const val = Number(player.bonusStats[stat]);
+        if (val > 0) {
+            const label = t('companion-stat-' + (stat === 'atkSpd' ? 'atkspd' : stat));
+            bonusStatsHTML += `<p>${playerStatIcon(stat)}<span class="sr-only">${label}</span><span>+${val.toFixed(2).replace(rx, '$1')}%</span></p>`;
         }
     });
+    if (bonusStatsHTML) bonusStatsHTML = `<h4>${t('bonus')}</h4>` + bonusStatsHTML;
 
     // Add floor buffs display if any are active
     if (dungeon.floorBuffs && (dungeon.floorBuffs.atk > 0 || dungeon.floorBuffs.def > 0 || dungeon.floorBuffs.atkSpd > 0)) {
@@ -631,6 +626,20 @@ const getLevelUpRerollGoldCost = (lvl = player.lvl) => {
     return Math.round(((800 * level) + (6 * level * level)) * curseMultiplier);
 };
 
+// The bonus panel and the level-up choices use the same stat icons.
+const playerStatIcons = {
+    hp: 'fas fa-heart',
+    atk: 'ra ra-sword',
+    def: 'ra ra-round-shield',
+    atkSpd: 'ra ra-plain-dagger',
+    vamp: 'ra ra-dripping-blade',
+    critRate: 'ra ra-lightning-bolt',
+    critDmg: 'ra ra-focused-lightning',
+    dodge: 'ra ra-player-dodge',
+    luck: 'ra ra-perspective-dice-one'
+};
+const playerStatIcon = stat => `<i class="${playerStatIcons[stat]}" aria-hidden="true"></i>`;
+
 const generateLvlStats = (rerolls, percentages) => {
     let selectedStats = [];
     let stats = ["hp", "atk", "def", "atkSpd", "vamp", "critRate", "critDmg", "dodge"];
@@ -689,7 +698,7 @@ const generateLvlStats = (rerolls, percentages) => {
             let stat = selectedStats[i];
             button.dataset.levelUpStat = stat;
             let h3 = document.createElement("h3");
-            h3.innerHTML = t(`level-up-option.${stat}.title`);
+            h3.innerHTML = playerStatIcon(stat) + t(`level-up-option.${stat}.title`);
             button.appendChild(h3);
 
             let p = document.createElement("p");

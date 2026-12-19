@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<meta name="theme-color" content="#0a0809">
+    <meta name="theme-color" content="#060e18">
+    <link rel="preload" as="image" href="./assets/scenes/skull-gate.webp">
     <link rel="stylesheet" href="./assets/css/all.min.css">
     <link rel="stylesheet" href="./assets/css/rpg-awesome.min.css">
     <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/entrance.css">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
@@ -16,43 +18,75 @@
     <meta name="msapplication-TileColor" content="#da532c">
     <title>Quick Dungeon Crawler on Demand!</title>
     <meta name="description" content="Quick Dungeon Crawler on Demand! Dive into a fast-paced, browser-based RPG adventure. Explore dungeons, battle monsters, and level up instantly—no downloads required!">
-    <style>
-		body {
-			background-color: #0a0809;
-		}
-    </style>
 </head>
 <body>
     <main>
-        <section id="title-screen" class="game-container">
-            <div>
-                <img src="assets/icon/logo.webp" data-i18n-attr="alt:game-logo" alt="Quick Dungeon Crawler logo">
-                <h1>Quick Dungeon Crawler on Demand!</h1>
+        <section id="title-screen" class="game-container entrance">
+            <div class="gate-scene" aria-hidden="true"></div>
+            <div class="entrance-body">
+                <h1 class="game-wordmark"><img src="assets/icon/wordmark.webp" width="1184" height="719" alt="Quick Dungeon Crawler on Demand!"></h1>
+                <div class="entrance-controls">
+                    <p class="entrance-heading"><span><i class="ra ra-knight-helmet" aria-hidden="true"></i> <bdi id="title-hero-name"></bdi></span></p>
+                    <div id="title-run-progress" hidden><span data-i18n="floor-count"></span> · <span data-i18n="room-count"></span></div>
+                    <button class="gate-action" type="button">
+                        <i class="ra ra-crossed-swords" aria-hidden="true"></i>
+                        <span id="title-play-prompt" data-i18n="tap-to-explore">Explore Dungeon</span>
+                    </button>
+                </div>
             </div>
-            <div>
-                <p id="title-play-prompt" data-i18n="tap-to-explore">Tap to explore the dungeon</p>
-                <div id="title-run-progress" hidden><span data-i18n="floor-count"></span> · <span data-i18n="room-count"></span></div>
+            <div class="entrance-tools">
+                <button class="sound-toggle" type="button" aria-pressed="true" data-i18n-attr="aria-label:sound,title:sound" aria-label="Sound"><i class="fas fa-volume-high" aria-hidden="true"></i></button>
+                <button id="title-menu-btn" type="button" data-i18n-attr="aria-label:open-menu,title:open-menu" aria-label="Open menu"><i class="fas fa-cog" aria-hidden="true"></i></button>
             </div>
-            <button id="title-menu-btn" data-i18n-attr="aria-label:open-menu" aria-label="Open menu"><i class="fas fa-cog"></i></button>
         </section>
-        <section id="character-creation" class="game-container">
-            <form id="name-submit">
-                <div class="creation-scene" aria-hidden="true"><i class="ra ra-knight-helmet"></i></div>
-                <div class="creation-fields">
-                    <h1><label for="name-input" data-i18n="what-is-your-name">What is your name?</label></h1>
-                    <input type="text" id="name-input" autocomplete="off" value="Hero" aria-describedby="alert">
+        <section id="character-creation" class="game-container entrance">
+            <div class="gate-scene" aria-hidden="true"></div>
+            <form id="name-submit" class="entrance-body">
+                <h1 class="game-wordmark"><img src="assets/icon/wordmark.webp" width="1184" height="719" alt="Quick Dungeon Crawler on Demand!"></h1>
+                <div class="entrance-controls">
+                    <label class="entrance-heading" for="name-input" data-i18n="what-is-your-name">What is your name?</label>
+                    <div class="hero-name-field">
+                        <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+                        <input type="text" id="name-input" dir="auto" autocomplete="off" spellcheck="false" value="Hero" aria-describedby="alert">
+                        <button type="button" id="roll-name" data-i18n-attr="aria-label:random-name,title:random-name" aria-label="Random name"><i class="fas fa-dice" aria-hidden="true"></i></button>
+                    </div>
                     <p id="alert" aria-live="polite"></p>
-                    <label class="hardcore-option"><input type="checkbox" id="hardcore-checkbox"> <span data-i18n="hardcore">Hardcore</span></label>
-                    <button type="submit" data-i18n="confirm">Confirm</button>
+                    <label class="hardcore-option">
+                        <i class="fas fa-skull" aria-hidden="true"></i>
+                        <span>
+                            <span data-i18n="hardcore">Hardcore</span>
+                            <small id="hardcore-hint" data-i18n="hardcore-hint">Lose your items and gold on death.</small>
+                        </span>
+                        <input type="checkbox" id="hardcore-checkbox" data-i18n-attr="aria-label:hardcore" aria-label="Hardcore" aria-describedby="hardcore-hint">
+                    </label>
+                    <button class="gate-action" type="submit">
+                        <i class="ra ra-crossed-swords" aria-hidden="true"></i>
+                        <span id="hero-confirm" data-i18n="create-hero">Create Hero</span>
+                    </button>
                 </div>
             </form>
+            <div class="entrance-tools">
+                <button class="sound-toggle" type="button" aria-pressed="true" data-i18n-attr="aria-label:sound,title:sound" aria-label="Sound"><i class="fas fa-volume-high" aria-hidden="true"></i></button>
+                <div class="entrance-language">
+                    <i class="fas fa-globe" aria-hidden="true"></i>
+                    <select id="creation-language" data-i18n-attr="aria-label:language,title:language" aria-label="Language"></select>
+                </div>
+            </div>
         </section>
         <section id="dungeon-main" class="game-container scrollable">
             <header>
-                <p id="player-name"></p>
+                <div class="player-identity">
+                    <span id="player-portrait" class="portrait" aria-hidden="true"></span>
+                    <p id="player-name"></p>
+                </div>
                 <p id="player-exp"></p>
                 <p id="player-gold"></p>
-                <button onclick="openInventory()" data-i18n-attr="aria-label:open-inventory" aria-label="Open inventory"><i class="fas fa-bars" style="font-size: calc(1.3rem * var(--font-scale));"></i></button>
+                <button onclick="openInventory()" data-i18n-attr="aria-label:open-inventory,title:open-inventory" aria-label="Open inventory">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                        <path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M4 10v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10"/>
+                        <path d="M9 13l-6-2V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3l-6 2M10 11h4v5h-4zM1 14v6h3m19-6v6h-3"/>
+                    </svg>
+                </button>
             </header>
             <div class="stat-panel" id="dungeon-stat-row">
                 <div class="box" id="dungeon-stats-panel">
@@ -62,7 +96,7 @@
                             <i class="fa fa-circle-question stats-help-icon" aria-hidden="true"></i>
                         </a>
                     </h4>
-                    <p data-i18n-attr="title:stats-modal.health" title="Health points"><i class="fas fa-heart" id="player-hp-icon"></i><span data-i18n="hp">HP:</span> <span id="player-hp"></span></p>
+                    <p class="health-stat" data-i18n-attr="title:stats-modal.health" title="Health points"><i class="fas fa-heart" id="player-hp-icon"></i><span data-i18n="hp">HP:</span> <span id="player-hp"></span></p>
                     <div class="key-stats" data-i18n-attr="aria-label:core-stats" aria-label="Core stats">
                         <p data-i18n-attr="title:stats-modal.attack" title="Attack power; increases damage dealt"><i class="ra ra-sword"></i><span data-i18n="atk">ATK:</span> <span id="player-atk"></span></p>
                         <p data-i18n-attr="title:stats-modal.defense" title="Defense; reduces damage taken"><i class="ra ra-round-shield"></i><span data-i18n="def">DEF:</span> <span id="player-def"></span></p>
@@ -82,10 +116,17 @@
                 <div class="box" id="bonus-stats"></div>
                 <div class="box" id="companion-panel">
                     <h4 data-i18n="companion">Companion</h4>
-                    <p id="companion-name" data-i18n="none">None</p>
-                    <p id="companion-exp" class="hidden"></p>
-                    <p><i class="ra ra-sword"></i><span data-i18n="atk">ATK:</span> <span id="companion-atk">0</span></p>
-                    <p><i class="ra ra-plain-dagger"></i><span data-i18n="aps">APS:</span> <span id="companion-atkspd">0</span></p>
+                    <div class="companion-identity">
+                        <span id="companion-portrait" class="portrait" aria-hidden="true"></span>
+                        <div>
+                            <p id="companion-name" data-i18n="none">None</p>
+                            <p id="companion-exp" class="hidden"></p>
+                        </div>
+                    </div>
+                    <div id="companion-stats" hidden>
+                        <p><i class="ra ra-sword"></i><span data-i18n="atk">ATK:</span> <span id="companion-atk">0</span></p>
+                        <p><i class="ra ra-plain-dagger"></i><span data-i18n="aps">APS:</span> <span id="companion-atkspd">0</span></p>
+                    </div>
                     <p id="companion-bonus"></p>
                     <button id="summon-companion" class="hidden" data-i18n="summon">Summon</button>
                 </div>
@@ -119,8 +160,8 @@
                 <div class="content-head">
                       <h3><span data-i18n="inventory">Inventory</span> (<span id="inventory-item-count">0</span>/<span id="inventory-item-limit">100</span>)</h3>
                     <div>
-                        <p onclick="openForgeModal()" role="button" data-i18n-attr="aria-label:open-forge" aria-label="Open forge"><i class="ra ra-anvil"></i></p>
-                        <p onclick="closeInventory()" role="button" data-i18n-attr="aria-label:close-inventory" aria-label="Close inventory"><i class="fa fa-xmark"></i></p>
+                        <button class="icon-action" type="button" onclick="openForgeModal()" data-i18n-attr="aria-label:open-forge,title:open-forge" aria-label="Open forge"><i class="ra ra-anvil" aria-hidden="true"></i></button>
+                        <button class="icon-action" type="button" onclick="closeInventory()" data-i18n-attr="aria-label:close-inventory,title:close-inventory" aria-label="Close inventory"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <div class="content-head">
@@ -151,9 +192,9 @@
                         <div class="box-head">
                               <h4 data-i18n="equipment">Equipment</h4>
                             <div>
-                                <p id="equip-best-settings" role="button" data-i18n-attr="aria-label:auto-equip-priorities,title:auto-equip-priorities" aria-label="Configure auto-equip priorities" title="Auto Equip Priorities"><i class="fa fa-sliders-h"></i></p>
-                                <p id="equip-best"><i class="fa fa-arrows-rotate"></i></p>
-                                <p id="unequip-all"><i class="fa fa-circle-xmark"></i></p>
+                                <button class="icon-action" type="button" id="equip-best-settings" data-i18n-attr="aria-label:auto-equip-priorities,title:auto-equip-priorities" aria-label="Configure auto-equip priorities"><i class="fa fa-sliders-h" aria-hidden="true"></i></button>
+                                <button class="icon-action" type="button" id="equip-best" data-i18n-attr="aria-label:auto-equip-best,title:auto-equip-best" aria-label="Equip best"><i class="fa fa-arrows-rotate" aria-hidden="true"></i></button>
+                                <button class="icon-action" type="button" id="unequip-all" data-i18n-attr="aria-label:unequip-all-items,title:unequip-all-items" aria-label="Unequip all items"><i class="fa fa-circle-xmark" aria-hidden="true"></i></button>
                             </div>
                         </div>
                         <div id="playerEquipment"></div>
@@ -212,7 +253,7 @@
             <div class="content">
                 <div class="content-head">
                     <h3 data-i18n="stats">Stats</h3>
-                    <p onclick="closeStatsModal()" data-i18n-attr="aria-label:close-stats" aria-label="Close stats"><i class="fa fa-xmark"></i></p>
+                    <button class="icon-action" type="button" onclick="closeStatsModal()" data-i18n-attr="aria-label:close-stats" aria-label="Close stats"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <div class="modal-body">
                     <p><i class="fas fa-heart"></i><strong data-i18n="stat-display.health">Health</strong>: <span data-i18n="stats-modal.health">Health points. When it reaches 0, you are defeated.</span></p>
@@ -232,7 +273,7 @@
             <div class="content">
                 <div class="content-head">
                       <h3 data-i18n="companions">Companions</h3>
-                    <p onclick="closeCompanionModal()"><i class="fa fa-xmark"></i></p>
+                    <button class="icon-action" type="button" onclick="closeCompanionModal()" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <div class="companion-list" id="available-companions"></div>
             </div>
@@ -241,7 +282,7 @@
             <div class="content">
                 <div class="content-head">
                       <h3><i class="ra ra-anvil"></i> <span data-i18n="the-forge">The Forge</span></h3>
-                    <p onclick="closeForgeModal()"><i class="fa fa-xmark"></i></p>
+                    <button class="icon-action" type="button" onclick="closeForgeModal()" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                 </div>
                                 <div class="forge-mode-toggle" role="tablist" data-i18n-attr="aria-label:forge-mode" aria-label="Forge mode">
                                         <button id="forge-mode-refine" class="active" type="button" role="tab" aria-selected="true" data-forge-mode="refine"><i class="ra ra-crystal-ball" aria-hidden="true"></i><span data-i18n="refine">Refine</span></button>

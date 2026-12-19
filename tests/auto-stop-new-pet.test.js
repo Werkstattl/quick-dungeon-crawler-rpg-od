@@ -99,6 +99,21 @@ test('finding a new pet stops Auto Mode, cancels queued actions and allows summo
     assert.equal(game.run('dungeon.status.paused'), true, 'summoning must leave exploration paused');
 });
 
+test('the companion portrait follows summoning, evolution and dismissal', () => {
+    const game = setup();
+    const portrait = game.getElement('#companion-portrait');
+    const stats = game.getElement('#companion-stats');
+    game.context.addCombatLog = () => {};
+    game.run('giveCompanion(1); selectCompanion(1)');
+    assert.equal(portrait.attributes['data-companion'], 1);
+    assert.equal(stats.hidden, false);
+    game.run('activeCompanion.level = 9; activeCompanion.levelUp()');
+    assert.equal(portrait.attributes['data-companion'], 6);
+    game.run('dismissCompanion()');
+    assert.equal(portrait.attributes['data-companion'], undefined);
+    assert.equal(stats.hidden, true);
+});
+
 test('disabled or unset preference leaves Auto Mode running after discovery', () => {
     for (const preference of ['false', null]) {
         const game = setup({ preference });

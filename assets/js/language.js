@@ -169,6 +169,7 @@ async function setLanguage(lang) {
   document.documentElement.lang = loaded;
   document.documentElement.dir = RTL_LANGUAGES.has(loaded) ? 'rtl' : 'ltr';
   localStorage.setItem('lang', loaded);
+  document.querySelectorAll('#creation-language').forEach(select => { select.value = loaded; });
   applyTranslations(document);
   if (typeof refreshPurchaseUI === 'function') refreshPurchaseUI(document);
   if (typeof refreshTitlesModalIfOpen === 'function') refreshTitlesModalIfOpen();

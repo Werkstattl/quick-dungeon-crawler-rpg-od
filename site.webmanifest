@@ -46,8 +46,8 @@
          "type": "image/webp"
       }
     ],
-    "theme_color": "#000000",
-    "background_color": "#000000",
+    "theme_color": "#060e18",
+    "background_color": "#060e18",
     "display": "fullscreen",
     "id": "/?homescreen=1",
     "lang": "en",
