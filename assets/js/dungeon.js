@@ -725,10 +725,13 @@ const resolveBloodAltar = cost => {
         applyFloorBuff('atk', offer.attack);
         setAltarCost(offer.cost);
         playerLoadStats();
+        sfxBuff.play();
         addDungeonLog(`${t('blood-altar')} · <bdi dir="ltr">${formatAltarOffer(offer)}</bdi>`);
     } else if (offer) {
+        sfxDeny.play();
         addDungeonLog(t('blood-altar-limit', { limit: MAX_FLOOR_BUFF }));
     } else {
+        sfxConfirm.play();
         addDungeonLog(t('blood-altar-ignored'));
     }
     saveData();
