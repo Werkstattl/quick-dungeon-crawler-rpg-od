@@ -2437,18 +2437,21 @@ header {
     line-height: 1.15;
 }
 
-.player-level, #player-exp span {
-    display: block;
+.player-level {
+    display: inline-block;
+    margin-inline-start: .15em;
     color: var(--accent);
     font-size: .85em;
 }
 
-#player-exp, #player-gold {
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+#player-name .player-title {
+    width: fit-content;
+    margin-top: .15em;
 }
 
 #player-gold {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
     color: #ffd76a;
 }
 
@@ -2606,7 +2609,6 @@ header svg { display: block; }
     #dungeon-main > header { padding: .5rem; }
     #dungeon-main .portrait { --portrait-size: 2.35rem; }
     #player-name { font-size: 1em; }
-    #player-exp { font-size: .85em; }
     .player-identity, .companion-identity { gap: .45rem; }
 }
 
@@ -2618,8 +2620,6 @@ header svg { display: block; }
     }
 
     #player-gold { text-align: center; font-size: .92em; }
-    #player-exp { grid-row: 2; grid-column: 1 / -1; }
-    #player-exp span { display: inline; margin-inline-end: .25rem; }
 }
 
 #dungeon-main > .logBox {
@@ -4745,14 +4745,13 @@ header svg { display: block; }
 }
 
 /* Positioned against the header so the bar spans its bottom edge */
-#player-exp::after {
-    content: "";
+#player-exp {
     position: absolute;
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 0.15rem;
-    background: linear-gradient(90deg, rgba(227, 185, 100, 0.35), var(--accent-strong));
+    height: .22rem;
+    background: linear-gradient(90deg, #8139ae, #c354ff);
     transform: scaleX(var(--exp-progress, 0));
     transform-origin: left center;
     transition: transform 0.5s ease-out;
@@ -4907,7 +4906,7 @@ header svg { display: block; }
         animation: none;
     }
 
-    #player-exp::after {
+    #player-exp {
         transition: none;
     }
 }

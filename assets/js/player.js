@@ -257,7 +257,7 @@ const playerLoadStats = () => {
     if (portrait) portrait.setAttribute('data-class', player.selectedClass || 'Knight');
     playerNameElement.innerHTML = `${playerNameText} <span class="player-level">${t('level-value', { level: player.lvl })}</span>${titleHTML}`;
     const expElement = document.querySelector("#player-exp");
-    expElement.innerHTML = `<span>${t('experience-short')}</span> ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)`;
+    expElement.innerHTML = `<span class="sr-only">${t('experience-short')} ${nFormatter(player.exp.expCurr)}/${nFormatter(player.exp.expMax)} (${player.exp.expPercent}%)</span>`;
     expElement.style.setProperty('--exp-progress', player.exp.expPercent / 100);
     const goldElement = document.querySelector("#player-gold");
     const goldText = nFormatter(player.gold);
