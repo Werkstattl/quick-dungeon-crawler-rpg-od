@@ -76,7 +76,7 @@ Please read and follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 This game began as a fork of [Dungeon crawler on Demand](https://github.com/redpangilinan/dungeon-crawler-rpg-od) after the original developer announced they would no longer continue development and were open to someone else taking over.
 
 - [Red Pangilinan](https://github.com/redpangilinan) - Original Creator
-- [Aekashics](https://aekashics.itch.io/) - Monster Sprites
+- [Ækashics](https://www.akashics.moe/) - Monster sprites and companion portraits adapted from the [Librarium Ultrapack](https://aekashics.itch.io/aekashics-librarium-librarium-static-batch-megapack). Artwork remains the artist's property and is not covered by the code license. [Terms of use](https://docs.google.com/document/d/1b4FCbU6b3E3E4I_4IdO5gbl4njpb-3_Cgy-d9bMycB8/edit?usp=sharing).
 - [Leohpaz](https://leohpaz.itch.io/) - RPG SFX
 - [phoenix1291](https://phoenix1291.itch.io/sound-effects-pack-2) - Level up SFX
 - [Leviathan_Music](https://soundcloud.com/leviathan254) - Battle Music
