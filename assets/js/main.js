@@ -1489,6 +1489,15 @@ const enterDungeon = () => {
         showEndgameScreen(createRunSummary('defeat'));
         return;
     }
+    const pending = dungeon.pendingGuardianClaim;
+    if (pending) {
+        delete dungeon.pendingGuardianClaim;
+        const { floor, room, roomLimit } = dungeon.progress;
+        if (!player.inCombat && pending.floor === floor && room === roomLimit
+            && Number.isInteger(pending.level) && pending.level > 0) {
+            finishCombatClaim('guardian', pending.level);
+        }
+    }
     const hadSavedCombat = player.inCombat;
     if (restoreSavedCombatState()) {
         showCombatInfo();
@@ -1513,6 +1522,10 @@ let isSaving = false;
 let lastSaveTime = Date.now();
 const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
     if (isSaving || !player) return; // Never manufacture a save before character creation.
+    // Loot, auto-sell and floor unlocks can request saves mid-victory. The combat
+    // handlers checkpoint once after healing/endCombat and again after claim.
+    if ((player.inCombat && typeof enemyDead !== 'undefined' && enemyDead)
+        || (typeof resolvingCombatClaim !== 'undefined' && resolvingCombatClaim)) return;
     isSaving = true;
     try {
         let playerData, dungeonData, enemyData;
@@ -1738,6 +1751,7 @@ const progressReset = (fromDeath = false) => {
     if (typeof resetActiveCompanionBonuses === 'function') {
         resetActiveCompanionBonuses();
     }
+    delete dungeon.pendingGuardianClaim;
     dungeon.progress.floor = 1;
     dungeon.progress.room = 1;
     if (typeof resetRunStatistics === 'function') {

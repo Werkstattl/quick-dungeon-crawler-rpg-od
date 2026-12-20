@@ -927,7 +927,10 @@ const hpValidation = () => {
 
         const defeatedSpecialBoss = enemy && enemy.condition === 'sboss';
 
-        // Close the battle panel
+        // Rewards are already granted. Only the floor transition and companion roll remain.
+        if (enemy.condition === 'guardian') {
+            dungeon.pendingGuardianClaim = { floor: dungeon.progress.floor, level: enemy.lvl };
+        }
         endCombat();
         if (defeatedSpecialBoss) {
             handleSpecialBossVictory();
@@ -937,7 +940,9 @@ const hpValidation = () => {
             syncPlayerTitleUnlocks({ announce: true, log: addCombatLog });
         }
         // Capture rewards after combat ends, not partway through a drop.
-        if (valuableDrop && typeof saveData === 'function') saveData({ forceNative: true });
+        if (typeof saveData === 'function') {
+            saveData({ forceNative: valuableDrop || enemy.condition === 'guardian' });
+        }
         bindClaimButton();
         autoClaim();
     } else {
@@ -1278,31 +1283,42 @@ const addCombatLog = (message) => {
 }
 
 const handleClaimButtonClick = () => {
+    if (!enemyDead) return;
+    enemyDead = false;
     sfxConfirm.play();
-
-    if (enemy.condition === "guardian") {
-        incrementRoom();
-        clearFloorBuffs();
-        addDungeonLog(t('moved-to-next-floor'));
-    } else if (enemy.condition === "door") {
-        addDungeonLog(t('moved-to-next-room'));
-    }
 
     let dimDungeon = document.querySelector('#dungeon-main');
     dimDungeon.style.filter = "brightness(100%)";
     bgmDungeon.play();
 
-    dungeon.status.event = false;
     combatPanel.style.display = "none";
-    enemyDead = false;
     latestCombatLoot = null;
     combatBacklog.length = 0;
-    findCompanionAfterCombat(enemy.lvl);
+    finishCombatClaim(enemy.condition, enemy.lvl);
     if (typeof window !== 'undefined' && typeof window.showLevelUpModalIfPending === 'function') {
         window.showLevelUpModalIfPending();
     } else if (typeof showLevelUpModalIfPending === 'function') {
         showLevelUpModalIfPending();
     }
+};
+
+let resolvingCombatClaim = false;
+const finishCombatClaim = (condition, level) => {
+    resolvingCombatClaim = true;
+    try {
+        dungeon.status.event = false;
+        if (condition === 'guardian') {
+            delete dungeon.pendingGuardianClaim;
+            incrementRoom();
+            addDungeonLog(t('moved-to-next-floor'));
+        } else if (condition === 'door') {
+            addDungeonLog(t('moved-to-next-room'));
+        }
+        findCompanionAfterCombat(level);
+    } finally {
+        resolvingCombatClaim = false;
+    }
+    saveData({ forceNative: condition === 'guardian' });
 };
 
 const bindClaimButton = () => {
@@ -1445,8 +1461,7 @@ const sellLatestCombatLoot = () => {
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
     }
-    saveData();
-handleClaimButtonClick();
+    handleClaimButtonClick();
 };
 
 const bindSellLootButton = () => {
@@ -1737,7 +1752,8 @@ const useIronhavenBomb = () => {
     enemyLoadStats();
     showEnemyHitFeedback(damage);
     hpValidation();
-    saveData();
+    // Victories already checkpoint the consumed bomb with the rewards.
+    if (player.inCombat || playerDead) saveData();
 };
 
 const consumePlayerAttackTurn = () => {
