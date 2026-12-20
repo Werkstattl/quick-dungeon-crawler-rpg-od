@@ -1102,17 +1102,18 @@ test('background signals synchronously flush locally and coalesce identical nati
     }
 });
 
-test('defeat checkpoints on the next dungeon event tick without waiting for the timer or summary', async () => {
+test('defeat checkpoints immediately after combat cleanup without waiting for a tick', async () => {
     const game = gameSession();
     await game.initialize();
     await game.checkpoint();
-    const dungeon = read('dungeon.js');
-    game.run(dungeon.slice(dungeon.indexOf('const dungeonEventTick ='), dungeon.indexOf('// ===== Dungeon Setup')));
-    game.run(`let playerDead = true, dungeonTimer = 1;
-        const clearInterval = () => {};
-        dungeon.status = { exploring: false, event: true };
-        player.inCombat = false; player.stats.hp = 0; player.deaths = 1;
-        dungeonEventTick()`);
+    const combat = read('combat.js');
+    game.run(combat.slice(combat.indexOf('const resolvePlayerDeath ='), combat.indexOf('const hpValidation =')));
+    game.run(`let playerDead = false, dungeonTimer = 1, pendingRunSummary;
+        const clearInterval = () => {}, createRunSummary = () => ({});
+        const endCombat = () => { player.inCombat = false; };
+        const addCombatLog = () => {}, t = key => key;
+        player.inCombat = true; player.deaths = 0;
+        resolvePlayerDeath()`);
     assert.equal(game.run('dungeonTimer'), null);
     const saved = game.load('playerData');
     assert.equal(saved.stats.hp, 0);

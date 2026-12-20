@@ -491,14 +491,6 @@ const getDungeonEventInterval = () => {
 };
 
 const dungeonEventTick = () => {
-    // Defeat ends dungeon events. Checkpoint once after combat cleanup, even
-    // if the player leaves the summary button untouched.
-    if (playerDead) {
-        clearInterval(dungeonTimer);
-        dungeonTimer = null;
-        saveData({ forceNative: true });
-        return;
-    }
     const now = Date.now();
 
     if (dungeon.status.exploring && isVillageOpen()) {

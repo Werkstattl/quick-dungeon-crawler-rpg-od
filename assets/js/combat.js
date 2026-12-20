@@ -836,6 +836,11 @@ const resolvePlayerDeath = () => {
         addCombatLog(t('you-died-softcore'));
     }
     endCombat();
+    if (typeof dungeonTimer !== 'undefined' && dungeonTimer) {
+        clearInterval(dungeonTimer);
+        dungeonTimer = null;
+    }
+    if (typeof saveData === 'function') saveData({ forceNative: true });
 };
 
 const hpValidation = () => {
@@ -1752,8 +1757,8 @@ const useIronhavenBomb = () => {
     enemyLoadStats();
     showEnemyHitFeedback(damage);
     hpValidation();
-    // Victories already checkpoint the consumed bomb with the rewards.
-    if (player.inCombat || playerDead) saveData();
+    // Victory and defeat already checkpoint the consumed bomb.
+    if (player.inCombat) saveData();
 };
 
 const consumePlayerAttackTurn = () => {
