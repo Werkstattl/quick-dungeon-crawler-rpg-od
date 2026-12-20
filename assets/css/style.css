@@ -3623,6 +3623,43 @@ header svg { display: block; }
     transition: background-color 0.2s, border-color 0.2s;
 }
 
+.companion-row {
+    position: relative;
+    flex: none;
+}
+
+.companion-row .companion-rename {
+    position: absolute;
+    top: .25rem;
+    inset-inline-start: .25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.companion-editor {
+    padding: .8rem;
+    text-align: center;
+}
+
+.companion-editor input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: .75rem 0;
+    padding: .55rem;
+    font-size: 1rem;
+}
+
+#companion-name,
+.companion-option {
+    overflow-wrap: anywhere;
+}
+
+.companion-row h4 {
+    padding-inline-start: 2.3rem;
+    min-height: 2rem;
+}
+
 .companion-option h4 {
     font-size: 1.18em;
     margin-bottom: .35rem;

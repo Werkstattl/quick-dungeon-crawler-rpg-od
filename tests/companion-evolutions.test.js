@@ -21,6 +21,41 @@ const loadCompanions = () => {
     };
 };
 
+test('a nickname survives saving and evolution without replacing the translated species', () => {
+    const storage = new Map();
+    const events = [];
+    const context = vm.createContext({
+        localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+        t: (key, params) => params || key,
+        addCombatLog: event => events.push(event),
+    });
+    vm.runInContext(companionSource + `
+        updateCompanionUI = () => {};
+        applyActiveCompanionBonuses = () => {};
+        const wolf = giveCompanion(1, { announce: false });
+        wolf.customName = 'Luna';
+        saveCompanions();
+        initCompanions();
+    `, context);
+    const wolf = vm.runInContext('playerCompanions[0]', context);
+    assert.equal(wolf.name, 'Luna');
+    wolf.level = 10;
+    wolf.checkEvolution();
+    assert.equal(wolf.name, 'Luna');
+    assert.equal(events.at(-1).name, 'companion-wolf');
+    wolf.customName = '';
+    assert.equal(wolf.name, 'companion-wolf');
+});
+
+test('companion names from imports and edits are safe for HTML logs', () => {
+    const normalize = vm.runInNewContext(companionSource + '\nnormalizeCompanionName');
+    assert.equal(normalize('  Lúna   🐾  '), 'Lúna 🐾');
+    assert.equal(normalize('   '), '');
+    assert.equal(normalize({}), '');
+    assert.equal(normalize('<img>'), '');
+    assert.equal(normalize('a'.repeat(30)), 'a'.repeat(20));
+});
+
 const { companionTypes, getChain } = loadCompanions();
 const starterIds = companionTypes.filter(c => c.obtainable !== false).map(c => c.id);
 const byId = new Map(companionTypes.map(c => [c.id, c]));

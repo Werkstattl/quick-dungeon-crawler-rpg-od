@@ -166,6 +166,15 @@ function applyActiveCompanionBonuses(companion) {
 
 const valueOr = (value, fallback) => (value === undefined || value === null ? fallback : value);
 
+const COMPANION_NAME_LIMIT = 20;
+
+// Combat and dungeon logs interpolate the name into HTML, including after import.
+function normalizeCompanionName(value) {
+    if (typeof value !== 'string' || /[<>]/.test(value)) return '';
+    return Array.from(value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+        .replace(/\s+/g, ' ').trim()).slice(0, COMPANION_NAME_LIMIT).join('').trim();
+}
+
 class Companion {
     constructor(id, nameKey, rarity, baseHp, baseAtk, options = {}) {
         this.id = id;
@@ -186,7 +195,7 @@ class Companion {
     }
 
     get name() {
-        return t(this.nameKey);
+        return this.customName || t(this.nameKey);
     }
 
     checkEvolution() {
@@ -204,7 +213,7 @@ class Companion {
                 applyActiveCompanionBonuses(this);
             }
             if (typeof addCombatLog === 'function') {
-                addCombatLog(t('companion-evolved', { oldName, name: this.name }));
+                addCombatLog(t('companion-evolved', { oldName, name: t(this.nameKey) }));
             }
             current = next;
         }
@@ -805,6 +814,7 @@ function initCompanions() {
                 valueOr(data.baseAtk, type.baseAtk),
                 getCompanionOptionsFromTemplate(type)
             );
+            comp.customName = normalizeCompanionName(data.customName);
             comp.level = data.level;
             comp.experience = data.experience === undefined ? 0 : data.experience;
             comp.refreshBaseStats();
@@ -925,7 +935,49 @@ function openCompanionModal() {
     const dimDungeon = document.querySelector('#dungeon-main');
     dimDungeon.style.filter = 'brightness(50%)';
     
-    // Clear previous content
+    renderCompanionList(companionList);
+    modal.style.display = 'flex';
+}
+
+function editCompanionName(list, companion) {
+    const form = document.createElement('form');
+    form.className = 'companion-editor';
+    form.innerHTML = `
+        <label><span></span><input type="text" dir="auto" autocomplete="off" pattern="[^<>]*"></label>
+        <button type="submit" data-i18n="confirm"></button>
+        <button type="button" data-i18n="cancel"></button>`;
+    const input = form.querySelector('input');
+    const species = t(companion.nameKey);
+    form.querySelector('span').textContent = t('bestiary-rename-prompt', { name: species });
+    input.placeholder = species;
+    input.value = companion.customName || '';
+    input.maxLength = COMPANION_NAME_LIMIT;
+    const back = () => {
+        renderCompanionList(list);
+        list.querySelector(`[data-companion="${companion.id}"] + button`).focus();
+    };
+    form.querySelector('[type=button]').onclick = back;
+    input.onkeydown = event => {
+        if (event.key === 'Escape') {
+            event.stopPropagation();
+            back();
+        }
+    };
+    form.onsubmit = event => {
+        event.preventDefault();
+        companion.customName = normalizeCompanionName(input.value);
+        saveCompanions();
+        updateCompanionUI();
+        back();
+    };
+    applyTranslations(form);
+    list.innerHTML = '';
+    list.appendChild(form);
+    input.focus();
+    input.select();
+}
+
+function renderCompanionList(companionList) {
     companionList.innerHTML = '';
 
     const makeOption = () => {
@@ -972,7 +1024,7 @@ function openCompanionModal() {
         const unlockProgress = getPermanentCompanionUnlockProgressHtml(companion.id);
         const nextEvolution = getNextCompanionEvolution(companion);
         option.innerHTML = `
-            <h4>${companion.name}</h4>
+            <h4 dir="auto"></h4>
             <p><span data-i18n="level">Level</span>: ${companion.level}</p>
             <p><span data-i18n="atk">ATK:</span> ${combatStats.atk}</p>
             <p><span data-i18n="aps">APS:</span> ${combatStats.atkSpd.toFixed(2)}</p>
@@ -985,11 +1037,23 @@ function openCompanionModal() {
             option.classList.add('active-companion');
         }
         option.onclick = () => selectCompanion(companion.id);
-        companionList.appendChild(option);
+        option.querySelector('h4').textContent = companion.customName
+            ? `${companion.name} (${t(companion.nameKey)})` : companion.name;
+        // Keep editing separate from the keyboard-accessible summon action.
+        const row = document.createElement('div');
+        row.className = 'companion-row';
+        const rename = document.createElement('button');
+        rename.type = 'button';
+        rename.className = 'icon-action companion-rename';
+        rename.title = `${t('rename')}: ${companion.name}`;
+        rename.setAttribute('aria-label', rename.title);
+        rename.innerHTML = '<i class="fa fa-pen" aria-hidden="true"></i>';
+        rename.onclick = () => editCompanionName(companionList, companion);
+        row.append(option, rename);
+        companionList.appendChild(row);
     });
 
     applyTranslations(companionList);
-    modal.style.display = 'flex';
 }
 
 // Close companion modal

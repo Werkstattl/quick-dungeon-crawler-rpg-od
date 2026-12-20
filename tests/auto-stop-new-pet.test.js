@@ -32,6 +32,9 @@ function setup({ preference = 'true', enabled = true, random = 0 } = {}) {
                 setAttribute(name, value) { this.attributes[name] = value; },
                 removeAttribute(name) { delete this.attributes[name]; },
                 addEventListener() {},
+                querySelector: getElement,
+                focus() {}, select() {},
+                append(...children) { this.children.push(...children); },
                 querySelectorAll: () => [],
                 appendChild(child) { this.children.push(child); },
                 checkValidity: () => true,
@@ -93,10 +96,23 @@ test('finding a new pet stops Auto Mode, cancels queued actions and allows summo
     assert.equal(summon.classList.contains('hidden'), false);
     summon.onclick();
     assert.equal(game.getElement('#companionModal').style.display, 'flex');
-    game.getElement('#available-companions').children[0].onclick();
+    const [option, rename] = game.getElement('#available-companions').children[0].children;
+    assert.equal(rename.className, 'icon-action companion-rename');
+    option.onclick();
     assert.equal(game.run('activeCompanion.id'), 1);
     assert.equal(game.run('activeCompanion.isActive'), true);
     assert.equal(game.run('dungeon.status.paused'), true, 'summoning must leave exploration paused');
+});
+
+test('renaming a newly found companion saves it without summoning', () => {
+    const game = setup();
+    game.run('findCompanionAfterCombat(10); openCompanionModal()');
+    const list = game.getElement('#available-companions');
+    list.children[0].children[1].onclick();
+    game.getElement('input').value = '  Luna  ';
+    list.children.at(-1).onsubmit({ preventDefault() {} });
+    assert.equal(game.run('activeCompanion'), null);
+    assert.equal(JSON.parse(game.storage.get('playerCompanions'))[0].customName, 'Luna');
 });
 
 test('the companion portrait follows summoning, evolution and dismissal', () => {
