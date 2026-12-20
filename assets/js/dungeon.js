@@ -491,6 +491,14 @@ const getDungeonEventInterval = () => {
 };
 
 const dungeonEventTick = () => {
+    // Defeat ends dungeon events. Checkpoint once after combat cleanup, even
+    // if the player leaves the summary button untouched.
+    if (playerDead) {
+        clearInterval(dungeonTimer);
+        dungeonTimer = null;
+        saveData({ forceNative: true });
+        return;
+    }
     const now = Date.now();
 
     if (dungeon.status.exploring && isVillageOpen()) {
@@ -631,7 +639,8 @@ const dungeonCounter = () => {
     player.playtime++;
     dungeon.statistics.runtime++;
     dungeonTime.textContent = formatRunDuration(dungeon.statistics.runtime);
-    if (Date.now() - lastSaveTime >= 3000) {
+    const interval = player.inCombat ? 5000 : 10000;
+    if (Date.now() - lastSaveTime >= interval) {
         saveData();
     }
 }
@@ -1003,7 +1012,8 @@ const dungeonEvent = () => {
                         </div>`;
                     addDungeonLog(t('statue-of-blessing-offer', { cost: nFormatter(cost), level: player.blessing }), choices);
                     document.querySelector("#choice1").onclick = function () {
-                        if (player.gold < cost) {
+                        const purchased = player.gold >= cost;
+                        if (!purchased) {
                             sfxDeny.play();
                             addDungeonLog(t('not-enough-gold'));
                         } else {
@@ -1012,6 +1022,7 @@ const dungeonEvent = () => {
                             statBlessing();
                         }
                         dungeon.status.event = false;
+                        if (purchased) saveData();
                     }
                     document.querySelector("#choice2").onclick = function () {
                         ignoreEvent();
@@ -1075,7 +1086,8 @@ const dungeonEvent = () => {
                             </div>`;
                     addDungeonLog(t('healing-shrine-offer', { cost: nFormatter(healCost) }), choices);
                     document.querySelector("#choice1").onclick = function () {
-                        if (player.gold < healCost) {
+                        const purchased = player.gold >= healCost;
+                        if (!purchased) {
                             sfxDeny.play();
                             addDungeonLog(t('not-enough-gold'));
                         } else {
@@ -1084,6 +1096,7 @@ const dungeonEvent = () => {
                             shrineHealing();
                         }
                         dungeon.status.event = false;
+                        if (purchased) saveData();
                     }
                     document.querySelector("#choice2").onclick = function () {
                         ignoreEvent();

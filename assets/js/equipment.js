@@ -711,14 +711,14 @@ const createEquipment = (addToInventory = true, options = {}) => {
     return equipment;
 }
 
-const receiveEquipment = (equipment, { forceNative = false } = {}) => {
+const receiveEquipment = (equipment, { forceNative = false, save = true } = {}) => {
     if (isCompanionCharm(equipment)) {
         if (!player.companionCharm) {
             player.companionCharm = equipment;
         } else {
             player.inventory.equipment.push(JSON.stringify(equipment));
         }
-        saveData({ forceNative });
+        if (save) saveData({ forceNative });
         playerLoadStats();
         if (typeof updateCompanionUI === 'function') {
             updateCompanionUI();
@@ -734,7 +734,7 @@ const receiveEquipment = (equipment, { forceNative = false } = {}) => {
     } else {
         player.inventory.equipment.push(JSON.stringify(equipment));
     }
-    saveData({ forceNative });
+    if (save) saveData({ forceNative });
     playerLoadStats();
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
@@ -1443,6 +1443,7 @@ const showItemInfo = (item, icon, action, i) => {
             updateCompanionUI();
         }
         continueExploring();
+        saveData();
     };
 
     const toggleLock = document.querySelector("#toggle-lock");
@@ -1534,6 +1535,7 @@ const showItemInfo = (item, icon, action, i) => {
                 updateCompanionUI();
             }
             continueExploring();
+            saveData();
         }
         cancel.onclick = function () {
             sfxDecline.play();
@@ -1831,6 +1833,7 @@ const unequipAll = () => {
         player.inventory.equipment.push(JSON.stringify(item));
     }
     playerLoadStats();
+    saveData();
 };
 
 const EQUIP_BEST_STATS = ['atk', 'critRate', 'critDmg', 'atkSpd', 'hp', 'def', 'vamp', 'dodge', 'luck', 'fasterRun'];
@@ -2631,6 +2634,7 @@ const equipBest = () => {
     if (typeof updateCompanionUI === 'function') {
         updateCompanionUI();
     }
+    saveData();
 };
 
 // Use the same eligibility check for the preview and the actual sale.
@@ -2673,6 +2677,7 @@ const sellInventoryItems = (filter) => {
     if (soldAny) {
         sfxSell.play();
         playerLoadStats();
+        saveData();
     } else {
         sfxDeny.play();
     }
@@ -2813,7 +2818,8 @@ const createEquipmentPrint = (condition, options = {}) => {
         ? COMPANION_CHARM_SLOT_KEY
         : (willAutoEquip ? 'equipped' : 'inventory');
     const serializedItem = JSON.stringify(item);
-    receiveEquipment(item);
+    // The drop is not final until auto-sell or Equip Best has run.
+    receiveEquipment(item, { save: false });
     if (typeof recordRunLootDrop === 'function') {
         recordRunLootDrop(item.rarity);
     }
@@ -2856,6 +2862,7 @@ const createEquipmentPrint = (condition, options = {}) => {
             placementIndex = player.equipped.findIndex(equipped => JSON.stringify(equipped) === serializedItem);
             item = player.equipped[placementIndex];
         }
+    } else {
         saveData();
     }
     if (condition == "combat") {

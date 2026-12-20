@@ -682,6 +682,7 @@ const generateLvlStats = (rerolls, percentages) => {
                 sfxSell.play();
                 player.gold -= goldCost;
                 playerLoadStats();
+                saveData();
                 generateLvlStats(0, percentages);
             } else if (typeof sfxDeny !== "undefined") {
                 sfxDeny.play();
@@ -791,6 +792,7 @@ const generateLvlStats = (rerolls, percentages) => {
                 }
 
                 playerLoadStats();
+                saveData();
                 if (player.exp.lvlGained === 0) {
                     ratingSystem.checkAndPrompt();
                 }

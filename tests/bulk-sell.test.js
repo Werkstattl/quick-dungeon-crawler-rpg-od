@@ -24,6 +24,8 @@ function setup(items) {
     vm.runInContext(`
         const recordRunGoldEarned = gold => earned += gold;
         const playerLoadStats = () => refreshes++;
+        const saves = [];
+        const saveData = () => saves.push([player.gold, player.inventory.equipment.length]);
         const sfxSell = { play: () => sales++ };
         const sfxDeny = { play: () => denied++ };
         ${nFormatterSource}\n${saleSource}\n${modalSource}`, context);
@@ -47,6 +49,9 @@ for (const [type, value] of [['tier', 3], ['level', 21]]) {
         assert.equal(context.player.equipped.length, 1);
         assert.equal(context.refreshes, 1);
         assert.equal(context.sales, 1);
+        assert.equal(run('JSON.stringify(saves)'), '[[40,2]]');
+        run(`sellInventoryItems(${filter})`);
+        assert.equal(run('saves.length'), 1);
     });
 }
 test('legacy tier defaults to 1 and level uses lvl, not tier', () => {

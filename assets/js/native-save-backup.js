@@ -61,6 +61,7 @@ const createNativeSaveBackup = ({ loadFiles, readLocal, hasLocalSave, restoreLoc
     let latestSlot = -1;
     let lastWrite = -Infinity;
     let pending = null;
+    let lastCapture = null;
     let writing = null;
 
     const validCheckpoint = data => validData(data) && !data.player._saveIncomplete;
@@ -199,17 +200,24 @@ const createNativeSaveBackup = ({ loadFiles, readLocal, hasLocalSave, restoreLoc
                 latestSlot = slot;
                 lastWrite = now();
             } catch (error) {
+                if (!pending) lastCapture = null; // Allow an identical retry.
                 console.error('Native save backup failed:', error);
             }
         }
     };
 
     const save = (data, { force = false } = {}) => {
-        if (!ready || !files || !validData(data)) return Promise.resolve(false);
+        if (!ready || !files) return Promise.resolve(false);
         if (!force && (writing || now() - lastWrite < 30000)) return writing || Promise.resolve(false);
+        if (!validData(data)) return Promise.resolve(false);
         try {
             // Detach before the first await: subsequent gameplay must not change this snapshot.
-            pending = JSON.parse(JSON.stringify(data));
+            // Hidden, pause and pagehide can all fire for one suspension. Compare
+            // before assigning a new revision, including queued/in-flight saves.
+            const captured = JSON.stringify(data);
+            if (captured === lastCapture) return writing || Promise.resolve(false);
+            pending = JSON.parse(captured);
+            lastCapture = captured;
             pending.player._saveRevision = nextRevision();
         } catch (error) {
             console.error('Native save backup serialization failed:', error);
@@ -307,8 +315,13 @@ const saveNativeBackup = ({ force = false, forceDungeon = false } = {}) => {
 };
 
 // Best effort before suspension; regular checkpoints also cover force-closing the app.
+const flushGameSave = () => {
+    // saveData publishes the local checkpoint synchronously before requesting native I/O.
+    if (typeof saveData === 'function' && dungeon.initialized) saveData({ forceNative: true });
+    else saveNativeBackup({ force: true });
+};
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) saveNativeBackup({ force: true });
+    if (document.hidden) flushGameSave();
 });
-document.addEventListener('pause', () => saveNativeBackup({ force: true }));
-window.addEventListener('pagehide', () => saveNativeBackup({ force: true }));
+document.addEventListener('pause', flushGameSave);
+window.addEventListener('pagehide', flushGameSave);

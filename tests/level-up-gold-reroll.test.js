@@ -41,6 +41,8 @@ const createContext = (gold, lvl, selectedCurseLevel = 1) => {
     vm.runInContext(dungeonSource, context);
     vm.runInContext(`
         playerLoadStats = () => {};
+        const checkpoints = [];
+        const saveData = () => checkpoints.push(player.gold);
         player = {
             lvl: ${lvl}, gold: ${gold}, selectedCurseLevel: ${JSON.stringify(selectedCurseLevel)},
             exp: { lvlGained: 1 },
@@ -83,6 +85,7 @@ test('level-up reroll charges gold once free rerolls are exhausted', () => {
     rerollButton.listeners.at(-1)();
     assert.equal(vm.runInContext('player.gold', context), 0);
     assert.deepEqual(sounds, ['sell', 'sell', 'deny']);
+    assert.deepEqual(Array.from(vm.runInContext('checkpoints', context)), [8600, 0]);
 });
 
 test('free rerolls do not cost gold', () => {

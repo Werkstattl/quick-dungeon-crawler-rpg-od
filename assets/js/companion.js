@@ -782,11 +782,12 @@ function getPermanentCompanionUnlockProgressHtml(companionId) {
     `;
 }
 
-function grantStartingCompanions() {
+function grantStartingCompanions({ save = true } = {}) {
     [1, ...getPermanentStartingCompanionIds()].forEach(companionId => {
         giveCompanion(companionId, { announce: false, save: false });
     });
-    saveCompanions();
+    companionsInitialized = true;
+    if (save) saveCompanions();
 }
 
 // Initialize companions from localStorage or create default ones

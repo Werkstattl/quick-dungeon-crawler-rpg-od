@@ -1527,6 +1527,8 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
     if ((player.inCombat && typeof enemyDead !== 'undefined' && enemyDead)
         || (typeof resolvingCombatClaim !== 'undefined' && resolvingCombatClaim)) return;
     isSaving = true;
+    // Rate-limit timer retries even when storage is full. Explicit checkpoints still run.
+    lastSaveTime = Date.now();
     try {
         let playerData, dungeonData, enemyData;
         try {
@@ -1543,6 +1545,13 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
             ? readSaveStorage("dungeonData") : localStorage.getItem("dungeonData");
         const canPersistDungeon = dungeon
             && (forceDungeon || dungeon.initialized || existingDungeonData === null);
+        // Compare the actual primary records, not an in-memory cache: a missing
+        // or interrupted local set must be repaired even after a successful save.
+        if (playerData === localStorage.getItem(STORAGE_KEYS.player)
+            && (!canPersistDungeon || (dungeonData === localStorage.getItem(STORAGE_KEYS.dungeon)
+                && enemyData === localStorage.getItem(STORAGE_KEYS.enemy)))
+            && (typeof companionsInitialized === 'undefined' || !companionsInitialized
+                || JSON.stringify(playerCompanions) === localStorage.getItem('playerCompanions'))) return;
         // Mark the local set before changing its parts. A crash or failed write
         // leaves this marker in place, so startup uses a complete checkpoint
         // on every platform, including web builds without native snapshots.
@@ -1556,10 +1565,8 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
         const companionsSaved = typeof companionsInitialized === 'undefined' || !companionsInitialized
             || persistCompanions();
         // Publish a newer local revision only after the other parts were persisted.
-        const playerSaved = dungeonSaved && enemySaved && companionsSaved
-            && safeSave(STORAGE_KEYS.player, player, STORAGE_KEYS.playerBackup, STORAGE_KEYS.playerTemp);
-        if (playerSaved) {
-            lastSaveTime = Date.now();
+        if (dungeonSaved && enemySaved && companionsSaved) {
+            safeSave(STORAGE_KEYS.player, player, STORAGE_KEYS.playerBackup, STORAGE_KEYS.playerTemp);
         }
     } catch (error) {
         console.error('Could not save game to localStorage:', error);
@@ -1824,7 +1831,7 @@ const progressReset = (fromDeath = false) => {
     playerCompanions = [];
     activeCompanion = null;
     if (typeof grantStartingCompanions === 'function') {
-        grantStartingCompanions();
+        grantStartingCompanions({ save: false }); // Include the new roster in the reset checkpoint below.
     } else {
         saveCompanions();
     }
@@ -2585,7 +2592,7 @@ const allocationPopup = () => {
         dungeon.settings.enemyScaling = getEnemyScalingFromCurseLevel(selectedCurseLevel);
         player.stats.hp = player.stats.hpMax;
         playerLoadStats();
-        saveData();
+        saveData({ forceNative: true });
     }
     reset.onclick = function () {
         sfxDecline.play();

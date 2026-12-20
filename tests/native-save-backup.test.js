@@ -98,8 +98,8 @@ function gameSession({ disk = new Map(), storage, failKeys = [], failReads = [],
     const context = vm.createContext({
         console: quiet, failKeys: new Set(failKeys), failNativeWrites: false,
         Date: class extends Date { static now() { return clock; } },
-        window: { Capacitor: { isNativePlatform: () => native, getPlatform: () => 'android' }, addEventListener() {} },
-        document: { addEventListener() {} },
+        window: Object.assign(new EventTarget(), { Capacitor: { isNativePlatform: () => native, getPlatform: () => 'android' } }),
+        document: new EventTarget(),
         localStorage: {
             get length() { return storage.size; },
             key: index => [...storage.keys()][index] ?? null,
@@ -1040,6 +1040,86 @@ test('title-screen snapshots use saved run and companions instead of defaults', 
     await vm.runInContext('saveNativeBackup({ forceDungeon: true, force: true })', context);
     assert.equal(captures[1].dungeon.progress.floor, 1);
     assert.deepEqual(captures[1].companions, []);
+});
+
+test('timer checkpoints active combat at five seconds and exploration at ten, not every tick', async () => {
+    for (const inCombat of [false, true]) {
+        const game = gameSession({ native: false });
+        await game.initialize();
+        const dungeon = read('dungeon.js');
+        game.run(dungeon.slice(dungeon.indexOf('const dungeonCounter ='), dungeon.indexOf('// Loads the floor and room count')));
+        game.run(`player.inCombat = ${inCombat}; player.playtime = dungeon.statistics.runtime = 0;
+            const dungeonTime = {};
+            let time = Date.now(), captures = 0;
+            Date.now = () => time;
+            const stringify = JSON.stringify;
+            JSON.stringify = value => { if (value === player) captures++; return stringify(value); };
+            const tick = () => { time += 1000; dungeonCounter(); };`);
+        const seconds = inCombat ? 5 : 10;
+        for (let i = 1; i < seconds; i++) game.run('tick()');
+        assert.equal(game.run('captures'), 0);
+        game.run('tick()');
+        assert.equal(game.load('playerData').playtime, seconds);
+        assert.equal(game.load('dungeonData').statistics.runtime, seconds);
+    }
+});
+
+test('unchanged saves skip writes without hiding enemy, companion or storage changes', async () => {
+    const game = gameSession({ native: false });
+    await game.initialize();
+    game.run('saveData()');
+    let writes = 0;
+    game.context.rejectWrite = () => { writes++; return false; };
+    game.run('saveData()');
+    assert.equal(writes, 0);
+    game.run('enemy.stats.hp--; saveData()');
+    assert.equal(game.load('enemyData').stats.hp, 9);
+    game.run('playerCompanions[0].level++; saveCompanions()');
+    assert.equal(game.load('playerCompanions')[0].level, 6);
+    game.storage.delete('dungeonData');
+    game.run('saveData()');
+    assert.equal(game.load('dungeonData').progress.floor, 7);
+});
+
+test('background signals synchronously flush locally and coalesce identical native snapshots', async () => {
+    const game = gameSession();
+    await game.initialize();
+    await game.checkpoint();
+    const { document, window, player } = game.context;
+    document.hidden = true;
+    let sequence = 1;
+    for (const [target, event] of [[document, 'visibilitychange'], [window, 'pagehide'], [document, 'pause']]) {
+        player.lvl++;
+        target.dispatchEvent(new Event(event));
+        assert.equal(game.load('playerData').lvl, player.lvl);
+        const revision = game.load('playerData')._saveRevision;
+        window.dispatchEvent(new Event('pagehide'));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(game.load('playerData')._saveRevision, revision);
+        const latest = [...game.disk.values()].map(raw => JSON.parse(raw)).sort((a, b) => b.sequence - a.sequence)[0];
+        assert.equal(latest.sequence, ++sequence);
+        assert.equal(latest.data.player.lvl, player.lvl);
+    }
+});
+
+test('defeat checkpoints on the next dungeon event tick without waiting for the timer or summary', async () => {
+    const game = gameSession();
+    await game.initialize();
+    await game.checkpoint();
+    const dungeon = read('dungeon.js');
+    game.run(dungeon.slice(dungeon.indexOf('const dungeonEventTick ='), dungeon.indexOf('// ===== Dungeon Setup')));
+    game.run(`let playerDead = true, dungeonTimer = 1;
+        const clearInterval = () => {};
+        dungeon.status = { exploring: false, event: true };
+        player.inCombat = false; player.stats.hp = 0; player.deaths = 1;
+        dungeonEventTick()`);
+    assert.equal(game.run('dungeonTimer'), null);
+    const saved = game.load('playerData');
+    assert.equal(saved.stats.hp, 0);
+    assert.equal(saved.deaths, 1);
+    assert.equal(saved.inCombat, false);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(JSON.parse(game.disk.get(slot(1))).data.player.stats.hp, 0);
 });
 
 test('critical saves bypass native throttling without changing routine saves', async () => {

@@ -346,6 +346,10 @@ test('Equip Best chooses one best item per slot and preserves locked equipped it
     assert.ok(inventory.some((entry) => entry.category === 'Axe'));
     assert.ok(inventory.some((entry) => entry.category === 'Leather'));
     assert.equal(context.player.equipped.length + inventory.length, 5);
+    assert.equal(context.saveCalls, 1);
+    evaluate(context, 'unequipAll()');
+    assert.equal(context.saveCalls, 2);
+    assert.equal(context.player.inventory.equipment.length, 5);
 });
 
 test('custom Equip Best uses normalized weighted stats instead of only the first priority', () => {

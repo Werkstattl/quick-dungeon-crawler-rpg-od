@@ -184,6 +184,7 @@ test('review check runs only after the final level-up choice and updated stats',
         leveled: true, luckAsLevelUpOption: false,
         sfxItem: { play() {} }, t: key => key,
         playerLoadStats: () => calls.push('stats'),
+        saveData: () => calls.push('save'),
         continueExploring() {},
         ratingSystem: { checkAndPrompt: () => {
             assert.equal(panel.style.display, 'none');
@@ -194,7 +195,7 @@ test('review check runs only after the final level-up choice and updated stats',
     vm.runInContext('lvlupPopup()', context);
     assert.deepEqual(calls, []);
     select.children[0].listeners.click();
-    assert.deepEqual(calls, ['stats']);
+    assert.deepEqual(calls, ['stats', 'save']);
     select.children[0].listeners.click();
-    assert.deepEqual(calls, ['stats', 'stats', 'review']);
+    assert.deepEqual(calls, ['stats', 'save', 'stats', 'save', 'review']);
 });
