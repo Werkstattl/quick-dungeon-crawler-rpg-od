@@ -2806,6 +2806,24 @@ header svg { display: block; }
     margin: 0;
 }
 
+#auto-mode-btn .fa-lock {
+    display: none;
+}
+
+#auto-mode-btn.locked {
+    position: relative;
+}
+
+#auto-mode-btn.locked .fa-lock {
+    display: block;
+    position: absolute;
+    bottom: 0.2rem;
+    right: 0.2rem;
+    font-size: 0.6rem;
+    margin: 0;
+    opacity: 0.8;
+}
+
 #auto-mode-btn.active {
     background-color: #4CAF50;
     color: white;

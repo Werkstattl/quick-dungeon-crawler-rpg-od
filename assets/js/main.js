@@ -1106,6 +1106,8 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
     // Function to render the auto mode settings modal
     window.renderAutoModeSettingsModal = function (returnToMenu = true) {
         sfxOpen.play();
+        const editingDiscovery = Boolean(canDiscoverAutoMode());
+        const showButton = autoModeUnlocked ? autoModeBtnVisible : showLockedAutoModeButton();
         const selectedAltarOffer = getAutoBloodAltarOffer();
         const autoSellLevelOptions = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
         const autoSellBelowLevelSelected = Number.isNaN(autoSellBelowLevel)
@@ -1143,7 +1145,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 </div>
                 <p data-i18n="auto-mode-description">Automatically engage enemies, claim loot and open doors.</p>
                 ${!autoModeUnlocked ? '<button id="unlock-auto" data-i18n="auto-mode-unlock">Unlock Auto Mode (Premium)</button>' : ''}
-                <label id="auto-label"><input type="checkbox" id="auto-mode-toggle" ${autoModeBtnVisible && autoModeUnlocked ? 'checked' : ''} ${!autoModeUnlocked ? 'disabled' : ''}> <span data-i18n="auto-mode-show-button">Show Auto Button</span></label>
+                <label id="auto-label"><input type="checkbox" id="auto-mode-toggle" ${showButton ? 'checked' : ''} ${!autoModeUnlocked && !editingDiscovery ? 'disabled' : ''}> <span data-i18n="auto-mode-show-button">Show Auto Button</span></label>
                 <label id="auto-route-label"><span data-i18n="auto-route">Path</span> <select id="auto-route-select">
                     ${AUTO_ROUTE_KEYS.map(route => `<option value="${route}" ${autoRoute === route ? 'selected' : ''} data-i18n="route-${route}">${t(`route-${route}`)}</option>`).join('')}
                 </select></label>
@@ -1240,9 +1242,12 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 return;
             }
             sfxConfirm.play();
-            autoModeBtnVisible = autoModeUnlocked && autoToggle.checked;
-            if (!autoModeBtnVisible) {
-                autoMode = false;
+            if (editingDiscovery) {
+                localStorage.setItem('autoModeDiscoveryVisible', autoToggle.checked);
+            } else if (autoModeUnlocked && !autoToggle.disabled) {
+                autoModeBtnVisible = autoToggle.checked;
+                localStorage.setItem("autoModeBtnVisible", autoModeBtnVisible);
+                if (!autoModeBtnVisible) autoMode = false;
             }
             setAutoRoute(autoRouteSelect.value);
             localStorage.setItem('autoBloodAltar', autoBloodAltarSelect.value);
@@ -1269,7 +1274,6 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             if ( autoModeUnlocked ) {
                 localStorage.setItem("autoMode", autoMode);
             }
-            localStorage.setItem("autoModeBtnVisible", autoModeBtnVisible);
             localStorage.setItem("autoEngage", autoEngage);
             localStorage.setItem("autoBlessings", autoBlessings);
             localStorage.setItem("autoHeal", autoHeal);
@@ -1284,7 +1288,6 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             localStorage.setItem("autoSellBelowLevel", autoSellBelowLevel);
             localStorage.setItem("autoIgnoreDoors", autoIgnoreDoors);
             updateAutoModeBtnVisibility();
-            updateAutoModeBtn();
             stopAutoModeAtFloor();
             closeAutoModeSettingsModal(returnToMenu);
         };

@@ -672,6 +672,7 @@ const loadDungeonProgress = () => {
         maybeUnlockNextCurseLevel();
     }
     if (typeof syncPlayerTitleUnlocks === 'function') syncPlayerTitleUnlocks({ announce: true });
+    if (typeof updateAutoModeBtnVisibility === 'function') updateAutoModeBtnVisibility();
     if (dungeon.progress.floor > 4 && dungeon.progress.room === 1) {
         maybeAdvanceDungeonStory();
     }

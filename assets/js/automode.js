@@ -136,8 +136,9 @@ const autoModeEntitlements = {
 const AUTO_MODE_PRODUCT_ID = 'automode_unlock_premium';
 const AUTO_MODE_PURCHASE_URL = 'https://werkstattl.itch.io/quick-dungeon-crawler-on-demand/purchase';
 
-const closeAutoModeUnlockModal = () => {
+const closeAutoModeUnlockModal = (returnToMenu = true) => {
     closeDefaultModal();
+    if (!returnToMenu) return closeAutoModeSettingsModal(false);
     if (typeof menuModalElement !== 'undefined' && menuModalElement) {
         menuModalElement.style.display = "flex";
     }
@@ -171,7 +172,7 @@ const buyAutoModeMembershipUnlock = () => {
     }
 };
 
-const openAutoModeUnlockModal = () => {
+const openAutoModeUnlockModal = (returnToMenu = true) => {
     if (typeof defaultModalElement === 'undefined' || !defaultModalElement) {
         return;
     }
@@ -232,7 +233,7 @@ const openAutoModeUnlockModal = () => {
     if (closeButton) {
         closeButton.onclick = () => {
             sfxDecline.play();
-            closeAutoModeUnlockModal();
+            closeAutoModeUnlockModal(returnToMenu);
         };
     }
 };
@@ -252,9 +253,7 @@ function setAutoModeEntitlement(source, active, openSettings = false) {
     autoModeUnlocked = Object.values(autoModeEntitlements).some(Boolean);
     if (!autoModeUnlocked) {
         autoMode = false;
-        autoModeBtnVisible = false;
         localStorage.setItem('autoMode', 'false');
-        localStorage.setItem('autoModeBtnVisible', 'false');
     }
     updateAutoModeBtnVisibility();
     if (openSettings && typeof window.renderAutoModeSettingsModal === 'function') {
@@ -336,25 +335,37 @@ const updateAutoModeBtn = () => {
 
     for (const button of buttons) {
         button.classList.toggle("active", autoMode);
-        button.setAttribute("aria-pressed", autoMode ? "true" : "false");
+        if (button === autoModeBtn && !autoModeUnlocked && button.removeAttribute) {
+            button.removeAttribute('aria-pressed');
+        } else {
+            button.setAttribute("aria-pressed", autoMode ? "true" : "false");
+        }
     }
 };
 
+// Never use the legacy entitlement migration's visibility key for discovery.
+const canDiscoverAutoMode = () => !autoModeUnlocked
+    && typeof getPurchasePlatform === 'function' && getPurchasePlatform() === 'android-playstore'
+    && typeof player !== 'undefined' && player && player.titles && player.titles.highestFloor >= 5;
+const showLockedAutoModeButton = () => canDiscoverAutoMode()
+    && localStorage.getItem('autoModeDiscoveryVisible') !== 'false';
+
 const updateAutoModeBtnVisibility = () => {
     const isVisible = autoModeBtnVisible && autoModeUnlocked;
+    const locked = Boolean(showLockedAutoModeButton());
+    autoModeBtn.classList.toggle('locked', locked);
+    const label = locked ? 'auto-mode-unlock' : 'toggle-auto-mode';
+    autoModeBtn.setAttribute('data-i18n-attr', `aria-label:${label}`);
+    if (typeof t === 'function') autoModeBtn.setAttribute('aria-label', t(label));
     if (autoModeSettingsBtn) {
         autoModeSettingsBtn.classList.toggle("hidden", !isVisible);
     }
-    if (isVisible) {
-        autoModeBtn.classList.remove("hidden");
-    } else {
-        autoModeBtn.classList.add("hidden");
-        if (autoMode) {
-            autoMode = false;
-            localStorage.setItem("autoMode", autoMode);
-            updateAutoModeBtn();
-        }
+    autoModeBtn.classList.toggle('hidden', !isVisible && !locked);
+    if (!isVisible && autoMode) {
+        autoMode = false;
+        localStorage.setItem("autoMode", autoMode);
     }
+    updateAutoModeBtn();
 };
 
 const stopAutoModeAtFloor = () => {
@@ -370,7 +381,7 @@ const stopAutoModeAtFloor = () => {
 };
 
 const setAutoModeEnabled = (enabled) => {
-    const nextAutoMode = !!enabled;
+    const nextAutoMode = autoModeUnlocked && !!enabled;
     if (nextAutoMode === autoMode) {
         if (autoMode) stopAutoModeAtFloor();
         updateAutoModeBtn();
@@ -408,6 +419,13 @@ if (typeof window !== 'undefined') {
 }
 
 autoModeBtn.addEventListener('click', function () {
+    if (!autoModeUnlocked) {
+        if (showLockedAutoModeButton() && typeof openMenu === 'function') {
+            openMenu(false, true);
+            openAutoModeUnlockModal(false);
+        }
+        return;
+    }
     toggleAutoMode();
 });
 
@@ -422,4 +440,3 @@ if (autoModeSettingsBtn) {
 }
 
 updateAutoModeBtnVisibility();
-updateAutoModeBtn();

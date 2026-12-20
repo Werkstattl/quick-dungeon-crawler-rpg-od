@@ -26,6 +26,56 @@ const createButton = () => {
     };
 };
 
+test('locked Play appears only on Android after Floor 5 and never enables automation', () => {
+    const button = createButton();
+    const settings = createButton();
+    button.addEventListener = (_, handler) => { button.click = handler; };
+    const storage = new Map();
+    const context = vm.createContext({
+        window: {},
+        document: { querySelector: id => id === '#auto-mode-btn' ? button :
+            id === '#auto-mode-settings-btn' ? settings : null },
+        player: { titles: { highestFloor: 4 } },
+        defaultModalElement: { style: {}, innerHTML: '' },
+        openMenu() {},
+        sfxOpen: { play() {} },
+        getForgeMembershipMarkup: () => '',
+        applyTranslations() {},
+        dungeon: { progress: { floor: 4 } },
+        getPurchasePlatform: () => 'android-playstore',
+        localStorage: {
+            getItem: key => storage.get(key) ?? null,
+            setItem: (key, value) => storage.set(key, String(value)),
+        },
+    });
+    vm.runInContext(autoModeSource, context);
+    const refresh = () => vm.runInContext('updateAutoModeBtnVisibility()', context);
+    assert.ok(button.classList.contains('hidden'));
+    context.player.titles.highestFloor = 5;
+    context.dungeon.progress.floor = 1;
+    refresh();
+    assert.equal(button.classList.contains('hidden'), false);
+    assert.ok(button.classList.contains('locked'));
+    assert.ok(settings.classList.contains('hidden'));
+    assert.equal(context.defaultModalElement.innerHTML, '');
+    button.click();
+    assert.match(context.defaultModalElement.innerHTML, /id="auto-mode-buy-permanent"/);
+    context.window.setAutoModeEnabled(true);
+    assert.equal(vm.runInContext('autoMode || autoModeUnlocked', context), false);
+    assert.equal(storage.has('autoModeBtnVisible'), false);
+    storage.set('autoModeDiscoveryVisible', 'false');
+    refresh();
+    assert.ok(button.classList.contains('hidden'));
+    storage.set('autoModeDiscoveryVisible', 'true');
+    refresh();
+    assert.equal(button.classList.contains('hidden'), false);
+    for (const platform of [null, 'ios-appstore']) {
+        context.getPurchasePlatform = () => platform;
+        refresh();
+        assert.ok(button.classList.contains('hidden'));
+    }
+});
+
 test('auto mode can be disabled during combat and synchronizes both controls', () => {
     const dungeonButton = createButton();
     const combatButton = createButton();
