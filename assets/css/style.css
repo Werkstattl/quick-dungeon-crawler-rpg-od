@@ -214,11 +214,21 @@ main {
 
 #auto-tab > label {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
 }
 
-#auto-tab > label select,
+#auto-tab > label span {
+    flex: 1;
+}
+
+/* Native selects cannot wrap their selected text. Give them a full row. */
+#auto-tab > label select {
+    flex-basis: 100%;
+    min-width: 0;
+}
+
 #auto-tab > label input[type="number"] {
     flex: 0 0 45%;
     margin-left: auto;
@@ -1129,7 +1139,7 @@ button:focus-visible {
 
 #equipmentInfo .content .equipment-compare-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
     gap: 1rem;
 }
 
@@ -1186,6 +1196,7 @@ button:focus-visible {
 
 #equipmentInfo .content .equipment-stat-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
@@ -2646,6 +2657,7 @@ header svg { display: block; }
 }
 
 #dungeon-main #dungeonAction {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     text-align: start;
@@ -2834,6 +2846,25 @@ header svg { display: block; }
 
 #dungeon-stat-row {
     flex-shrink: 0;
+}
+
+/* Keep the bottom of the log on screen when the HUD wraps at large text sizes.
+   As with a manually resized panel, stats remain available by scrolling. */
+@media (max-width: 480px) {
+    #dungeon-main > .logBox { flex: 1 0 13rem; padding: .4rem; }
+    #dungeon-main #dungeonAction { font-size: min(1.1em, 6vw); }
+    #dungeon-stat-row { flex-shrink: 1; min-height: 3.5rem; }
+    #dungeon-stat-row .box {
+        overflow-y: auto;
+        scrollbar-width: none;
+        font-size: min(1em, 6.5vw);
+        padding: .25rem .4rem;
+    }
+    #dungeon-stat-row .box h4 { font-size: 1em; margin-bottom: .2rem; padding-bottom: .2rem; }
+    #dungeon-main .dungeon-status { flex-basis: 11rem; }
+    #dungeon-main #dungeonActivity { padding-inline: .4rem; font-size: min(1em, 6.5vw); }
+    #dungeon-main .blood-altar { padding: .25rem; margin-block: .25rem; }
+    #dungeon-main .blood-altar button { margin-top: .25rem; }
 }
 
 #dungeon-stats-panel { container: stats / inline-size; }
@@ -3273,6 +3304,8 @@ header svg { display: block; }
 .blood-altar strong { display: block; color: #ffcb98; font-size: 1.25em; }
 .blood-altar small { color: #eddcd1; }
 .blood-altar button {
+    /* Keep Max HP and ATK side by side even in a narrow, scrolling log. */
+    font-size: min(1em, 5.5vw);
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
