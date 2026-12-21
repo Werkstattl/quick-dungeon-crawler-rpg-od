@@ -72,15 +72,6 @@ const runImageData = summary => {
     };
 };
 
-// The standalone game has no build manifest. This development snapshot is
-// based on tag 4.5.4; release packaging can supply the exact game revision.
-const runGameVersion = () => {
-    const meta = document.querySelector('meta[name="game-version"]');
-    const version = meta && meta.content;
-    return typeof version === 'string' && /^\d+\.\d+\.\d+([-+][a-zA-Z0-9.-]+)?$/.test(version)
-        ? version : '4.5.4+dev';
-};
-
 // Lay out the public parts with the game's own flex lists, fonts and theme.
 // This separate, unconstrained panel never changes the player's scroll position.
 const layoutRunImage = data => {
@@ -201,9 +192,7 @@ const renderRunImage = async summary => {
         ctx.textBaseline = 'middle';
         ctx.font = `${header * 0.36}px "Germania One", serif`;
         const center = hasLogo ? box.width * 0.57 : box.width / 2;
-        ctx.fillText('Quick Dungeon Crawler', center, header * 0.45, box.width * 0.74);
-        ctx.font = `${header * 0.21}px sans-serif`;
-        ctx.fillText(`v${runGameVersion()}`, center, header * 0.83, box.width * 0.74);
+        ctx.fillText('Quick Dungeon Crawler', center, header * 0.575, box.width * 0.74);
         ctx.translate(0, header);
         panel.querySelectorAll('h3, span, .endgame-unlocks, .endgame-hint').forEach(el => paintRunField(ctx, el, box));
         return canvas.toDataURL('image/png');

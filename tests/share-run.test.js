@@ -33,11 +33,8 @@ test('text accepts only companion names, not arbitrary translation keys', () => 
     assert.equal(evaluate(`runShareCard({companionKey:'knight'}).text`), evaluate('runShareCard({}).text'));
 });
 
-test('export reads a supplied game version, never arbitrary strings', () => {
-    context.document = { querySelector: () => ({content: '9.10.11'}) };
-    assert.equal(evaluate('runGameVersion()'), '9.10.11');
-    context.document.querySelector = () => ({content: 'PrivateName'});
-    assert.doesNotMatch(evaluate('runGameVersion()'), /PrivateName/);
+test('the exported summary omits the game version just like the in-game summary', () => {
+    assert.doesNotMatch(evaluate('renderRunImage.toString()'), /version|\bv\d+\.\d+\.\d+/i);
 });
 
 test('both end states offer a localized share preview and a text fallback', () => {
