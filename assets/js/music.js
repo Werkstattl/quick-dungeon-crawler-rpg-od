@@ -60,6 +60,8 @@ let bgmBattleMain;
 let bgmBattleBoss;
 let bgmVillage;
 let villageMusicActive = false;
+let selectedMusic;
+let musicMuted = false;
 
 // SFX
 let sfxEncounter;
@@ -94,11 +96,45 @@ const createBackgroundMusic = (file) => {
         pool: 1,
         // HTML5 play() is asynchronous. Reapply changes made while its promise
         // was pending, when Howler can update the playing element immediately.
-        onplay: () => music.volume(volume.bgm * volume.master)
+        onplay: id => {
+            music.volume(volume.bgm * volume.master);
+            if (musicMuted) music.pause(id);
+        }
     });
     const play = music.play;
     let soundId;
+
+    music.pauseForMute = () => {
+        // A pause queued behind a pending play could outlive a quick unmute.
+        // Let onplay reconcile the final setting in that case.
+        if (music.state() === 'loaded' && !music._playLock) music.pause(soundId);
+    };
+    // Only scene changes clear the selection. Mute and Howler's internal
+    // loop/queue operations address a single voice by ID instead.
+    for (const action of ['pause', 'stop']) {
+        const original = music[action];
+        music[action] = function (...args) {
+            if (!args.length && selectedMusic === music) selectedMusic = undefined;
+            if (music.state() === 'unloaded') return music;
+            if (!args.length && music._playLock) {
+                // Howler ignores play(id) for a pending voice. Don't queue a
+                // scene change that could silence it after it is reselected.
+                return music.once('play', id => {
+                    if (selectedMusic !== music) music[action](id);
+                }, soundId);
+            }
+            return original.apply(music, args);
+        };
+    }
     music.play = function (...args) {
+        if (!args.length) selectedMusic = music;
+        // Even a silent HTML5 stream can take audio focus from another app.
+        if (musicMuted || selectedMusic !== music) {
+            // Howler re-enters play(id) after loading. Retire a cancelled play
+            // so that subsequent commands don't wait for a nonexistent event.
+            if (args.length) music._loadQueue('play');
+            return;
+        }
         // Howler 2.2.4 queues play() on an unloaded Howl but does not load it.
         if (music.state() === 'unloaded') {
             soundId = undefined;
@@ -147,11 +183,18 @@ const setVolume = () => {
         sfxIronhavenBomb = effect('ironhaven_bomb');
     }
 
+    const gain = volume.bgm * volume.master;
     [bgmDungeon, bgmBattleMain, bgmBattleBoss, bgmVillage].forEach(sound => {
         // Unused tracks pick up the latest volume on first play. Avoid queuing
         // a volume command for every settings change before they are loaded.
-        if (sound.state() !== 'unloaded') sound.volume(volume.bgm * volume.master);
+        if (sound.state() !== 'unloaded') sound.volume(gain);
     });
+    const wasMuted = musicMuted;
+    musicMuted = gain === 0;
+    if (selectedMusic && wasMuted !== musicMuted) {
+        if (musicMuted) selectedMusic.pauseForMute();
+        else selectedMusic.play();
+    }
     [sfxEncounter, sfxCombatEnd, sfxAttack, sfxLvlUp, sfxConfirm,
         sfxDecline, sfxDeny, sfxEquip, sfxUnequip, sfxOpen,
         sfxPause, sfxUnpause, sfxSell, sfxItem, sfxBuff, sfxIronhavenBomb].forEach(sound => {
