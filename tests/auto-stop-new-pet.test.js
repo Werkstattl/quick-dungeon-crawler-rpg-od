@@ -17,6 +17,8 @@ function setup({ preference = 'true', enabled = true, random = 0 } = {}) {
     ]);
     const elements = new Map();
     const pending = [];
+    const sounds = [];
+    const record = name => ({ play: () => sounds.push(name) });
     let automaticClicks = 0;
     const getElement = selector => {
         if (!elements.has(selector)) {
@@ -59,7 +61,7 @@ function setup({ preference = 'true', enabled = true, random = 0 } = {}) {
         MIN_CURSE_LEVEL: 1, MAX_STANDARD_CURSE_LEVEL: 10,
         MAX_EQUIPMENT_LEVEL: 100,
         sfxPause: { play() {} }, sfxUnpause: { play() {} },
-        sfxOpen: { play() {} }, sfxDecline: { play() {} }, sfxConfirm: { play() {} },
+        sfxOpen: record('open'), sfxDecline: record('decline'), sfxConfirm: record('confirm'),
         t: key => key, nFormatter: String,
         applyTranslations() {}, addDungeonLog() {},
         continueExploring() {},
@@ -73,7 +75,7 @@ function setup({ preference = 'true', enabled = true, random = 0 } = {}) {
     }
     const run = code => vm.runInContext(code, context);
     run('dungeon.status.paused = false; dungeon.status.exploring = true');
-    return { context, storage, getElement, run, pending, clicks: () => automaticClicks };
+    return { context, storage, getElement, run, pending, sounds, clicks: () => automaticClicks };
 }
 
 test('finding a new pet stops Auto Mode, cancels queued actions and allows summoning', () => {
@@ -109,11 +111,30 @@ test('renaming a newly found companion saves it without summoning', () => {
     game.run('findCompanionAfterCombat(10); openCompanionModal()');
     const list = game.getElement('#available-companions');
     list.children[0].children[1].onclick();
+    assert.deepEqual(game.sounds, ['open', 'open']);
     game.getElement('input').value = '  Luna  ';
     list.children.at(-1).onsubmit({ preventDefault() {} });
     assert.equal(game.run('activeCompanion'), null);
     assert.equal(JSON.parse(game.storage.get('playerCompanions'))[0].customName, 'Luna');
+    assert.deepEqual(game.sounds, ['open', 'open', 'confirm']);
 });
+
+for (const method of ['button', 'Escape']) {
+    test(`cancelling a companion rename via ${method} plays decline once and discards the edit`, () => {
+        const game = setup();
+        game.run('giveCompanion(1); openCompanionModal()');
+        const before = game.storage.get('playerCompanions');
+        const originalName = game.run('playerCompanions[0].name');
+        game.getElement('#available-companions').children[0].children[1].onclick();
+        const input = game.getElement('input');
+        input.value = 'Draft';
+        if (method === 'Escape') input.onkeydown({ key: 'Escape', stopPropagation() {} });
+        else game.getElement('[type=button]').onclick();
+        assert.deepEqual(game.sounds, ['open', 'open', 'decline']);
+        assert.equal(game.storage.get('playerCompanions'), before);
+        assert.equal(game.run('playerCompanions[0].name'), originalName);
+    });
+}
 
 test('the companion portrait follows summoning, evolution and dismissal', () => {
     const game = setup();
