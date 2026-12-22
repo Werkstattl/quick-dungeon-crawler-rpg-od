@@ -22,6 +22,7 @@ function setup() {
         state() { return this.status; }
         load() { this.calls.push('load'); this.status = 'loaded'; return this; }
         play(...args) { this.calls.push(['play', ...args]); return 42; }
+        pause() { this.calls.push('pause'); return this; }
         volume(value) { if (value !== undefined) this.level = value; return this.level; }
     }
     const context = vm.createContext({
