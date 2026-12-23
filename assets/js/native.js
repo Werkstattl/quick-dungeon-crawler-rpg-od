@@ -5,6 +5,12 @@ let pendingPurchaseProductId = null;
 let purchasesReady = false;
 let purchasesInitializing = false;
 let reviewApiLoading = null;
+// Missing entries use the initial store; null means no usable fresh quote.
+const playProducts = new Map();
+let playLifetimeLookup = null;
+let playQueryInFlight = false;
+let pendingPlayCheck = null;
+let playOrderInFlight = false;
 
 async function loadNativeReviewApi() {
   if (!reviewApiLoading) {
@@ -115,16 +121,8 @@ async function initializePurchases() {
   }
 }
 
-async function configurePurchaseStore(platform) {
-  const store = purchaseApi.store;
-  const validatorUrl = typeof window.IAP_VALIDATOR_URL === 'string'
-    ? window.IAP_VALIDATOR_URL.trim()
-    : '';
-  if (validatorUrl) {
-    store.validator = validatorUrl;
-  }
-
-  store.register([
+function purchaseRegistrations(platform) {
+  return [
     {
       type: purchaseApi.ProductType.NON_CONSUMABLE,
       id: FORGE_PRODUCT_ID,
@@ -150,7 +148,19 @@ async function configurePurchaseStore(platform) {
       id: FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID,
       platform,
     },
-  ]);
+  ];
+}
+
+async function configurePurchaseStore(platform) {
+  const store = purchaseApi.store;
+  const validatorUrl = typeof window.IAP_VALIDATOR_URL === 'string'
+    ? window.IAP_VALIDATOR_URL.trim()
+    : '';
+  if (validatorUrl) {
+    store.validator = validatorUrl;
+  }
+
+  store.register(purchaseRegistrations(platform));
 
   store.error(error => {
     if (error && error.code === purchaseApi.ErrorCode.PAYMENT_CANCELLED) return;
@@ -159,7 +169,13 @@ async function configurePurchaseStore(platform) {
   });
 
   store.when()
-    .productUpdated(() => refreshPurchaseUI())
+    .productUpdated(product => {
+      if (platform === 'android-playstore' && product && product.id === FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID &&
+          !document.hidden && document.querySelectorAll('[data-iap-lifetime]').length) {
+        return preparePurchaseUI();
+      }
+      refreshPurchaseUI();
+    })
     .receiptUpdated(() => syncPurchaseEntitlements())
     .receiptsReady(() => {
       purchasesReady = true;
@@ -185,6 +201,12 @@ async function configurePurchaseStore(platform) {
       showPurchaseStatus('iap-status-verification-failed', true);
     });
 
+  if (platform === 'android-playstore' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pendingPlayCheck = null;
+      else if (document.querySelectorAll('[data-iap-lifetime]').length) preparePurchaseUI();
+    });
+  }
   const errors = await store.initialize([platform]);
   if (Array.isArray(errors) && errors.length) {
     console.error('Purchase initialization errors:', errors);
@@ -244,21 +266,182 @@ function syncPurchaseEntitlements() {
   );
 }
 
-async function orderProduct(productId) {
+// The bundled Play adapter merges offers by ID on store.update(). That can
+// retain expired offers and old tokens. Decode a fresh response in isolation,
+// still using the same store for ordering, receipts and entitlement checks.
+async function loadPlayProducts(plugin) {
+  const id = FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID;
+  playProducts.set(id, null);
+  let timer;
+  try {
+    // A JS timeout cannot cancel Play's shared native SKU query.
+    const query = plugin.getAvailableProducts({ inAppSkus: [id], subsSkus: [] });
+    playQueryInFlight = true;
+    const result = await Promise.race([
+      Promise.resolve(query).finally(() => { playQueryInFlight = false; }),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 10000); }),
+    ]);
+    if (!result) throw new Error('Play catalog unavailable');
+    // Android updates its ProductDetails for every registered SKU it returns.
+    const catalog = new purchaseApi.GooglePlay.Products(purchaseApi.store);
+    for (const registration of purchaseRegistrations('android-playstore')) {
+      const raw = result.products.find(p => p.productId === registration.id);
+      if (!raw) continue;
+      playProducts.set(registration.id, null);
+      const subscription = registration.type === purchaseApi.ProductType.PAID_SUBSCRIPTION;
+      if (raw.product_type !== (subscription ? 'subs' : 'inapp')) continue;
+      // The v11 decoder substitutes zero and formats its own price for missing fields.
+      if (!raw.offers && (!raw.formatted_price || !Number.isSafeInteger(raw.price_amount_micros))) continue;
+      const product = catalog.addProduct(registration, raw);
+      // Duplicate IDs collapse to one offer with the first token but the last price.
+      if (!subscription && raw.offers && product.offers.length !== raw.offers.length) continue;
+      playProducts.set(registration.id, product);
+    }
+  } catch (error) {
+    // Even on failure, native ProductDetails may have changed for any SKU.
+    // Keep each old quote unavailable until Play returns that product again.
+    for (const { id } of purchaseRegistrations('android-playstore')) {
+      if (purchaseProduct(id)) playProducts.set(id, null);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function refreshPlayLifetime() {
+  if (!purchasesReady || getPurchasePlatform() !== 'android-playstore' || isForgeLifetimeMembershipActive()) return;
+  const plugins = window.Capacitor.Plugins;
+  const plugin = plugins && plugins.PurchasePlugin;
+  if (!plugin || !purchaseApi.GooglePlay || !purchaseApi.GooglePlay.Products) return;
+  if (!playLifetimeLookup && !playQueryInFlight) {
+    playLifetimeLookup = loadPlayProducts(plugin).then(() => {
+      playLifetimeLookup = null;
+    });
+  }
+  return playLifetimeLookup;
+}
+
+function purchaseProduct(id) {
+  const platform = getPurchasePlatform();
+  if (platform === 'android-playstore' && playProducts.has(id)) return playProducts.get(id);
+  return purchaseApi.store.get(id, platform);
+}
+
+// The bundled Play adapter retains isPending when it marks a removed
+// payment CANCELLED. Re-run the same eligibility check without those
+// receipts, leaving the store's actual receipts and ownership untouched.
+function playOfferAvailable(offer) {
+  if (offer.canPurchase !== false) return true;
+  const store = purchaseApi.store;
+  const receipts = store.localReceipts;
+  if (!offer.productId || !receipts || !receipts.length) return false;
+  const current = receipts.filter(receipt => !receipt.transactions.every(transaction =>
+    transaction.isPending && transaction.state === purchaseApi.TransactionState.CANCELLED &&
+    transaction.products.some(product => product.id === offer.productId)
+  ));
+  if (current.length === receipts.length) return false;
+  const view = Object.create(store, { localReceipts: { value: current } });
+  return view.canPurchase(offer);
+}
+
+// Only the Lifetime SKU has interchangeable one-time Play offers. Subscription
+// phases (including trials) and permanent unlocks keep their store defaults.
+function lifetimeQuote() {
+  const platform = getPurchasePlatform();
+  const product = purchaseProduct(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID);
+  if (!product) return null;
+  if (platform !== 'android-playstore' || !Array.isArray(product.offers)) {
+    return { offer: product.getOffer(), pricing: product.pricing };
+  }
+  // CdvPurchase names the regular option after the SKU and appends @offerId
+  // for discounts. Without the token a named offer would order the default.
+  const id = FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID;
+  const offers = product.offers.filter(offer => {
+    if (!offer || typeof offer.order !== 'function' || !playOfferAvailable(offer)) return false;
+    if (offer.id !== id) {
+      if (typeof offer.id !== 'string' || !offer.id.startsWith(id + '@') || !offer.token) return false;
+    }
+    const phase = offer.pricingPhases && offer.pricingPhases.length === 1 && offer.pricingPhases[0];
+    return phase && typeof phase.price === 'string' && phase.price.trim() && phase.currency &&
+      Number.isSafeInteger(phase.priceMicros) && phase.priceMicros >= 0;
+  });
+  if (!offers.length) return null;
+  const base = offers.find(offer => offer.id === id);
+  let best = base || offers[0];
+  for (const offer of offers) {
+    const phase = offer.pricingPhases[0];
+    const current = best.pricingPhases[0];
+    if (phase.currency === current.currency && phase.priceMicros < current.priceMicros) best = offer;
+  }
+  const pricing = best.pricingPhases[0];
+  return {
+    offer: best,
+    pricing,
+    // Snapshot primitives: the plugin can mutate an existing offer on refresh.
+    key: JSON.stringify([best.id, pricing.priceMicros, pricing.currency, pricing.price]),
+    regular: base && base !== best ? base.pricingPhases[0] : null,
+  };
+}
+
+function playOrderBlocked(productId, offer) {
+  const store = purchaseApi.store;
+  const owned = id => store.owned({ id, platform: 'android-playstore' });
+  if (playQueryInFlight || !playOfferAvailable(offer) || owned(productId)) return true;
+  if (productId === FORGE_MEMBERSHIP_PRODUCT_ID &&
+      (isForgeMembershipActive() || owned(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID))) return true;
+
+  // Play can resolve order() while the payment is still pending, not owned.
+  const plans = [FORGE_MEMBERSHIP_PRODUCT_ID, FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID];
+  return plans.includes(productId) && (store.localTransactions || []).some(transaction =>
+    // Removed transactions retain isPending in the Play adapter.
+    transaction.isPending && transaction.state !== purchaseApi.TransactionState.CANCELLED &&
+    transaction.products.some(product => plans.includes(product.id))
+  );
+}
+
+async function orderProduct(productId, displayed) {
+  if (playOrderInFlight) return;
   if (!purchasesReady) {
     showPurchaseStatus('iap-status-loading', true);
     return;
   }
 
-  const product = purchaseApi.store.get(productId, getPurchasePlatform());
-  const offer = product && product.getOffer();
+  let offer;
+  if (productId === FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID) {
+    const current = lifetimeQuote();
+    // A changed quote needs another tap. The caller redraws it in finally.
+    if (displayed && (!current || current.key !== displayed.key)) return;
+    offer = current && current.offer;
+  } else {
+    pendingPlayCheck = null; // Another selection supersedes a pending price check.
+    let product = purchaseProduct(productId);
+    if (playLifetimeLookup) {
+      const dialog = document.querySelectorAll('[data-iap-lifetime]')[0];
+      const price = JSON.stringify(product && product.pricing);
+      const request = {};
+      pendingPlayCheck = request;
+      await playLifetimeLookup;
+      if (pendingPlayCheck !== request) return;
+      pendingPlayCheck = null;
+      refreshPurchaseUI();
+      if (document.hidden || (dialog && dialog.isConnected === false)) return;
+      product = purchaseProduct(productId);
+      if (playOrderInFlight || price !== JSON.stringify(product && product.pricing)) return;
+    }
+    offer = product && product.getOffer();
+  }
   if (!offer) {
     showPurchaseStatus('iap-status-unavailable', true);
     return;
   }
 
+  // Receipts and eligibility can change while waiting for the catalog.
+  const play = getPurchasePlatform() === 'android-playstore';
+  if (play && playOrderBlocked(productId, offer)) return;
   pendingPurchaseProductId = productId;
   showPurchaseStatus('iap-status-processing');
+  // The Play sheet can outlive both the price check and the approval callback.
+  playOrderInFlight = play;
   try {
     const error = await offer.order();
     if (error) pendingPurchaseProductId = null;
@@ -272,6 +455,8 @@ async function orderProduct(productId) {
     pendingPurchaseProductId = null;
     console.error('Purchase failed:', error);
     showPurchaseStatus('iap-status-error', true);
+  } finally {
+    playOrderInFlight = false;
   }
 }
 
@@ -291,7 +476,7 @@ function buyForgeMembership() {
   return orderProduct(FORGE_MEMBERSHIP_PRODUCT_ID);
 }
 
-function buyForgeLifetimeMembership() {
+async function buyForgeLifetimeMembership(displayed, button) {
   if (isForgeLifetimeMembershipActive()) return;
   if (!isNativePurchasePlatform()) {
     if (/Android/i.test(navigator.userAgent)) {
@@ -301,7 +486,20 @@ function buyForgeLifetimeMembership() {
     }
     return;
   }
-  return orderProduct(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID);
+  if (isApplePurchasePlatform()) return orderProduct(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID);
+  if (playOrderInFlight || pendingPlayCheck || (button && button.disabled)) return;
+  const request = {};
+  pendingPlayCheck = request;
+  try {
+    if (button) button.disabled = true;
+    await refreshPlayLifetime();
+    if (pendingPlayCheck !== request || isForgeLifetimeMembershipActive() || document.hidden ||
+        (button && button.isConnected === false)) return;
+    return await orderProduct(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID, displayed);
+  } finally {
+    if (pendingPlayCheck === request) pendingPlayCheck = null;
+    refreshPurchaseUI();
+  }
 }
 
 async function restoreNativePurchases() {
@@ -309,6 +507,7 @@ async function restoreNativePurchases() {
     showPurchaseStatus('iap-status-loading', true);
     return;
   }
+  pendingPlayCheck = null;
   showPurchaseStatus('iap-status-restoring');
   try {
     const error = await purchaseApi.store.restorePurchases();
@@ -348,6 +547,7 @@ function showPurchaseStatus(key, isError = false) {
 function refreshPurchaseUI(root = document) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   const platform = getPurchasePlatform();
+  const lifetime = platform && purchasesReady && !playLifetimeLookup && lifetimeQuote();
 
   root.querySelectorAll('[data-iap-product]').forEach(element => {
     const productId = element.dataset.iapProduct;
@@ -361,16 +561,31 @@ function refreshPurchaseUI(root = document) {
       return;
     }
     if (!purchasesReady) return;
-    const product = purchaseApi.store.get(productId, platform);
+    const isLifetime = productId === FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID;
+    if (isLifetime && platform === 'android-playstore') element.hidden = isForgeLifetimeMembershipActive();
+    const product = isLifetime ? lifetime : purchaseProduct(productId);
     const price = product && product.pricing && product.pricing.price;
     if (!price) {
-      element.textContent = typeof t === 'function' ? t('iap-status-unavailable') : 'iap-status-unavailable';
+      const key = isLifetime && playLifetimeLookup ? 'iap-price-loading' : 'iap-status-unavailable';
+      element.textContent = typeof t === 'function' ? t(key) : key;
       return;
     }
     const key = productId === FORGE_MEMBERSHIP_PRODUCT_ID
       ? 'iap-price-per-month'
       : 'iap-price-one-time';
     element.textContent = typeof t === 'function' ? t(key, { price }) : price;
+  });
+
+  root.querySelectorAll('[data-iap-lifetime-discount]').forEach(element => {
+    const regular = lifetime && lifetime.regular;
+    element.hidden = !regular || isForgeLifetimeMembershipActive();
+    if (element.hidden) return;
+    const fraction = lifetime.pricing.priceMicros / regular.priceMicros;
+    const percent = Math.round((1 - fraction) * 100);
+    element.querySelector('s').textContent = regular.price;
+    const badge = element.querySelector('bdi');
+    badge.hidden = percent === 0 || (percent === 100 && fraction > 0);
+    badge.textContent = `−${percent}%`;
   });
 
   root.querySelectorAll('[data-iap-store-terms]').forEach(element => {
@@ -404,12 +619,12 @@ function refreshPurchaseUI(root = document) {
   });
   root.querySelectorAll('[data-iap-lifetime]').forEach(button => {
     const owned = isForgeLifetimeMembershipActive();
-    const product = platform && purchasesReady && purchaseApi.store.get(FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID, platform);
     const key = owned ? 'forge-membership-lifetime-owned' : 'forge-membership-buy-lifetime';
-    button.disabled = owned || (Boolean(platform) && (!product || !product.getOffer()));
+    button.disabled = owned || Boolean(pendingPlayCheck || playLifetimeLookup) ||
+      (Boolean(platform) && (!lifetime || !lifetime.offer));
     button.setAttribute('data-i18n', key);
     button.textContent = typeof t === 'function' ? t(key) : key;
-    button.onclick = buyForgeLifetimeMembership;
+    button.onclick = () => buyForgeLifetimeMembership(lifetime, button);
   });
   root.querySelectorAll('[data-iap-lifetime-subscription-note]').forEach(element => {
     element.hidden = !isForgeSubscriptionActive() || isForgeLifetimeMembershipActive();
@@ -436,6 +651,7 @@ function getForgeMembershipMarkup(subscribeButtonId) {
     <div class="forge-membership-plans">
       <div class="forge-membership-plan">
         <h5 data-i18n="forge-membership-lifetime">Lifetime Membership</h5>
+        <p data-iap-lifetime-discount hidden><s></s> <bdi dir="ltr"></bdi></p>
         <p class="forge-unlock-price" data-iap-product="${FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID}" data-i18n="iap-price-loading">Price shown at checkout</p>
         <p class="forge-membership-terms" data-i18n="forge-membership-lifetime-terms">All membership benefits forever. Pay once, no renewal.</p>
         <p class="forge-membership-terms" data-iap-lifetime-subscription-note hidden data-i18n="forge-membership-lifetime-subscription-note">Buying lifetime does not cancel your monthly subscription. Manage it through your store.</p>
@@ -453,7 +669,9 @@ function getForgeMembershipMarkup(subscribeButtonId) {
 }
 
 function preparePurchaseUI(root = document) {
+  const lookup = refreshPlayLifetime();
   refreshPurchaseUI(root);
+  if (lookup) return lookup.then(() => refreshPurchaseUI(root));
 }
 
 function openExternal(url) {

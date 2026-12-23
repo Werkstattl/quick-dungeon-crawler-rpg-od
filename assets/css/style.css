@@ -1645,6 +1645,29 @@ button:focus-visible {
     margin-top: auto;
 }
 
+[data-iap-lifetime-discount] {
+    color: #ccc;
+    overflow-wrap: anywhere;
+}
+
+[data-iap-lifetime-discount] s {
+    text-decoration: line-through;
+}
+
+[data-iap-lifetime-discount] bdi {
+    margin-inline-start: 0.3em;
+    padding: 0.08em 0.4em;
+    border-radius: 0.3em;
+    background: #254c36;
+    color: #a4ffbd;
+    font-weight: bold;
+}
+
+[data-iap-lifetime-discount]:not([hidden]) + .forge-unlock-price {
+    font-size: 1.15em;
+    overflow-wrap: anywhere;
+}
+
 .forge-unlock-price {
     color: #ffd166;
     font-weight: bold;
