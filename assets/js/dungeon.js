@@ -775,27 +775,26 @@ const selectDungeonRoute = (routeKey) => {
 const showRouteChoiceEvent = () => {
     dungeon.status.event = true;
     currentEvent = "routeChoice";
-    const choices = `
-        <div class="decision-panel route-choice-panel">
-            <button id="choice1" data-route="balanced" class="route-choice route-choice--balanced"><i class="fas fa-scale-balanced" aria-hidden="true"></i><span data-i18n="route-balanced">${t('route-balanced')}</span></button>
-            <button id="choice2" data-route="spoils" class="route-choice route-choice--spoils"><i class="fas fa-sack-dollar" aria-hidden="true"></i><span data-i18n="route-spoils">${t('route-spoils')}</span></button>
-            <button id="choice3" data-route="sanctuary" class="route-choice route-choice--sanctuary"><i class="fas fa-place-of-worship" aria-hidden="true"></i><span data-i18n="route-sanctuary">${t('route-sanctuary')}</span></button>
-            <button id="choice4" data-route="descent" class="route-choice route-choice--descent"><i class="fas fa-stairs" aria-hidden="true"></i><span data-i18n="route-descent">${t('route-descent')}</span></button>
-        </div>`;
-    addDungeonLog(t('route-choice-found'), choices);
+    const icons = {
+        balanced: 'fa-scale-balanced',
+        spoils: 'fa-sack-dollar',
+        sanctuary: 'fa-place-of-worship',
+        descent: 'fa-stairs',
+    };
+    const buttons = DUNGEON_ROUTE_KEYS.map((route, index) => {
+        const name = `route-${route}`;
+        const hint = `route-hint-${route}`;
+        return `
+            <button id="choice${index + 1}" data-route="${route}" class="route-choice route-choice--${route}">
+                <strong><i class="fas ${icons[route]}" aria-hidden="true"></i> <span data-i18n="${name}">${t(name)}</span></strong>
+                <small data-i18n="${hint}">${t(hint)}</small>
+            </button>`;
+    });
+    addDungeonLog(t('route-choice-found'), `<div class="decision-panel route-choice-panel">${buttons.join('')}</div>`);
 
-    document.querySelector("#choice1").onclick = function () {
-        selectDungeonRoute("balanced");
-    };
-    document.querySelector("#choice2").onclick = function () {
-        selectDungeonRoute("spoils");
-    };
-    document.querySelector("#choice3").onclick = function () {
-        selectDungeonRoute("sanctuary");
-    };
-    document.querySelector("#choice4").onclick = function () {
-        selectDungeonRoute("descent");
-    };
+    DUNGEON_ROUTE_KEYS.forEach((route, index) => {
+        document.querySelector(`#choice${index + 1}`).onclick = () => selectDungeonRoute(route);
+    });
     autoConfirm();
 };
 
