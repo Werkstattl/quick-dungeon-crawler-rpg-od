@@ -534,6 +534,7 @@ const initialDungeonLoad = () => {
     const savedDungeon = safeLoad(STORAGE_KEYS.dungeon, STORAGE_KEYS.dungeonBackup);
     if (savedDungeon !== null) {
         dungeon = savedDungeon;
+        const savedStatus = dungeon.status;
         dungeon.status = {
             exploring: false,
             paused: true,
@@ -568,6 +569,15 @@ const initialDungeonLoad = () => {
         ensureSpecialEventsState();
         ensureRouteChoiceState();
         ensureRunStatisticsShape();
+        // A visited merchant may already be resolved. Never infer an offer from old log entries.
+        if (savedStatus && savedStatus.event === true
+            && savedStatus.forgeTokenOffer === getForgeTokenMerchantTokenCount()
+            && dungeon.specialEvents.floor13ForgeTokenMerchantVisited && !forgeUnlocked
+            && dungeon.progress.floor === FORGE_TOKEN_MERCHANT_FLOOR
+            && dungeon.progress.room >= 1 && dungeon.progress.room <= dungeon.progress.roomLimit
+            && !player.inCombat && !hasSavedDefeat()) {
+            openForgeTokenOffer(savedStatus.forgeTokenOffer);
+        }
         updateDungeonLog();
     }
 
@@ -1457,50 +1467,61 @@ const wanderingShopEvent = () => {
     autoConfirm();
 };
 
-const forgeTokenMerchantEvent = () => {
+const isForgeTokenMerchantOpen = () => dungeon.status.event && currentEvent === 'forgeTokenMerchant';
+
+const openForgeTokenOffer = tokenCount => {
+    currentEvent = 'forgeTokenMerchant';
     dungeon.status.event = true;
-    ensureSpecialEventsState();
-    dungeon.specialEvents.floor13ForgeTokenMerchantVisited = true;
-    const tokenCount = getForgeTokenMerchantTokenCount();
+    dungeon.status.forgeTokenOffer = tokenCount;
+};
+
+const forgeTokenMerchantMessage = (action, tokenCount) => {
     const keySuffix = tokenCount > 1 ? '-multiple' : '';
     const cost = FORGE_TOKEN_MERCHANT_COST * tokenCount;
     const costMarkup = `<i class='fas fa-coins' style='color: #FFD700;'></i><span class='Common'>${nFormatter(cost)}</span>`;
-    const choices = `
-        <div class="decision-panel">
-            <button id="choice1" data-i18n="buy">${t('buy')}</button>
-            <button id="choice2" data-i18n="ignore">${t('ignore')}</button>
-        </div>`;
-    addDungeonLog(`<span class='Legendary'>${t(`forge-token-merchant-offer${keySuffix}`, { cost: costMarkup, count: tokenCount })}</span>`, choices);
-    document.querySelector("#choice1").onclick = function () {
-        if (!dungeon.status.event) {
-            return;
-        }
+    return t(`forge-token-merchant-${action}${keySuffix}`, { cost: costMarkup, count: tokenCount });
+};
+
+const forgeTokenOfferLog = () =>
+    `<span class='Legendary'>${forgeTokenMerchantMessage('offer', dungeon.status.forgeTokenOffer)}</span>`;
+
+const forgeTokenMerchantEvent = () => {
+    ensureSpecialEventsState();
+    dungeon.specialEvents.floor13ForgeTokenMerchantVisited = true;
+    openForgeTokenOffer(getForgeTokenMerchantTokenCount());
+    addDungeonLog(forgeTokenOfferLog());
+    saveData({ forceNative: true });
+    autoConfirm();
+};
+
+const resolveForgeTokenMerchant = buy => {
+    if (!isForgeTokenMerchantOpen()) return;
+    const tokenCount = dungeon.status.forgeTokenOffer;
+    delete dungeon.status.forgeTokenOffer;
+    if (!buy || forgeUnlocked) {
+        ignoreEvent();
+    } else {
+        dungeon.status.event = false;
+        currentEvent = null;
+        const cost = FORGE_TOKEN_MERCHANT_COST * tokenCount;
         if (player.gold < cost) {
             sfxDeny.play();
             addDungeonLog(t('not-enough-gold'));
-            dungeon.status.event = false;
-            currentEvent = null;
-            return;
+        } else {
+            if (typeof ensureForgeTokenInventory === 'function') {
+                ensureForgeTokenInventory();
+            } else if (!Number.isFinite(Number(player.inventory.forgeTokens))) {
+                player.inventory.forgeTokens = 0;
+            }
+            player.gold -= cost;
+            player.inventory.forgeTokens += tokenCount;
+            sfxSell.play();
+            addDungeonLog(forgeTokenMerchantMessage('purchase', tokenCount));
+            playerLoadStats();
         }
-        if (typeof ensureForgeTokenInventory === 'function') {
-            ensureForgeTokenInventory();
-        } else if (!Number.isFinite(Number(player.inventory.forgeTokens))) {
-            player.inventory.forgeTokens = 0;
-        }
-        player.gold -= cost;
-        player.inventory.forgeTokens += tokenCount;
-        sfxSell.play();
-        addDungeonLog(t(`forge-token-merchant-purchase${keySuffix}`, { cost: costMarkup, count: tokenCount }));
-        playerLoadStats();
-        dungeon.status.event = false;
-        currentEvent = null;
-        saveData({ forceNative: true });
     }
-    document.querySelector("#choice2").onclick = function () {
-        ignoreEvent();
-    };
-    autoConfirm();
-}
+    saveData({ forceNative: true });
+};
 
 // Non choices dungeon event messages
 const nothingEvent = () => {
@@ -1684,6 +1705,12 @@ const updateDungeonLog = (choices, isNewEntry) => {
     if (showVillage) choices = renderVillage();
     const showAltar = dungeon.status.event && currentEvent === 'bloodAltar';
     if (showAltar) choices = renderBloodAltar();
+    const showMerchant = isForgeTokenMerchantOpen();
+    if (showMerchant) choices = `
+        <div class="decision-panel">
+            <button id="choice1" data-i18n="buy">${t('buy')}</button>
+            <button id="choice2" data-i18n="ignore">${t('ignore')}</button>
+        </div>`;
     dungeonLog.innerHTML = "";
 
     // Determine log flow direction (default: bottom)
@@ -1729,6 +1756,10 @@ const updateDungeonLog = (choices, isNewEntry) => {
     }
 
     bindDungeonSellButtons();
+    if (showMerchant) {
+        document.querySelector('#choice1').onclick = () => resolveForgeTokenMerchant(true);
+        document.querySelector('#choice2').onclick = () => resolveForgeTokenMerchant(false);
+    }
     if (showAltar) {
         dungeonLog.querySelectorAll('[data-altar]').forEach(button => {
             button.onclick = () => resolveBloodAltar(Number(button.dataset.altar));
@@ -1860,7 +1891,9 @@ const clearDungeonLog = () => {
     let storedChoiceContainer = null;
     let preservedLogEntry = null;
     const dungeonLogElement = document.querySelector('#dungeonLog');
-    if (dungeonLogElement) {
+    if (isForgeTokenMerchantOpen()) {
+        preservedLogEntry = forgeTokenOfferLog();
+    } else if (dungeonLogElement) {
         const activeChoiceButton = dungeonLogElement.querySelector('#choice1, #choice2, #choice3, #choice4');
         if (activeChoiceButton) {
             storedChoiceContainer = activeChoiceButton.parentElement;
