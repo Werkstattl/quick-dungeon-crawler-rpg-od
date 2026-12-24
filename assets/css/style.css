@@ -1460,6 +1460,24 @@ button:focus-visible {
     overflow-y: auto;
 }
 
+#inventory-forge {
+    flex: none;
+    width: 100%;
+    min-height: 44px;
+    padding: .4rem;
+    color: var(--accent);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+#inventory-refine-hint:not([hidden]) {
+    display: block;
+    margin-top: .2rem;
+    color: var(--text-main);
+    font-weight: normal;
+    font-size: .85em;
+}
+
 #inventory .content .inventorySlots {
     padding: 0 0.7em 0.4em;
     min-height: 3.4rem;
@@ -4512,6 +4530,14 @@ header svg { display: block; }
 #forge-confirm:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* A disabled action can also explain what the player still needs. */
+#forge-confirm:disabled[data-i18n^="not-enough-"] {
+    opacity: 1;
+    color: #ffb6a8;
+    background: #241d19;
+    box-shadow: none;
 }
 
 .forge-current-gold {

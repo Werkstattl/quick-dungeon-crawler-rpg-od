@@ -62,6 +62,9 @@ const persistPermanentForgeUnlock = (active) => {
 
 const cachedPermanentForgeUnlock = hasCachedPermanentForgeUnlock();
 let forgeUnlocked = cachedPermanentForgeUnlock;
+const inventoryRefineHint = typeof document !== 'undefined' ? document.querySelector('#inventory-refine-hint') : null;
+if (inventoryRefineHint) inventoryRefineHint.hidden = forgeUnlocked;
+
 const forgeEntitlements = {
     desktop: false,
     membership: false,
@@ -300,6 +303,7 @@ function setForgeEntitlement(source, active) {
         }
     }
     forgeUnlocked = Object.values(forgeEntitlements).some(Boolean);
+    if (inventoryRefineHint) inventoryRefineHint.hidden = forgeUnlocked;
     if (forgeModalElement && forgeModalElement.style.display === 'flex') {
         updateForgeDisplay();
     }
@@ -1073,14 +1077,14 @@ const updateRerollDisplay = () => {
         return;
     }
 
-    if (!hasForgeActionAccess()) {
+    const hasRerollGold = selectedRerollItem && player.gold >= rerollCost;
+    const hasRerollStones = selectedRerollItem
+        && (typeof getRefineStoneCount === 'function' ? getRefineStoneCount() : 0) >= rerollStoneCost;
+    if (!hasForgeActionAccess() && (!selectedRerollItem || (hasRerollGold && hasRerollStones))) {
         setForgeUnlockButton(confirmButton);
         return;
     }
 
-    const hasRerollGold = selectedRerollItem && canPayForgeAction(rerollCost);
-    const hasRerollStones = selectedRerollItem
-        && (typeof getRefineStoneCount === 'function' ? getRefineStoneCount() : 0) >= rerollStoneCost;
     if (hasRerollGold && hasRerollStones) {
         confirmButton.disabled = false;
         confirmButton.setAttribute('data-i18n', 'reroll-equipment');
@@ -1157,14 +1161,13 @@ const updateRefineDisplay = () => {
         return;
     }
 
-    if (selectedRefineItem && !hasForgeActionAccess(getSelectedRefineLevel())) {
-        setForgeUnlockButton(confirmButton);
-        return;
-    }
-
     const hasStones = (typeof getRefineStoneCount === 'function' ? getRefineStoneCount() : 0) >= refineStoneCost;
     const hasCores = (typeof getGuardianCoreCount === 'function' ? getGuardianCoreCount() : 0) >= refineCoreCost;
-    if (selectedRefineItem && canPayForgeAction(refineCost, getSelectedRefineLevel()) && hasStones && hasCores) {
+    if (selectedRefineItem && hasStones && hasCores && player.gold >= refineCost) {
+        if (!hasForgeActionAccess(getSelectedRefineLevel())) {
+            setForgeUnlockButton(confirmButton);
+            return;
+        }
         confirmButton.disabled = false;
         confirmButton.removeAttribute('data-i18n');
         confirmButton.textContent = t('forge-refine-to', { level: getSelectedRefineLevel() + 1 });
@@ -1326,7 +1329,7 @@ const updateForgeDisplay = () => {
         sfxUnequip.play();
     };
 
-    if (!hasForgeActionAccess()) {
+    if (!hasForgeActionAccess() && (!forgeResult || player.gold >= forgeCost)) {
         setForgeUnlockButton(confirmButton);
         return;
     }
