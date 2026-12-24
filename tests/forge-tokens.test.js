@@ -576,3 +576,62 @@ test('every locale includes the Forge Token event and Forge UI text', () => {
         assert.equal(locale['use-forge-token'], undefined, `${file} still contains use-forge-token`);
     }
 });
+
+test('inventory refinement tip follows cached and changing Forge access, not token balance', () => {
+    for (const cached of [false, true]) {
+        const hint = { hidden: true };
+        const context = vm.createContext({
+            console,
+            localStorage: { getItem: key => key === 'forgePermanentUnlocked' && cached ? 'true' : null },
+            document: { querySelector: id => id === '#inventory-refine-hint' ? hint : null },
+            player: { inventory: { forgeTokens: 1 } },
+        });
+        vm.runInContext(forgeSource, context);
+        assert.equal(hint.hidden, cached);
+        evaluate(context, "setForgeEntitlement('membership', true)");
+        assert.equal(hint.hidden, true);
+        evaluate(context, "setForgeEntitlement('membership', false)");
+        assert.equal(hint.hidden, cached);
+    }
+});
+
+test('reroll and merge quotes prioritize missing resources over unlocking', () => {
+    const context = createForgeContext({ gold: 999 });
+    const button = { setAttribute() {} };
+    const elements = { '#forge-confirm': button, '#forge-clear': {}, '#forge-slot-1': {}, '#forge-slot-2': {} };
+    context.document = { querySelector: id => elements[id] || null, querySelectorAll: () => [] };
+    context.t = key => key;
+    context.getRefineStoneCount = () => context.player.inventory.refineStones;
+    context.equipmentIcon = context.equipmentName = context.formatEquipmentLevelTier = () => '';
+    evaluate(context, `
+        forgeMode = 'reroll';
+        selectedRerollItem = { equipment: {} };
+        rerollCost = 1000;
+        rerollStoneCost = 1;
+        updateForgeDisplay();
+    `);
+    assert.equal(button.textContent, 'not-enough-refine-stones');
+    assert.equal(button.disabled, true);
+    context.player.inventory.refineStones = 1;
+    for (const mode of ['reroll', 'merge']) {
+        if (mode === 'merge') {
+            evaluate(context, `
+                forgeMode = 'merge';
+                selectedForgeItems = [1, 2, 3].map(() => ({ equipment: { tier: 1, rarity: 'Common' } }));
+                selectedForgeCategory = 'Sword';
+                forgeResult = {};
+                forgeCost = 1000;
+            `);
+        }
+        evaluate(context, 'player.gold = 999; updateForgeDisplay()');
+        assert.equal(button.textContent, 'not-enough-gold', mode);
+        assert.equal(button.disabled, true);
+        evaluate(context, 'player.gold = 1000; updateForgeDisplay()');
+        assert.equal(button.textContent, 'unlock-the-forge', mode);
+        assert.equal(button.disabled, false);
+        evaluate(context, 'player.inventory.forgeTokens = 1; updateForgeDisplay()');
+        assert.equal(button.textContent, mode === 'merge' ? 'forge-equipment' : 'reroll-equipment');
+        assert.equal(button.disabled, false);
+        context.player.inventory.forgeTokens = 0;
+    }
+});

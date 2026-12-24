@@ -314,3 +314,29 @@ test('the run summary lists collected Guardian Cores next to Refine Stones', () 
     const emptyHtml = evaluate(context, 'statsEl.innerHTML');
     assert.ok(emptyHtml.includes(row('guardian-cores', '0')), emptyHtml);
 });
+
+test('a missing token does not mask missing refinement resources', () => {
+    const { context, elements } = createRefinePanelContext({ refineLevel: 10 });
+    const button = elements['#forge-confirm'];
+    evaluate(context, 'forgeUnlocked = false; updateForgeDisplay()');
+    assert.equal(button.textContent, 'unlock-the-forge');
+    const unlock = button.onclick;
+    for (const [stones, cores, gold, label] of [
+        [0, 0, 0, 'not-enough-refine-stones'],
+        [100, 0, 0, 'not-enough-guardian-cores'],
+        [100, 1, 0, 'not-enough-gold'],
+    ]) {
+        Object.assign(context.player.inventory, { refineStones: stones, guardianCores: cores });
+        context.player.gold = gold;
+        evaluate(context, 'updateForgeDisplay()');
+        assert.equal(button.textContent, label);
+        assert.equal(button.disabled, true);
+        assert.notEqual(button.onclick, unlock);
+        const before = JSON.stringify(context.player);
+        button.onclick();
+        assert.equal(JSON.stringify(context.player), before);
+    }
+    evaluate(context, 'player.gold = refineCost; updateForgeDisplay()');
+    assert.equal(button.disabled, false);
+    assert.equal(button.onclick, unlock);
+});
