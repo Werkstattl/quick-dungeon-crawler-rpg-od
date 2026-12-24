@@ -684,6 +684,72 @@ test('a configured validator must verify lifetime before benefits are granted', 
     assert.equal(state.lifetimeMembershipStates.at(-1), true);
 });
 
+test('membership overview separates free combat from standalone store options without extra buy buttons', () => {
+    const start = mainSource.indexOf('defaultModalElement.innerHTML = `', mainSource.indexOf('forgeMembership.onclick'));
+    const template = mainSource.slice(mainSource.indexOf('`', start), mainSource.indexOf('`;', start) + 1);
+    for (const platform of ['android-playstore', 'ios-appstore', 'web', 'desktop']) {
+        const { context } = createPurchaseContext(platform);
+        if (platform === 'desktop') context.window.electronAPI = {};
+        const markup = vm.runInContext(template, context);
+        const overview = markup.split('<div class="forge-unlock-options">')[0];
+        if (platform === 'web' || platform === 'desktop') {
+            assert.ok(overview.includes('forge-membership-description'));
+            assert.ok(!overview.includes('data-iap-product'));
+            continue;
+        }
+        assert.ok(overview.includes('data-i18n="iap-free-in-combat"'), platform);
+        assert.ok(overview.includes('data-i18n="iap-separate-unlocks"'));
+        assert.match(overview, /data-i18n="menu".*?data-i18n="auto-mode".*?data-iap-product="automode_unlock_premium"/s);
+        assert.match(overview, /data-i18n="inventory".*?data-i18n="the-forge".*?data-iap-product="forge_unlock_premium"/s);
+        assert.equal(overview.match(/<button/g).length, 1, 'only the close button');
+    }
+});
+
+test('membership overview uses current individual prices unless access is unlocked or included', async () => {
+    const { context, products, callbacks, owned } = createPurchaseContext('android-playstore');
+    const auto = { dataset: { iapStandalone: '', iapProduct: context.AUTO_MODE_PRODUCT_ID } };
+    const forge = { dataset: { iapStandalone: '', iapProduct: context.FORGE_PRODUCT_ID } };
+    context.autoModeEntitlements = { legacy: true, purchase: false };
+    context.forgeEntitlements = { purchase: false };
+    context.document.querySelectorAll = selector => selector === '[data-iap-product]' ? [auto, forge] : [];
+    vm.runInContext('refreshPurchaseUI()', context);
+    assert.equal(auto.textContent, 'title-unlocked-label', 'legacy access also works offline');
+    await vm.runInContext('initializePurchases()', context);
+    context.autoModeEntitlements.legacy = false;
+    products.set(context.AUTO_MODE_PRODUCT_ID, { pricing: { price: '2,49 €' } });
+    callbacks.receiptsReady();
+    assert.equal(auto.textContent, 'iap-price-one-time:2,49 €');
+    assert.equal(forge.textContent, 'iap-status-unavailable');
+    products.set(context.FORGE_PRODUCT_ID, { pricing: { price: '3,79 €' } });
+    callbacks.productUpdated();
+    assert.equal(forge.textContent, 'iap-price-one-time:3,79 €');
+    context.forgeEntitlements.purchase = true;
+    owned.add(context.FORGE_MEMBERSHIP_PRODUCT_ID);
+    callbacks.receiptUpdated();
+    vm.runInContext('refreshPurchaseUI()', context);
+    assert.equal(auto.textContent, 'iap-included');
+    assert.equal(forge.textContent, 'title-unlocked-label');
+    owned.clear();
+    callbacks.receiptUpdated();
+    vm.runInContext('refreshPurchaseUI()', context);
+    assert.equal(auto.textContent, 'iap-price-one-time:2,49 €');
+    assert.equal(forge.textContent, 'title-unlocked-label');
+});
+
+test('membership overview explains free combat and separate unlocks in every locale', () => {
+    const dir = path.resolve(__dirname, '../assets/locales');
+    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
+        const locale = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        for (const key of ['iap-free-in-combat', 'iap-separate-unlocks', 'iap-forge-token-access', 'iap-included']) {
+            assert.ok(typeof locale[key] === 'string' && locale[key].trim(), `${file}: ${key}`);
+        }
+        assert.match(locale['iap-price-one-time'], /\{price\}/);
+        if (file === 'en.json') {
+            assert.match(locale['forge-membership-benefit-premium'], /Forge and Auto Mode/);
+        }
+    }
+});
+
 test('membership UI shows store prices, permits subscription upgrades, and keeps subscription management separate', async () => {
     const state = createPurchaseContext();
     const lifetimePrice = { dataset: { iapProduct: 'the_forge_membership_lifetime' } };

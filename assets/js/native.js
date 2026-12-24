@@ -560,6 +560,16 @@ function refreshPurchaseUI(root = document) {
       element.textContent = typeof t === 'function' ? t(fallbackKey) : fallbackKey;
       return;
     }
+    if (element.dataset.iapStandalone !== undefined) {
+      const unlocked = productId === AUTO_MODE_PRODUCT_ID
+        ? autoModeEntitlements.purchase || autoModeEntitlements.legacy
+        : forgeEntitlements.purchase;
+      if (unlocked || isForgeMembershipActive()) {
+        element.textContent = t(unlocked ? 'title-unlocked-label' : 'iap-included');
+        return;
+      }
+      if (!purchasesReady) element.textContent = '—';
+    }
     if (!purchasesReady) return;
     const isLifetime = productId === FORGE_LIFETIME_MEMBERSHIP_PRODUCT_ID;
     if (isLifetime && platform === 'android-playstore') element.hidden = isForgeLifetimeMembershipActive();
@@ -637,11 +647,34 @@ function refreshPurchaseUI(root = document) {
   });
 }
 
+function getMembershipOverviewMarkup() {
+  if (!getPurchasePlatform() || isDesktopPremiumBuild()) {
+    return `<p data-i18n="forge-membership-description">Support ongoing development of Quick Dungeon Crawler and receive Forge Member benefits.</p>`;
+  }
+  return `<div class="iap-option-row">
+    <strong data-i18n="auto-attack">Auto Attack</strong>
+    <span data-i18n="iap-free-in-combat">Free in combat</span>
+  </div>
+  <section class="forge-unlock-option iap-standalone">
+    <h4 data-i18n="iap-separate-unlocks">Available separately</h4>
+    <div class="iap-option-row">
+      <div><small data-i18n="menu">Menu</small> › <strong data-i18n="auto-mode">Auto Mode</strong></div>
+      <span data-iap-standalone data-iap-product="${AUTO_MODE_PRODUCT_ID}">—</span>
+    </div>
+    <small data-i18n="auto-mode-description">Automatically engage enemies, claim loot and open doors.</small>
+    <div class="iap-option-row">
+      <div><small data-i18n="inventory">Inventory</small> › <strong data-i18n="the-forge">The Forge</strong></div>
+      <span data-iap-standalone data-iap-product="${FORGE_PRODUCT_ID}">—</span>
+    </div>
+    <small data-i18n="iap-forge-token-access">No tokens needed. Gold and material costs still apply.</small>
+  </section>`;
+}
+
 function getForgeMembershipMarkup(subscribeButtonId) {
   return `<section class="forge-unlock-option">
     <h4 data-i18n="forge-membership">The Forge Membership</h4>
     <ul class="forge-membership-benefits">
-      <li data-i18n="forge-membership-benefit-premium">Access to all premium features, including Auto Mode.</li>
+      <li data-i18n="forge-membership-benefit-premium">All premium features, including the Forge and Auto Mode.</li>
       <li data-i18n="forge-membership-benefit-inventory">Expanded inventory (+50 slots)</li>
       <li data-i18n="forge-membership-benefit-resting">Enhanced resting recovery</li>
       <li data-i18n="forge-membership-benefit-gold">10% gold found</li>

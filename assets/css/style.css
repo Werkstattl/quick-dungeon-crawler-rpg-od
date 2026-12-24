@@ -1636,6 +1636,26 @@ button:focus-visible {
     margin: 0;
 }
 
+.iap-option-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2em 0.6em;
+}
+
+.iap-option-row span {
+    color: #a4ffbd;
+}
+
+.iap-standalone .iap-option-row span {
+    color: #ffd166;
+}
+
+.iap-standalone small {
+    color: #d3d3d3;
+    font-size: 0.9em;
+}
+
 .forge-membership-plans {
     display: flex;
     flex-wrap: wrap;

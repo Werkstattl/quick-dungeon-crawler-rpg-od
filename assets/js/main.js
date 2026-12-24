@@ -795,7 +795,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                     <h3 data-i18n="forge-membership">The Forge Membership</h3>
                     <button type="button" class="title-close" id="forge-membership-close" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                 </div>
-                <p data-i18n="forge-membership-description">Support ongoing development of Quick Dungeon Crawler and receive Forge Member benefits.</p>
+                ${getMembershipOverviewMarkup()}
                 <div class="forge-unlock-options">
                 ${getForgeMembershipMarkup("forge-membership-subscribe")}
                 </div>
