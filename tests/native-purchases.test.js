@@ -684,7 +684,7 @@ test('a configured validator must verify lifetime before benefits are granted', 
     assert.equal(state.lifetimeMembershipStates.at(-1), true);
 });
 
-test('membership overview separates free combat from standalone store options without extra buy buttons', () => {
+test('membership overview shows standalone unlocks without Auto Attack or extra buy buttons', () => {
     const start = mainSource.indexOf('defaultModalElement.innerHTML = `', mainSource.indexOf('forgeMembership.onclick'));
     const template = mainSource.slice(mainSource.indexOf('`', start), mainSource.indexOf('`;', start) + 1);
     for (const platform of ['android-playstore', 'ios-appstore', 'web', 'desktop']) {
@@ -697,7 +697,7 @@ test('membership overview separates free combat from standalone store options wi
             assert.ok(!overview.includes('data-iap-product'));
             continue;
         }
-        assert.ok(overview.includes('data-i18n="iap-free-in-combat"'), platform);
+        assert.doesNotMatch(markup, /data-i18n="auto-attack"|Auto Attack/, platform);
         assert.ok(overview.includes('data-i18n="iap-separate-unlocks"'));
         assert.match(overview, /data-i18n="menu".*?data-i18n="auto-mode".*?data-iap-product="automode_unlock_premium"/s);
         assert.match(overview, /data-i18n="inventory".*?data-i18n="the-forge".*?data-iap-product="forge_unlock_premium"/s);
@@ -736,11 +736,11 @@ test('membership overview uses current individual prices unless access is unlock
     assert.equal(forge.textContent, 'title-unlocked-label');
 });
 
-test('membership overview explains free combat and separate unlocks in every locale', () => {
+test('membership overview explains separate unlocks in every locale', () => {
     const dir = path.resolve(__dirname, '../assets/locales');
     for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
         const locale = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-        for (const key of ['iap-free-in-combat', 'iap-separate-unlocks', 'iap-forge-token-access', 'iap-included']) {
+        for (const key of ['iap-separate-unlocks', 'iap-forge-token-access', 'iap-included']) {
             assert.ok(typeof locale[key] === 'string' && locale[key].trim(), `${file}: ${key}`);
         }
         assert.match(locale['iap-price-one-time'], /\{price\}/);

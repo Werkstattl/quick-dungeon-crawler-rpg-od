@@ -651,11 +651,7 @@ function getMembershipOverviewMarkup() {
   if (!getPurchasePlatform() || isDesktopPremiumBuild()) {
     return `<p data-i18n="forge-membership-description">Support ongoing development of Quick Dungeon Crawler and receive Forge Member benefits.</p>`;
   }
-  return `<div class="iap-option-row">
-    <strong data-i18n="auto-attack">Auto Attack</strong>
-    <span data-i18n="iap-free-in-combat">Free in combat</span>
-  </div>
-  <section class="forge-unlock-option iap-standalone">
+  return `<section class="forge-unlock-option iap-standalone">
     <h4 data-i18n="iap-separate-unlocks">Available separately</h4>
     <div class="iap-option-row">
       <div><small data-i18n="menu">Menu</small> › <strong data-i18n="auto-mode">Auto Mode</strong></div>

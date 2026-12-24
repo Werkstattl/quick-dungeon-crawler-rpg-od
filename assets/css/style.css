@@ -1644,10 +1644,6 @@ button:focus-visible {
 }
 
 .iap-option-row span {
-    color: #a4ffbd;
-}
-
-.iap-standalone .iap-option-row span {
     color: #ffd166;
 }
 
