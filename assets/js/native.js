@@ -586,16 +586,21 @@ function refreshPurchaseUI(root = document) {
     element.textContent = typeof t === 'function' ? t(key, { price }) : price;
   });
 
+  const regular = lifetime && !isForgeLifetimeMembershipActive() && lifetime.regular;
+  const fraction = regular ? lifetime.pricing.priceMicros / regular.priceMicros : 1;
+  const percent = Math.round((1 - fraction) * 100);
+  const showPercent = percent > 0 && (percent < 100 || fraction === 0);
   root.querySelectorAll('[data-iap-lifetime-discount]').forEach(element => {
-    const regular = lifetime && lifetime.regular;
-    element.hidden = !regular || isForgeLifetimeMembershipActive();
-    if (element.hidden) return;
-    const fraction = lifetime.pricing.priceMicros / regular.priceMicros;
-    const percent = Math.round((1 - fraction) * 100);
+    element.hidden = !regular;
+    if (!regular) return;
     element.querySelector('s').textContent = regular.price;
     const badge = element.querySelector('bdi');
-    badge.hidden = percent === 0 || (percent === 100 && fraction > 0);
+    badge.hidden = !showPercent;
     badge.textContent = `−${percent}%`;
+  });
+  root.querySelectorAll('[data-iap-lifetime-badge]').forEach(element => {
+    element.hidden = !showPercent;
+    if (showPercent) element.querySelector('bdi').textContent = `−${percent}%`;
   });
 
   root.querySelectorAll('[data-iap-store-terms]').forEach(element => {
@@ -664,6 +669,17 @@ function getMembershipOverviewMarkup() {
     </div>
     <small data-i18n="iap-forge-token-access">No tokens needed. Gold and material costs still apply.</small>
   </section>`;
+}
+
+function getMembershipComparisonMarkup(subscribeButtonId) {
+  return `<details class="iap-comparison">
+    <summary>
+      <span data-i18n="iap-compare-memberships">Compare memberships</span>
+      <small data-i18n="iap-membership-summary">Lifetime or monthly · Forge and Auto Mode included</small>
+      <span data-iap-lifetime-badge hidden><span data-i18n="forge-membership-lifetime">Lifetime Membership</span> <bdi dir="ltr"></bdi></span>
+    </summary>
+    ${getForgeMembershipMarkup(subscribeButtonId)}
+  </details>`;
 }
 
 function getForgeMembershipMarkup(subscribeButtonId) {

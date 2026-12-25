@@ -171,22 +171,23 @@ const openForgeUnlockModal = () => {
         <div class="content forge-unlock-modal">
             <div class="content-head">
                 <h3><i class="ra ra-anvil"></i> <span data-i18n="unlock-the-forge">Unlock The Forge</span></h3>
-                <p id="forge-unlock-close"><i class="fa fa-xmark"></i></p>
+                <button type="button" class="title-close" id="forge-unlock-close" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <p class="forge-free-access-hint">
-                <i class="fas fa-circle-info" aria-hidden="true"></i>
-                <span data-i18n="forge-free-access-hint">Tip: A wandering blacksmith sells a Forge Token for Gold on Floor 13.</span>
-            </p>
             <div class="forge-unlock-options">
-                <section class="forge-unlock-option">
-                    <h4 data-i18n="forge-permanent-unlock">Permanent Unlock</h4>
-                    <p class="forge-unlock-price" data-iap-product="${FORGE_PRODUCT_ID}" data-i18n="iap-price-loading">Price shown at checkout</p>
-                    <ul class="forge-membership-benefits">
-                        <li data-i18n="forge-permanent-unlock-keep-forever">Keep forever</li>
-                    </ul>
-                    <button id="forge-buy-permanent" type="button" data-i18n="buy-permanently">Buy Permanently</button>
+                <section class="forge-unlock-option iap-direct">
+                    <div class="iap-option-row">
+                        <h4 data-i18n="iap-forge-only">Forge only</h4>
+                        <span class="forge-unlock-price" data-iap-product="${FORGE_PRODUCT_ID}" data-i18n="iap-price-loading">Price shown at checkout</span>
+                    </div>
+                    <p data-i18n="iap-forge-token-access">No tokens needed. Gold and material costs still apply.</p>
+                    <button id="forge-buy-permanent" type="button" data-i18n="iap-buy-forge">Unlock the Forge permanently</button>
                 </section>
-                ${getForgeMembershipMarkup("forge-buy-membership")}
+                <p class="forge-free-access-hint">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span data-i18n="forge-refine-access">Refine up to +5 without Forge Tokens.</span>
+                    <span data-i18n="forge-free-access-hint">Tip: A wandering blacksmith sells a Forge Token for Gold on Floor 13.</span>
+                </p>
+                ${getMembershipComparisonMarkup("forge-buy-membership")}
             </div>
             <div class="iap-secondary-actions">
                 <button type="button" data-iap-restore data-i18n="iap-restore-purchases">Restore purchases</button>

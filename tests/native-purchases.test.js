@@ -814,7 +814,8 @@ async function playLifetime() {
     state.context.document.addEventListener = (name, handler) => { state.callbacks[name] = handler; };
     const button = { setAttribute() {} };
     const price = { dataset: { iapProduct: lifetimeId } };
-    const oldPrice = {}, badge = {};
+    const oldPrice = {}, badge = {}, summaryPercent = {};
+    const summaryBadge = { hidden: true, querySelector: () => summaryPercent };
     const discount = { hidden: true, querySelector: tag => tag === 's' ? oldPrice : badge };
     const product = {
         offers: [],
@@ -829,13 +830,36 @@ async function playLifetime() {
     });
     state.context.document.querySelectorAll = selector => ({
         '[data-iap-product]': [price], '[data-iap-lifetime]': [button],
-        '[data-iap-lifetime-discount]': [discount],
+        '[data-iap-lifetime-discount]': [discount], '[data-iap-lifetime-badge]': [summaryBadge],
     })[selector] || [];
     state.products.set(lifetimeId, product);
     await vm.runInContext('initializePurchases()', state.context);
     state.callbacks.receiptsReady();
-    return { ...state, price, button, product, orders, offer, oldPrice, badge, discount };
+    return { ...state, price, button, product, orders, offer, oldPrice, badge, discount, summaryBadge, summaryPercent };
 }
+
+test('collapsed direct dialogs advertise only the current eligible Lifetime discount', async () => {
+    const { offer, product, callbacks, owned, summaryBadge, summaryPercent, badge, orders } = await playLifetime();
+    const base = offer('', '€10', 10000000);
+    const sale = offer('special', '€7', 7000000);
+    for (const [offers, expected] of [
+        [[base], null], [[base, sale], '−30%'], [[base, offer('other', '€8', 8000000)], '−20%'],
+        [[base, offer('small', '€9.99', 9990000)], null], [[sale], null], [[base, sale], '−30%'],
+    ]) {
+        product.offers = offers;
+        callbacks.productUpdated(product);
+        assert.equal(summaryBadge.hidden, !expected);
+        if (expected) {
+            assert.equal(summaryPercent.textContent, expected);
+            assert.equal(summaryPercent.textContent, badge.textContent);
+        }
+    }
+    owned.add(lifetimeId);
+    callbacks.receiptUpdated({});
+    callbacks.productUpdated(product);
+    assert.equal(summaryBadge.hidden, true);
+    assert.deepEqual(orders, []);
+});
 
 test('Play Lifetime displays and orders the lowest localized offer in either order', async () => {
     const { offer, product, button, price, orders, callbacks } = await playLifetime();
@@ -1201,8 +1225,23 @@ test('all purchase screens share membership benefits and offer lifetime before m
         ['automode.js', 'auto-mode-buy-membership'],
     ]) {
         const dialog = fs.readFileSync(path.resolve(__dirname, '../assets/js', file), 'utf8');
-        assert.ok(dialog.includes(`\${getForgeMembershipMarkup("${buttonId}")}`), file);
-        const markup = vm.runInContext(`getForgeMembershipMarkup('${buttonId}')`, state.context);
+        const direct = file !== 'main.js';
+        const render = direct ? 'getMembershipComparisonMarkup' : 'getForgeMembershipMarkup';
+        assert.ok(dialog.includes(`\${${render}("${buttonId}")}`), file);
+        const markup = vm.runInContext(`${render}('${buttonId}')`, state.context);
+        if (direct) {
+            assert.match(markup, /<details class="iap-comparison">\s*<summary>/);
+            assert.match(markup, /data-i18n="iap-compare-memberships"[\s\S]*data-iap-lifetime-badge hidden[\s\S]*<\/summary>/);
+            assert.ok(markup.indexOf('data-iap-subscribe') < markup.indexOf('</details>'));
+            const id = file === 'forge.js' ? 'forge' : 'auto-mode';
+            const comparison = dialog.indexOf(`getMembershipComparisonMarkup("${buttonId}")`);
+            const primary = dialog.indexOf(`id="${id}-buy-permanent"`);
+            assert.ok(primary >= 0 && primary < comparison, file);
+            assert.ok(dialog.indexOf('data-iap-restore', comparison) > comparison, file);
+            assert.match(dialog, new RegExp(`data-i18n="iap-${id}-only"`));
+        } else {
+            assert.doesNotMatch(markup, /<details|data-iap-lifetime-badge/);
+        }
         for (const benefit of ['premium', 'inventory', 'resting', 'gold', 'title', 'supports-development']) {
             assert.equal(markup.split(`data-i18n="forge-membership-benefit-${benefit}"`).length - 1, 1, `${file}: ${benefit}`);
         }
@@ -1218,6 +1257,8 @@ test('all purchase screens share membership benefits and offer lifetime before m
         for (const key of [
             'forge-membership-lifetime', 'forge-membership-lifetime-price', 'forge-membership-monthly', 'forge-membership-lifetime-terms',
             'forge-membership-buy-lifetime', 'forge-membership-lifetime-owned', 'forge-membership-lifetime-subscription-note',
+            'iap-forge-only', 'iap-auto-mode-only', 'iap-buy-forge', 'iap-buy-auto-mode',
+            'iap-compare-memberships', 'iap-membership-summary',
         ]) assert.ok(typeof locale[key] === 'string' && locale[key].trim(), `${file}: ${key}`);
     }
 });

@@ -529,16 +529,17 @@ test('Forge Token count and save defaults are wired without a payment checkbox',
     assert.match(playerSource, /player\.inventory\.forgeTokens/);
 });
 
-test('the Forge unlock modal explains the free Forge Token path before paid options', () => {
+test('the Forge unlock modal keeps both free paths outside the membership comparison', () => {
     const modalBody = forgeSource.slice(
         forgeSource.indexOf('const openForgeUnlockModal ='),
         forgeSource.indexOf('const setForgeUnlockButton =')
     );
     const hintPosition = modalBody.indexOf('data-i18n="forge-free-access-hint"');
-    const paidOptionsPosition = modalBody.indexOf('class="forge-unlock-options"');
-
-    assert.ok(hintPosition >= 0, 'the free access hint is missing');
-    assert.ok(hintPosition < paidOptionsPosition, 'the free access hint must appear before paid options');
+    const refinePosition = modalBody.indexOf('data-i18n="forge-refine-access"');
+    const comparison = modalBody.indexOf('getMembershipComparisonMarkup(');
+    assert.ok(refinePosition >= 0 && refinePosition < comparison);
+    assert.ok(hintPosition >= 0 && hintPosition < comparison);
+    assert.match(modalBody, /data-i18n="iap-forge-token-access"/);
 
     const englishHint = JSON.parse(
         fs.readFileSync(path.join(root, 'assets/locales/en.json'), 'utf8')
