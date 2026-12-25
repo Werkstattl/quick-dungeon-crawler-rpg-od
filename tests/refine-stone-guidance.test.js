@@ -13,11 +13,13 @@ test('Refine tab visually connects Refine Stones with their use', () => {
     );
 });
 
-test('inventory names the Forge below the header and before the filters', () => {
-    const inventory = indexSource.slice(indexSource.indexOf('id="inventory"'), indexSource.indexOf('id="sell-rarity"'));
+test('inventory puts the labeled Forge beside Menu and leaves the token hint in Refine', () => {
+    const inventory = indexSource.slice(indexSource.indexOf('id="inventory"'), indexSource.indexOf('id="equipmentInfo"'));
+    const footer = inventory.match(/<div class="inventory-actions">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(footer, 'missing inventory action row');
+    assert.ok(inventory.indexOf(footer) > inventory.indexOf('id="inventory-equipment-panel"'));
     assert.equal(inventory.split('openForgeModal()').length, 2);
-    const button = inventory.match(/<button[^>]*onclick="openForgeModal\(\)"[^>]*>[\s\S]*?<\/button>/)[0];
-    assert.ok(inventory.indexOf(button) > inventory.indexOf('closeInventory()'));
-    assert.match(button, /ra-anvil[\s\S]*data-i18n="the-forge"/);
-    assert.match(button, /ra-crystal-ball[\s\S]*data-i18n="forge-refine-access"/);
+    assert.match(footer, /onclick="openForgeModal\(\)"[\s\S]*ra-anvil[\s\S]*data-i18n="the-forge"[\s\S]*id="menu-btn"/);
+    assert.doesNotMatch(inventory, /forge-refine-access|inventory-refine-hint/);
+    assert.match(indexSource, /id="forge-refine-access" data-i18n="forge-refine-access"/);
 });

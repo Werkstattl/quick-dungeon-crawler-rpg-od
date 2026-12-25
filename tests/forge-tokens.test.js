@@ -577,21 +577,20 @@ test('every locale includes the Forge Token event and Forge UI text', () => {
     }
 });
 
-test('inventory refinement tip follows cached and changing Forge access, not token balance', () => {
+test('Forge access follows cached unlocks and membership changes, not token balance', () => {
     for (const cached of [false, true]) {
-        const hint = { hidden: true };
         const context = vm.createContext({
             console,
             localStorage: { getItem: key => key === 'forgePermanentUnlocked' && cached ? 'true' : null },
-            document: { querySelector: id => id === '#inventory-refine-hint' ? hint : null },
+            document: { querySelector: () => null },
             player: { inventory: { forgeTokens: 1 } },
         });
         vm.runInContext(forgeSource, context);
-        assert.equal(hint.hidden, cached);
+        assert.equal(evaluate(context, 'forgeUnlocked'), cached);
         evaluate(context, "setForgeEntitlement('membership', true)");
-        assert.equal(hint.hidden, true);
+        assert.equal(evaluate(context, 'forgeUnlocked'), true);
         evaluate(context, "setForgeEntitlement('membership', false)");
-        assert.equal(hint.hidden, cached);
+        assert.equal(evaluate(context, 'forgeUnlocked'), cached);
     }
 });
 

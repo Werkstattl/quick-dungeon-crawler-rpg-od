@@ -62,8 +62,6 @@ const persistPermanentForgeUnlock = (active) => {
 
 const cachedPermanentForgeUnlock = hasCachedPermanentForgeUnlock();
 let forgeUnlocked = cachedPermanentForgeUnlock;
-const inventoryRefineHint = typeof document !== 'undefined' ? document.querySelector('#inventory-refine-hint') : null;
-if (inventoryRefineHint) inventoryRefineHint.hidden = forgeUnlocked;
 
 const forgeEntitlements = {
     desktop: false,
@@ -303,7 +301,6 @@ function setForgeEntitlement(source, active) {
         }
     }
     forgeUnlocked = Object.values(forgeEntitlements).some(Boolean);
-    if (inventoryRefineHint) inventoryRefineHint.hidden = forgeUnlocked;
     if (forgeModalElement && forgeModalElement.style.display === 'flex') {
         updateForgeDisplay();
     }

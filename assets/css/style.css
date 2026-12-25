@@ -699,12 +699,6 @@ main {
     cursor: pointer;
 }
 
-#menu-btn {
-    width: 100%;
-    max-width: calc(100% - 1rem);
-    margin: 0.5rem;
-}
-
 /* Shadows */
 .primary-panel {
     border-radius: var(--radius);
@@ -1460,22 +1454,23 @@ button:focus-visible {
     overflow-y: auto;
 }
 
-#inventory-forge {
+.inventory-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     flex: none;
-    width: 100%;
+    gap: .45rem;
+    margin: .5rem;
+}
+
+.inventory-actions > button {
     min-height: 44px;
-    padding: .4rem;
-    color: var(--accent);
-    font-weight: bold;
+    padding: .32rem;
     overflow-wrap: anywhere;
 }
 
-#inventory-refine-hint:not([hidden]) {
-    display: block;
-    margin-top: .2rem;
-    color: var(--text-main);
-    font-weight: normal;
-    font-size: .85em;
+#inventory-forge {
+    color: var(--accent);
+    font-weight: bold;
 }
 
 #inventory .content .inventorySlots {
