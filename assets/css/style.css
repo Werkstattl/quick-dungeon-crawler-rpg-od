@@ -1647,6 +1647,59 @@ button:focus-visible {
     font-size: 0.9em;
 }
 
+.iap-direct, .iap-comparison {
+    overflow-wrap: anywhere;
+}
+
+.iap-direct > button {
+    min-height: 44px;
+    background-color: #714c23;
+    border-color: #dfb663;
+    color: #fff4db;
+    font-weight: bold;
+}
+
+.iap-comparison {
+    background: #132337;
+    border: 1px solid #536278;
+    border-radius: .35rem;
+}
+
+.iap-comparison > summary {
+    padding: .7rem;
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.iap-comparison > summary::before {
+    content: '▾';
+    float: inline-end;
+    margin-inline-start: .4rem;
+}
+
+.iap-comparison[open] > summary::before {
+    transform: rotate(180deg);
+}
+
+.iap-comparison > summary small {
+    display: block;
+    margin-top: .25rem;
+    color: #cad6e4;
+    font-weight: normal;
+}
+
+.iap-comparison:not([open]) [data-iap-lifetime-badge]:not([hidden]) {
+    display: inline-block;
+    margin-top: .4rem;
+    font-size: .85em;
+}
+
+.iap-comparison[open] [data-iap-lifetime-badge] {
+    display: none;
+}
+
 .forge-membership-plans {
     display: flex;
     flex-wrap: wrap;
@@ -1683,6 +1736,7 @@ button:focus-visible {
     text-decoration: line-through;
 }
 
+[data-iap-lifetime-badge]:not([hidden]),
 [data-iap-lifetime-discount] bdi {
     margin-inline-start: 0.3em;
     padding: 0.08em 0.4em;
