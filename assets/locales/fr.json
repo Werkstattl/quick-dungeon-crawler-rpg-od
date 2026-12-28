@@ -171,6 +171,8 @@
   "lock-item": "Verrouiller",
   "unlock-item": "Déverrouiller",
   "inventory-item": "Objet d'inventaire",
+  "imprint": "Imprégner",
+  "imprint-warning": "Transférer uniquement le bonus à l’objet équipé ? L’objet de l’inventaire sera définitivement détruit.",
   "equipped-item": "Objet équipé",
   "currently-equipped": "Actuellement équipé",
   "no-comparable-item": "Aucun équipement comparable actuellement équipé.",

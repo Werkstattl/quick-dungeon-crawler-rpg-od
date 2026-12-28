@@ -213,6 +213,8 @@
   "lock-item": "Kilitle",
   "unlock-item": "Kilidi aç",
   "inventory-item": "Envanter Eşyası",
+  "imprint": "İşle",
+  "imprint-warning": "Kuşandığın eşyaya yalnızca bonus aktarılsın mı? Envanterdeki eşya kalıcı olarak yok edilecek.",
   "equipped-item": "Kuşanılmış Eşya",
   "currently-equipped": "Şu An Kuşanılmış",
   "no-comparable-item": "Şu anda karşılaştırılabilir kuşanılmış ekipman yok.",

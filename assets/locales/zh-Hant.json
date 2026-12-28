@@ -162,6 +162,8 @@
   "lock-item": "鎖定",
   "unlock-item": "解鎖",
   "inventory-item": "揹包裝備",
+  "imprint": "銘刻",
+  "imprint-warning": "只將加成轉移到已裝備的物品上嗎？背包中的這件物品將永久銷毀。",
   "equipped-item": "已裝備物品",
   "currently-equipped": "當前已裝備",
   "no-comparable-item": "當前沒有可比較的裝備。",

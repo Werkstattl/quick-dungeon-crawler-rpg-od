@@ -1402,6 +1402,42 @@ button:focus-visible {
     color: #999;
 }
 
+#imprint-item, .imprint-change {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}
+
+#imprint-item {
+    border-color: var(--accent);
+    flex-shrink: 0;
+}
+
+#equipmentInfo .imprint-confirmation {
+    text-align: center;
+    line-height: 1.35;
+}
+
+#equipmentInfo .imprint-confirmation .equipment-card-label {
+    margin-top: .5rem;
+}
+
+.imprint-confirmation .imprint-change {
+    padding: .5rem;
+    background: rgba(0, 0, 0, .35);
+    border-radius: .4rem;
+}
+
+@media (max-height: 700px) {
+    #equipmentInfo .imprint-confirmation {
+        gap: .3rem;
+        line-height: 1.2;
+    }
+
+    .imprint-confirmation button {
+        padding-inline: .5rem;
+    }
+}
+
 #equipmentInfo .match-quote {
     background: #19212a;
     border: 1px solid #415369;

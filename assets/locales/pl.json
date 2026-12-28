@@ -171,6 +171,8 @@
   "lock-item": "Zablokuj",
   "unlock-item": "Odblokuj",
   "inventory-item": "Przedmiot z ekwipunku",
+  "imprint": "Odciśnij",
+  "imprint-warning": "Przenieść tylko premię na założony przedmiot? Przedmiot z ekwipunku zostanie bezpowrotnie zniszczony.",
   "equipped-item": "Założony przedmiot",
   "currently-equipped": "Obecnie założone",
   "no-comparable-item": "Obecnie nie masz założonego porównywalnego sprzętu.",

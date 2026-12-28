@@ -213,6 +213,8 @@
   "lock-item": "Lås",
   "unlock-item": "Lås op",
   "inventory-item": "Genstand i inventaret",
+  "imprint": "Indpræg",
+  "imprint-warning": "Vil du kun overføre bonussen til den genstand, du bærer? Genstanden i din beholdning bliver ødelagt for altid.",
   "equipped-item": "Udstyret genstand",
   "currently-equipped": "Udstyret lige nu",
   "no-comparable-item": "Der er ikke udstyret en sammenlignelig genstand lige nu.",

@@ -171,6 +171,8 @@
   "lock-item": "잠금",
   "unlock-item": "잠금 해제",
   "inventory-item": "인벤토리 아이템",
+  "imprint": "각인",
+  "imprint-warning": "장착한 아이템에 보너스만 이전할까요? 인벤토리의 아이템은 영구히 파괴됩니다.",
   "equipped-item": "장착 아이템",
   "currently-equipped": "현재 장착 중",
   "no-comparable-item": "현재 장착 중인 비교 가능한 장비가 없습니다.",

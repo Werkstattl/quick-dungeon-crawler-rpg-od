@@ -213,6 +213,8 @@
   "lock-item": "Lås",
   "unlock-item": "Lås opp",
   "inventory-item": "Gjenstand i beholdningen",
+  "imprint": "Preg",
+  "imprint-warning": "Vil du bare overføre bonusen til gjenstanden du har på deg? Gjenstanden i sekken blir ødelagt for alltid.",
   "equipped-item": "Gjenstand i bruk",
   "currently-equipped": "I bruk nå",
   "no-comparable-item": "Ingen sammenlignbart utstyr er i bruk nå.",

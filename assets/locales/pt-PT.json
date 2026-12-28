@@ -171,6 +171,8 @@
   "lock-item": "Bloquear",
   "unlock-item": "Desbloquear",
   "inventory-item": "Item do inventário",
+  "imprint": "Gravar",
+  "imprint-warning": "Transferir apenas o bónus para o item equipado? O item do inventário será destruído permanentemente.",
   "equipped-item": "Item equipado",
   "currently-equipped": "Equipado atualmente",
   "no-comparable-item": "Nenhum equipamento comparável equipado.",

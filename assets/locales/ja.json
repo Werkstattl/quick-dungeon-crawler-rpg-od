@@ -171,6 +171,8 @@
   "lock-item": "アイテムをロック",
   "unlock-item": "ロック解除",
   "inventory-item": "インベントリのアイテム",
+  "imprint": "刻印",
+  "imprint-warning": "装備中のアイテムにボーナスだけを移しますか？所持品のアイテムは消滅し、元に戻せません。",
   "equipped-item": "装備中のアイテム",
   "currently-equipped": "現在装備中",
   "no-comparable-item": "同等の装備は現在装備していません。",

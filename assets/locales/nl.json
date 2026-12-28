@@ -213,6 +213,8 @@
   "lock-item": "Vergrendelen",
   "unlock-item": "Ontgrendelen",
   "inventory-item": "Voorwerp in inventaris",
+  "imprint": "Inprenten",
+  "imprint-warning": "Alleen de bonus overzetten naar het voorwerp dat je draagt? Het voorwerp in je inventaris wordt voorgoed vernietigd.",
   "equipped-item": "Uitgerust voorwerp",
   "currently-equipped": "Momenteel uitgerust",
   "no-comparable-item": "Er is momenteel geen vergelijkbare uitrusting aangelegd.",

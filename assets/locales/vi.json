@@ -171,6 +171,8 @@
   "lock-item": "Khóa",
   "unlock-item": "Mở khóa",
   "inventory-item": "Vật phẩm trong túi",
+  "imprint": "Khắc ấn",
+  "imprint-warning": "Chỉ chuyển hiệu ứng thưởng sang trang bị đang mặc? Vật phẩm trong túi sẽ bị phá hủy vĩnh viễn.",
   "equipped-item": "Vật phẩm đã trang bị",
   "currently-equipped": "Đang trang bị",
   "no-comparable-item": "Hiện không có trang bị tương ứng để so sánh.",

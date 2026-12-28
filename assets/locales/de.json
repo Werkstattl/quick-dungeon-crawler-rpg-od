@@ -171,6 +171,8 @@
   "lock-item": "Sperren",
   "unlock-item": "Entsperren",
   "inventory-item": "Inventargegenstand",
+  "imprint": "Einprägen",
+  "imprint-warning": "Nur den Bonus auf den angelegten Gegenstand übertragen? Der Gegenstand im Inventar wird unwiderruflich zerstört.",
   "equipped-item": "Ausgerüsteter Gegenstand",
   "currently-equipped": "Aktuell ausgerüstet",
   "no-comparable-item": "Derzeit ist keine vergleichbare Ausrüstung ausgerüstet.",

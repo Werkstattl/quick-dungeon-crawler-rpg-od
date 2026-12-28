@@ -171,6 +171,8 @@
   "lock-item": "Kunci",
   "unlock-item": "Buka kunci",
   "inventory-item": "Item Inventaris",
+  "imprint": "Ukir",
+  "imprint-warning": "Pindahkan hanya bonus ke perlengkapan yang dipakai? Item di inventaris akan hancur selamanya.",
   "equipped-item": "Item Dipakai",
   "currently-equipped": "Sedang Dipakai",
   "no-comparable-item": "Tidak ada perlengkapan sebanding yang sedang dipakai.",

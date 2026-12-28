@@ -171,6 +171,8 @@
   "lock-item": "Lock",
   "unlock-item": "Unlock",
   "inventory-item": "Inventory Item",
+  "imprint": "Imprint",
+  "imprint-warning": "Transfer only the bonus to your equipped item? The inventory item will be permanently destroyed.",
   "equipped-item": "Equipped Item",
   "currently-equipped": "Currently Equipped",
   "no-comparable-item": "No comparable equipment currently equipped.",

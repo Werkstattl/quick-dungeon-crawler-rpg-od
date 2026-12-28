@@ -213,6 +213,8 @@
   "lock-item": "Lås",
   "unlock-item": "Lås upp",
   "inventory-item": "Föremål i förrådet",
+  "imprint": "Prägla",
+  "imprint-warning": "Vill du föra över enbart bonusen till föremålet du bär? Föremålet i ditt förråd förstörs för alltid.",
   "equipped-item": "Utrustat föremål",
   "currently-equipped": "Utrustat just nu",
   "no-comparable-item": "Ingen jämförbar utrustning är utrustad just nu.",

@@ -171,6 +171,8 @@
   "lock-item": "Bloquear objeto",
   "unlock-item": "Desbloquear objeto",
   "inventory-item": "Objeto del inventario",
+  "imprint": "Imbuir",
+  "imprint-warning": "¿Transferir solo la bonificación al objeto equipado? El objeto del inventario se destruirá para siempre.",
   "equipped-item": "Objeto equipado",
   "currently-equipped": "Equipado actualmente",
   "no-comparable-item": "No llevas ningún objeto comparable.",

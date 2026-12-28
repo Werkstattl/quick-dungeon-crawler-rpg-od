@@ -171,6 +171,8 @@
   "lock-item": "Blochează",
   "unlock-item": "Deblochează",
   "inventory-item": "Obiect din inventar",
+  "imprint": "Imprimă",
+  "imprint-warning": "Transferi doar bonusul pe obiectul echipat? Obiectul din inventar va fi distrus definitiv.",
   "equipped-item": "Obiect echipat",
   "currently-equipped": "Echipat în prezent",
   "no-comparable-item": "Nu ai echipamente comparabile echipate în prezent.",

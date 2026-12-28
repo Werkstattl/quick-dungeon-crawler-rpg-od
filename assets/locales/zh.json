@@ -162,6 +162,8 @@
   "lock-item": "锁定",
   "unlock-item": "解锁",
   "inventory-item": "背包装备",
+  "imprint": "铭刻",
+  "imprint-warning": "仅将加成转移到已装备的物品上？背包中的这件物品将被永久销毁。",
   "equipped-item": "已装备物品",
   "currently-equipped": "当前已装备",
   "no-comparable-item": "当前没有可比较的装备。",

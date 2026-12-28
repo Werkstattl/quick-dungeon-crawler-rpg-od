@@ -171,6 +171,8 @@
   "lock-item": "Zárolás",
   "unlock-item": "Feloldás",
   "inventory-item": "Tárgy a hátizsákban",
+  "imprint": "Bevésés",
+  "imprint-warning": "Csak a bónuszt viszed át a viselt tárgyra? A leltárban lévő tárgy végleg megsemmisül.",
   "equipped-item": "Viselt tárgy",
   "currently-equipped": "Jelenlegi felszerelés",
   "no-comparable-item": "Nincs rajtad összehasonlítható tárgy.",

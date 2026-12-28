@@ -213,6 +213,8 @@
   "lock-item": "قفل",
   "unlock-item": "إلغاء القفل",
   "inventory-item": "عنصر في المخزون",
+  "imprint": "نقش",
+  "imprint-warning": "هل تريد نقل المكافأة فقط إلى العنصر المجهّز؟ سيتم تدمير العنصر الموجود في المخزون نهائيًا.",
   "equipped-item": "عنصر مجهز",
   "currently-equipped": "مجهز حاليا",
   "no-comparable-item": "لا توجد معدات مماثلة مجهزة حاليا.",
