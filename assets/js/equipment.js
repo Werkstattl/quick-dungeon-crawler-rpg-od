@@ -2235,6 +2235,9 @@ const getEquipmentImprint = (index) => {
     const target = findComparableEquippedItem(donor);
     if (!bonus || !target || donor.locked
         || (donor.baseCategory || donor.category) !== (target.baseCategory || target.category)) return null;
+    const donorTier = donor.tier === undefined ? 1 : donor.tier;
+    const targetTier = target.tier === undefined ? 1 : target.tier;
+    if (donorTier !== targetTier) return null;
     const current = getEquipmentSpecialBonus(target);
     const previous = current ? current.value : 0;
     if (previous >= bonus.value) return null;

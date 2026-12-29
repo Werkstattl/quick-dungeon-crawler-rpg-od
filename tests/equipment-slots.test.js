@@ -178,7 +178,7 @@ test('Imprint consumes only the selected drop and upgrades the equipped item in 
     const context = createContext();
     const target = { ...item({ category: 'Plate', type: 'Armor', attribute: 'Defense', locked: true }),
         lvl: 100, tier: 15, refineLevel: 31, statRolls: { def: 2 }, stats: [{ def: 3250 }] };
-    const donor = JSON.stringify({ ...item({ category: 'Plate' }), specialBonus: 10 });
+    const donor = JSON.stringify({ ...item({ category: 'Plate' }), tier: 15, specialBonus: 10 });
     const bag = [JSON.stringify(item({ category: 'Ring' })), donor, donor];
     context.player = { equipped: [target], inventory: { equipment: [...bag], guardianCores: 45 }, gold: 80 };
     context.calculateStats = () => {};
@@ -194,6 +194,19 @@ test('Imprint consumes only the selected drop and upgrades the equipped item in 
     assert.deepEqual(context.player.inventory, { equipment: [bag[0], donor], guardianCores: 45 });
     assert.equal(context.player.gold, 80);
     assert.equal(context.saveCalls, 1);
+});
+
+test('Imprint requires matching tiers but allows different rarities and levels', () => {
+    const context = createContext();
+    for (const [sourceTier, targetTier, allowed] of [
+        [1, 15, false], [14, 15, false], [15, 14, false], [15, 15, true],
+        [undefined, 1, true], [1, undefined, true], [undefined, 2, false],
+    ]) {
+        const donor = { category: 'Leather', tier: sourceTier, rarity: 'Common', lvl: 85, specialBonus: 3 };
+        const target = { category: 'Leather', tier: targetTier, rarity: 'Heirloom', lvl: 100, specialBonus: 1 };
+        context.player = { equipped: [target], inventory: { equipment: [JSON.stringify(donor)] } };
+        assert.equal(evaluate(context, 'getEquipmentImprint(0) !== null'), allowed, `${sourceTier} → ${targetTier}`);
+    }
 });
 
 test('Imprint only accepts an unlocked donor of the same kind with a stronger valid bonus', () => {
