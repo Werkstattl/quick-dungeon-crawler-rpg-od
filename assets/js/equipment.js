@@ -2238,6 +2238,7 @@ const getEquipmentImprint = (index) => {
     const donorTier = donor.tier === undefined ? 1 : donor.tier;
     const targetTier = target.tier === undefined ? 1 : target.tier;
     if (donorTier !== targetTier) return null;
+    if (donor.rarity !== target.rarity || !EQUIPMENT_RARITY_ORDER.includes(donor.rarity)) return null;
     const current = getEquipmentSpecialBonus(target);
     const previous = current ? current.value : 0;
     if (previous >= bonus.value) return null;

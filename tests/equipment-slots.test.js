@@ -196,16 +196,33 @@ test('Imprint consumes only the selected drop and upgrades the equipped item in 
     assert.equal(context.saveCalls, 1);
 });
 
-test('Imprint requires matching tiers but allows different rarities and levels', () => {
+test('Imprint requires matching tiers but allows different item levels', () => {
     const context = createContext();
     for (const [sourceTier, targetTier, allowed] of [
         [1, 15, false], [14, 15, false], [15, 14, false], [15, 15, true],
         [undefined, 1, true], [1, undefined, true], [undefined, 2, false],
     ]) {
-        const donor = { category: 'Leather', tier: sourceTier, rarity: 'Common', lvl: 85, specialBonus: 3 };
+        const donor = { category: 'Leather', tier: sourceTier, rarity: 'Heirloom', lvl: 85, specialBonus: 3 };
         const target = { category: 'Leather', tier: targetTier, rarity: 'Heirloom', lvl: 100, specialBonus: 1 };
         context.player = { equipped: [target], inventory: { equipment: [JSON.stringify(donor)] } };
         assert.equal(evaluate(context, 'getEquipmentImprint(0) !== null'), allowed, `${sourceTier} → ${targetTier}`);
+    }
+});
+
+test('Imprint requires the same valid rarity, including for non-Heirloom gear', () => {
+    const context = createContext();
+    const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Heirloom'];
+    const gear = { category: 'Leather', tier: 15 };
+    for (const source of [...rarities, undefined, 'Unknown']) {
+        for (const target of [...rarities, undefined, 'Unknown']) {
+            const donor = { ...gear, rarity: source, specialBonus: 3 };
+            context.player = {
+                equipped: [{ ...gear, rarity: target }],
+                inventory: { equipment: [JSON.stringify(donor)] },
+            };
+            const allowed = rarities.includes(source) && source === target;
+            assert.equal(evaluate(context, 'getEquipmentImprint(0) !== null'), allowed, `${source} → ${target}`);
+        }
     }
 });
 
@@ -223,27 +240,33 @@ test('Imprint only accepts an unlocked donor of the same kind with a stronger va
         [{ category: 'Sword', specialBonus: 7 }, { category: 'Sword' }],
         [{ category: 'Leather', specialBonus: 6 }, { category: 'Leather', specialBonus: 3 }],
     ]) {
-        context.player = { equipped: target ? [target] : [], inventory: { equipment: [JSON.stringify(donor)] } };
+        context.player = {
+            equipped: target ? [{ rarity: 'Rare', ...target }] : [],
+            inventory: { equipment: [JSON.stringify({ rarity: 'Rare', ...donor })] },
+        };
         assert.equal(evaluate(context, 'getEquipmentImprint(0)'), null, JSON.stringify([donor, target]));
     }
-    const leather = { category: 'Leather', specialBonus: 1 };
-    context.player = { equipped: [leather], inventory: { equipment: ['{"category":"Leather","specialBonus":6}'] } };
+    const leather = { category: 'Leather', rarity: 'Rare', specialBonus: 1 };
+    context.player = { equipped: [leather], inventory: { equipment: [JSON.stringify({ ...leather, specialBonus: 6 })] } };
     assert.equal(evaluate(context, 'applyEquipmentImprint(getEquipmentImprint(0))'), true);
     assert.equal(leather.specialBonus, 3);
 });
 
 test('Imprint rejects stale confirmations without consuming a different item or saving', () => {
     const context = createContext();
-    const donor = JSON.stringify({ category: 'Tower', specialBonus: 20 });
+    const tower = { category: 'Tower', rarity: 'Epic' };
+    const donor = JSON.stringify({ ...tower, specialBonus: 20 });
     for (const change of [
         p => p.inventory.equipment.pop(),
-        p => { p.inventory.equipment[0] = JSON.stringify({ category: 'Tower', specialBonus: 19 }); },
+        p => { p.inventory.equipment[0] = JSON.stringify({ ...tower, specialBonus: 19 }); },
         p => { p.inventory.equipment[0] = 'invalid'; },
-        p => { p.equipped[0] = { category: 'Tower', refineLevel: 8 }; },
+        p => { p.equipped[0] = { ...tower, refineLevel: 8 }; },
         p => { p.equipped[0].specialBonus = 12; },
+        p => { p.equipped[0].rarity = 'Legendary'; },
     ]) {
-        context.player = { equipped: [{ category: 'Tower' }], inventory: { equipment: [donor] } };
+        context.player = { equipped: [{ ...tower }], inventory: { equipment: [donor] } };
         context.pending = evaluate(context, 'getEquipmentImprint(0)');
+        assert.ok(context.pending);
         change(context.player);
         const before = plain(context.player);
         assert.equal(evaluate(context, 'applyEquipmentImprint(pending)'), false);
@@ -263,8 +286,8 @@ test('Imprint rejects invalid inventory entries and handles all eight defensive 
     for (const [category, specialBonus] of Object.entries({
         Plate: 12, Chain: 50, Leather: 3, Tower: 20, Kite: 15, Buckler: 30, 'Great Helm': 25, 'Horned Helm': 40,
     })) {
-        const target = { category, specialBonus: specialBonus - 1 };
-        context.player = { equipped: [target], inventory: { equipment: [JSON.stringify({ category, specialBonus })] } };
+        const target = { category, rarity: 'Rare', specialBonus: specialBonus - 1 };
+        context.player = { equipped: [target], inventory: { equipment: [JSON.stringify({ ...target, specialBonus })] } };
         assert.equal(evaluate(context, 'applyEquipmentImprint(getEquipmentImprint(0))'), true, category);
         assert.equal(target.specialBonus, specialBonus);
         assert.equal(context.player.inventory.equipment.length, 0);
