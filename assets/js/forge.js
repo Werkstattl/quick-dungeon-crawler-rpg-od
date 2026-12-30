@@ -10,6 +10,7 @@ let selectedForgeCategory = '';
 let forgeResult = null;
 let forgeLevelRange = null;
 let forgeCost = 0;
+let selectedImprint = null;
 let selectedRerollItem = null;
 let selectedRerollStatLocks = [];
 let rerollCost = 0;
@@ -396,12 +397,19 @@ const resetRefineState = () => {
 };
 
 const resetForgeState = () => {
+    selectedImprint = null;
     resetMergeState();
     resetRerollState();
     resetRefineState();
 };
 
 const updateForgeModeVisibility = () => {
+    const imprintPanel = document.querySelector('#forge-imprint-panel');
+    if (imprintPanel && forgeModalElement) {
+        imprintPanel.hidden = forgeMode !== 'imprint';
+        forgeModalElement.classList.toggle('imprinting', !imprintPanel.hidden);
+        document.querySelector('#imprint-confirmation').hidden = true;
+    }
     const mergePanel = document.querySelector('#forge-merge-panel');
     const targetPanel = document.querySelector('#forge-target-panel');
     const rerollPanel = document.querySelector('#forge-reroll-panel');
@@ -433,7 +441,7 @@ const updateForgeModeVisibility = () => {
         } else if (forgeMode === 'refine') {
             key = 'refine-description';
         }
-        description.hidden = forgeMode === 'refine' && !!selectedRefineItem;
+        description.hidden = forgeMode === 'imprint' || (forgeMode === 'refine' && !!selectedRefineItem);
         description.setAttribute('data-i18n', key);
         description.textContent = t(key);
     }
@@ -448,7 +456,7 @@ const updateForgeModeVisibility = () => {
 };
 
 const setForgeMode = (mode) => {
-    if (mode !== 'merge' && mode !== 'reroll' && mode !== 'refine') {
+    if (mode !== 'merge' && mode !== 'reroll' && mode !== 'refine' && mode !== 'imprint') {
         return;
     }
     if (forgeMode !== mode) {
@@ -613,8 +621,111 @@ const closeForgeModal = () => {
     updateForgeDisplay();
 };
 
+// Only inventory donors are selectable. The equipped recipient is determined by slot.
+const getForgeImprints = () => player.inventory.equipment
+    .map((_, index) => getEquipmentImprint(index))
+    .filter(Boolean);
+
+const imprintDelta = ({ previous, bonus }) =>
+    `<span class="imprint-delta" dir="ltr">${previous}% <i class="fas fa-arrow-right" aria-hidden="true"></i> <span>${bonus.value}%</span></span>`;
+
+const loadForgeImprints = () => {
+    const list = document.querySelector('#imprint-list');
+    const offers = getForgeImprints();
+    const index = selectedImprint && selectedImprint.index;
+    selectedImprint = offers.find(offer => offer.index === index) || offers[0] || null;
+    document.querySelector('#imprint-count').textContent = t('imprint-count', { count: offers.length });
+    document.querySelector('#imprint-empty').hidden = !!selectedImprint;
+    list.textContent = '';
+    list.scrollTop = 0;
+    offers.forEach(offer => {
+        const { donor, bonus } = offer;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.dataset.index = offer.index;
+        row.innerHTML = `
+            <span class="imprint-icon ${donor.rarity}" aria-hidden="true">${equipmentIcon(donor.baseCategory || donor.category)}</span>
+            <span><span class="imprint-name ${donor.rarity}"></span><small></small></span>
+            ${imprintDelta(offer)}`;
+        row.querySelector('.imprint-name').textContent = equipmentDisplayLabel(donor);
+        row.querySelector('small').textContent = `${t('level-value', { level: donor.lvl })} · ${t(`equipment-special.${bonus.key}.name`)}`;
+        row.onclick = () => {
+            if (forgeMode !== 'imprint' || !list.contains(row)) return;
+            selectedImprint = offer;
+            sfxEquip.play();
+            updateForgeDisplay();
+        };
+        list.appendChild(row);
+    });
+};
+
+const showImprintConfirmation = (offer, action) => {
+    if (forgeMode !== 'imprint' || offer !== selectedImprint || action.disabled) return;
+    const prompt = document.querySelector('#imprint-confirmation');
+    const cancel = document.querySelector('#imprint-cancel');
+    const confirm = document.querySelector('#imprint-confirm');
+    sfxOpen.play();
+    prompt.hidden = false;
+    cancel.focus();
+    cancel.onclick = () => {
+        sfxDecline.play();
+        prompt.hidden = true;
+        action.focus();
+    };
+    confirm.onclick = () => {
+        if (prompt.hidden || offer !== selectedImprint || forgeMode !== 'imprint') return;
+        prompt.hidden = true;
+        if (applyEquipmentImprint(offer)) sfxConfirm.play();
+        else sfxDeny.play();
+        loadForgeImprints();
+        updateForgeDisplay();
+    };
+};
+
+const updateImprintDisplay = () => {
+    const offer = selectedImprint;
+    const action = document.querySelector('#forge-confirm');
+    document.querySelector('#imprint-preview').hidden = !offer;
+    action.disabled = true;
+    action.onclick = null;
+    if (!offer) return;
+
+    document.querySelectorAll('#imprint-list button').forEach(row => {
+        row.setAttribute('aria-pressed', String(Number(row.dataset.index) === offer.index));
+    });
+    const describe = (selector, gear) => {
+        const card = document.querySelector(selector);
+        const label = card.querySelector('strong');
+        label.className = gear.rarity;
+        label.textContent = equipmentDisplayLabel(gear);
+        card.querySelector('small:last-child').textContent = formatEquipmentLevelTier(gear.lvl, gear.tier || 1);
+    };
+    describe('#imprint-donor', offer.donor);
+    describe('#imprint-target', offer.target);
+    const key = `equipment-special.${offer.bonus.key}`;
+    const title = document.querySelector('.imprint-effect h3');
+    title.textContent = t(`${key}.name`);
+    title.insertAdjacentHTML('beforeend', imprintDelta(offer));
+    document.querySelector('.imprint-effect p').textContent = t(`${key}.description`, { value: offer.bonus.value });
+
+    const hasGold = player.gold >= offer.gold;
+    if (hasGold && !hasForgeActionAccess()) {
+        setForgeUnlockButton(action);
+        return;
+    }
+    const label = hasGold ? 'imprint' : 'not-enough-gold';
+    action.setAttribute('data-i18n', label);
+    action.textContent = t(label);
+    action.disabled = !canPayForgeAction(offer.gold);
+    action.onclick = () => showImprintConfirmation(offer, action);
+};
+
 // Load available equipment for forging
 const loadForgeEquipment = () => {
+    if (forgeMode === 'imprint') {
+        loadForgeImprints();
+        return;
+    }
     const equipmentGrid = document.querySelector('#forge-equipment-grid');
     if (!equipmentGrid) {
         return;
@@ -1201,7 +1312,8 @@ const updateForgeQuote = () => {
     const quote = document.querySelector('#forge-quote');
     if (!quote) return;
     const refining = forgeMode === 'refine';
-    const selected = refining ? selectedRefineItem : forgeMode === 'reroll' ? selectedRerollItem : forgeResult;
+    const selected = forgeMode === 'imprint' ? selectedImprint
+        : refining ? selectedRefineItem : forgeMode === 'reroll' ? selectedRerollItem : forgeResult;
     const level = refining ? getSelectedRefineLevel() : undefined;
     const needsToken = !!selected && needsForgeToken(level);
     const missing = needsToken && !hasForgeToken();
@@ -1215,13 +1327,28 @@ const updateForgeQuote = () => {
     }
     const mergeCost = document.querySelector('#forge-merge-cost');
     if (mergeCost) mergeCost.hidden = forgeMode !== 'merge';
+    const imprintCost = document.querySelector('#imprint-cost');
+    if (imprintCost) {
+        imprintCost.hidden = forgeMode !== 'imprint';
+        if (!imprintCost.hidden && selected) {
+            document.querySelector('#imprint-cost-amount').textContent = nFormatter(selected.gold);
+            if (needsToken && !missing) label.textContent = `1 ${t('forge-token')}`;
+        }
+    }
 };
 
 // Update forge display
 const updateForgeDisplay = () => {
+    if (selectedImprint && selectedImprint.needsToken !== needsForgeToken()) {
+        loadForgeImprints();
+    }
     updateForgeQuote();
     updateForgeGold();
     updateForgeModeVisibility();
+    if (forgeMode === 'imprint') {
+        updateImprintDisplay();
+        return;
+    }
     if (forgeMode === 'reroll') {
         updateRerollDisplay();
         return;

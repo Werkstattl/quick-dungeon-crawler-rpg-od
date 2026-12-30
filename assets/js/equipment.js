@@ -1273,7 +1273,6 @@ const showItemInfo = (item, icon, action, i) => {
                 ${hasComparisonItem ? '<div id="equipment-comparison-card" class="equipment-compare-slot"></div>' : ''}
             </div>
             ${compareHintMarkup}
-            ${action === 'equip' && getEquipmentSpecialBonus(item) ? '<button id="imprint-item" type="button"></button>' : ''}
             ${quoteMarkup}
             <div id="equipment-roll-quality-info"></div>
             <p class="equipment-info-note" id="equipment-info-note"></p>`;
@@ -1446,21 +1445,6 @@ const showItemInfo = (item, icon, action, i) => {
         continueExploring();
     };
 
-    const imprint = itemInfo.querySelector('#imprint-item');
-    const refreshImprint = () => {
-        if (!imprint) return;
-        const offer = getEquipmentImprint(i);
-        imprint.style.display = 'none';
-        imprint.onclick = null;
-        if (!offer || offer.target !== comparisonItem) return;
-        const name = t(`equipment-special.${offer.bonus.key}.name`);
-        const change = `${name} ${offer.previous}% → ${offer.bonus.value}%`;
-        imprint.textContent = `${t('imprint')} · ${change}`;
-        imprint.style.display = '';
-        imprint.onclick = () => showImprintConfirmation(itemInfo, offer, change);
-    };
-    refreshImprint();
-
     const toggleLock = document.querySelector("#toggle-lock");
     if (toggleLock) {
         toggleLock.setAttribute('aria-pressed', isLocked ? 'true' : 'false');
@@ -1482,7 +1466,6 @@ const showItemInfo = (item, icon, action, i) => {
             }
             if (action === 'equip' || action === 'equip-companion') {
                 player.inventory.equipment[i] = JSON.stringify(item);
-                refreshImprint();
                 showInventory();
             } else {
                 showEquipment();
@@ -2260,61 +2243,6 @@ const applyEquipmentImprint = (offer) => {
     playerLoadStats();
     saveData({ forceNative: true });
     return true;
-};
-
-const showImprintConfirmation = (itemInfo, offer, change) => {
-    sfxOpen.play();
-    const details = itemInfo.querySelector('.equipment-info-content');
-    const scrollTop = details.scrollTop;
-    const panel = document.createElement('div');
-    const missingToken = offer.needsToken && !hasForgeToken();
-    panel.className = 'content equipment-info-content imprint-confirmation';
-    panel.innerHTML = `
-        <h3>${t('imprint')}</h3>
-        <p class="equipment-card-label">${t('inventory-item')}</p>
-        <strong class="imprint-source"></strong>
-        <p class="equipment-card-label">${t('currently-equipped')}</p>
-        <strong class="imprint-target"></strong>
-        <p class="imprint-change"></p>
-        <p>${t('imprint-warning')}</p>
-        <p class="imprint-price">
-            ${t('cost')}
-            <span class="forge-price-gold"><i class="fas fa-coins" aria-hidden="true"></i> ${nFormatter(offer.gold)} ${t('gold')}</span>
-            ${offer.needsToken ? `<span class="imprint-token"><i class="ra ra-anvil" aria-hidden="true"></i> ${t(missingToken ? 'forge-token-missing' : 'forge-token-price')}</span>` : ''}
-        </p>
-        ${player.gold < offer.gold ? `<p class="imprint-missing">${t('not-enough-gold')}</p>` : ''}
-        ${missingToken ? `<p class="imprint-missing">${t('forge-merchant-hint')}</p>` : ''}
-        <div class="button-container">
-            <button id="imprint-cancel">${t('cancel')}</button>
-            <button id="imprint-confirm">${t('imprint')}</button>
-        </div>`;
-    const describe = (selector, gear) => {
-        const label = panel.querySelector(selector);
-        label.textContent = `${equipmentDisplayLabel(gear)} · ${formatEquipmentLevelTier(gear.lvl, gear.tier || 1)}`;
-        if (EQUIPMENT_RARITY_ORDER.includes(gear.rarity)) label.classList.add(gear.rarity);
-    };
-    describe('.imprint-source', offer.donor);
-    describe('.imprint-target', offer.target);
-    panel.querySelector('.imprint-change').textContent = change;
-    itemInfo.replaceChild(panel, details);
-    const cancel = panel.querySelector('#imprint-cancel');
-    cancel.focus();
-    cancel.onclick = () => {
-        sfxDecline.play();
-        itemInfo.replaceChild(details, panel);
-        details.querySelector('#imprint-item').focus();
-        details.scrollTop = scrollTop;
-    };
-    const confirm = panel.querySelector('#imprint-confirm');
-    confirm.disabled = !canPayForgeAction(offer.gold);
-    confirm.onclick = () => {
-        if (!itemInfo.contains(panel) || itemInfo.style.display === 'none') return;
-        const applied = applyEquipmentImprint(offer);
-        itemInfo.style.display = 'none';
-        if (applied) sfxConfirm.play();
-        else sfxDeny.play();
-        continueExploring();
-    };
 };
 
 const ensureEquipBestPriorities = () => {

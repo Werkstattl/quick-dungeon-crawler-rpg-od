@@ -180,6 +180,62 @@ const createImprintContext = () => {
     return context;
 };
 
+test('Imprint is the fourth Forge tab, not a second action in the inventory', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const tabs = [...html.matchAll(/data-forge-mode="(\w+)"/g)].map(match => match[1]);
+    assert.deepEqual(tabs, ['refine', 'merge', 'reroll', 'imprint']);
+    assert.ok(html.includes('id="forge-imprint-panel"'));
+    assert.ok(!equipmentSource.includes('imprint-item'));
+});
+
+test('Imprint rejects stale actions and requires fresh confirmation after cancel or a tab change', () => {
+    const context = createImprintContext();
+    const prompt = { hidden: true };
+    const cancel = { focus() {} };
+    const confirm = {};
+    const nodes = { '#imprint-confirmation': prompt, '#imprint-cancel': cancel, '#imprint-confirm': confirm };
+    context.document = { querySelector: selector => nodes[selector] };
+    context.sfxOpen = context.sfxDecline = { play() {} };
+    context.action = { focus() {} };
+    evaluate(context, `forgeMode = 'imprint';
+        const first = {};
+        selectedImprint = {};
+        showImprintConfirmation(first, action)`);
+    assert.equal(prompt.hidden, true);
+    evaluate(context, 'showImprintConfirmation(selectedImprint, action)');
+    assert.equal(prompt.hidden, false);
+    cancel.onclick();
+    assert.equal(prompt.hidden, true);
+    confirm.onclick();
+    evaluate(context, `showImprintConfirmation(selectedImprint, action); forgeMode = 'merge'`);
+    confirm.onclick();
+    assert.equal(context.saveCalls, 0);
+});
+
+test('Forge Imprint lists only compatible upgrades and keeps the selected bag index', () => {
+    const context = createImprintContext();
+    const armor = { ...item({ category: 'Plate', value: 300 }), specialBonus: 7 };
+    const shield = { ...item({ category: 'Tower', value: 500 }), specialBonus: 12 };
+    const better = { ...armor, specialBonus: 11 };
+    const bag = [armor, better, { ...better, locked: true }, { ...better, tier: 2 },
+        { ...better, rarity: 'Epic' }, { ...shield, specialBonus: 15 }, better].map(gear => JSON.stringify(gear));
+    context.player = { gold: 5000, equipped: [armor, shield], inventory: { equipment: bag, forgeTokens: 1 } };
+    const before = plain(context.player);
+    const offers = evaluate(context, 'getForgeImprints()');
+    assert.deepEqual(plain(offers.map(o => [o.index, o.previous, o.bonus.value, o.gold])),
+        [[1, 7, 11, 3000], [5, 12, 15, 5000], [6, 7, 11, 3000]]);
+    assert.deepEqual(plain(context.player), before);
+    context.selected = offers[1];
+    assert.equal(evaluate(context, 'applyEquipmentImprint(selected)'), true);
+    assert.deepEqual(bag, before.inventory.equipment.filter((_, i) => i !== 5));
+    assert.deepEqual(plain(evaluate(context, 'getForgeImprints().map(o => o.index)')), [1, 5]);
+    context.selected = evaluate(context, 'getForgeImprints()[1]');
+    context.player.gold = 3000;
+    context.player.inventory.forgeTokens = 1;
+    assert.equal(evaluate(context, 'applyEquipmentImprint(selected)'), true);
+    assert.equal(evaluate(context, 'getForgeImprints().length'), 0);
+});
+
 test('Imprint charges the equipped item’s base reroll price plus access, never a partial payment', () => {
     for (const [unlocked, gold, tokens, success] of [
         [false, 2500, 1, true], [false, 2499, 1, false], [false, 2500, 0, false],
@@ -701,7 +757,9 @@ test('every locale translates the equipment bonuses and preserves their placehol
     };
     for (const file of fs.readdirSync(locales).filter((name) => name.endsWith('.json'))) {
         const locale = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));
-        for (const key of ['equipment-special', 'equipment-proc', 'imprint', 'imprint-warning']) {
+        for (const key of ['equipment-special', 'equipment-proc', 'imprint', 'imprint-warning',
+            'imprint-matches', 'imprint-count', 'imprint-preview', 'imprint-consume',
+            'imprint-keep', 'imprint-loss', 'imprint-empty']) {
             check(locale[key], english[key], `${file} ${key}`);
         }
     }
