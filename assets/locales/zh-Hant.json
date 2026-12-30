@@ -257,6 +257,7 @@
   "dungeon-monarch": "地下城君主",
   "auto-sell-rarity": "自動出售低於",
   "auto-sell-level": "自動出售低於等級",
+  "keep-imprint-upgrades": "保留可提升銘刻效果的裝備",
   "auto-sell-off": "關閉",
   "ignore-doors": "每間忽略的房門數量",
   "auto-sold-item": "已自動出售 {item}，獲得 {gold} 金幣。",

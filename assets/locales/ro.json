@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarhul Temniței",
   "auto-sell-rarity": "Vinde automat sub",
   "auto-sell-level": "Vinde automat sub nivelul",
+  "keep-imprint-upgrades": "Păstrează bonusurile mai bune pentru imprimare",
   "auto-sell-off": "Dezactivat",
   "ignore-doors": "Uși de ignorat per cameră",
   "auto-sold-item": "Vândut automat {item} pentru {gold} aur.",

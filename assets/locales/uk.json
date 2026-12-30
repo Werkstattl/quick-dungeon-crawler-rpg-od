@@ -266,6 +266,7 @@
   "dungeon-monarch": "Монарх підземелля",
   "auto-sell-rarity": "Автопродаж нижче",
   "auto-sell-level": "Автопродаж нижче рівня",
+  "keep-imprint-upgrades": "Зберігати предмети з кращим відбитком",
   "auto-sell-off": "Вимк.",
   "ignore-doors": "Ігнорувати двері на кімнату",
   "auto-sold-item": "Автоматично продано {item} за {gold} золота.",

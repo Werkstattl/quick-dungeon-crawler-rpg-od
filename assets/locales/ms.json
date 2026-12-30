@@ -266,6 +266,7 @@
   "dungeon-monarch": "Maharaja Penjara Bawah Tanah",
   "auto-sell-rarity": "Jual automatik di bawah kelangkaan",
   "auto-sell-level": "Jual automatik di bawah tahap",
+  "keep-imprint-upgrades": "Simpan bonus yang lebih baik untuk diukir",
   "auto-sell-off": "Mati",
   "ignore-doors": "Pintu diabaikan setiap bilik",
   "auto-sold-item": "{item} dijual secara automatik untuk {gold} emas.",

@@ -266,6 +266,7 @@
   "dungeon-monarch": "던전 군주",
   "auto-sell-rarity": "희귀도 미만 자동 판매",
   "auto-sell-level": "레벨 미만 자동 판매",
+  "keep-imprint-upgrades": "각인 강화용 장비 보관",
   "auto-sell-off": "끄기",
   "ignore-doors": "방마다 무시할 문",
   "auto-sold-item": "{item}을(를) {gold} 골드에 자동 판매했습니다.",

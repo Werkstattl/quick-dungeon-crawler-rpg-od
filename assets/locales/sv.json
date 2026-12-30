@@ -308,6 +308,7 @@
   "dungeon-monarch": "Fängelsehålans monark",
   "auto-sell-rarity": "Sälj automatiskt under sällsynthet",
   "auto-sell-level": "Sälj automatiskt under nivå",
+  "keep-imprint-upgrades": "Spara bättre bonusar för prägling",
   "auto-sell-off": "Av",
   "ignore-doors": "Dörrar att ignorera per rum",
   "auto-sold-item": "Sålde automatiskt {item} för {gold} guld.",

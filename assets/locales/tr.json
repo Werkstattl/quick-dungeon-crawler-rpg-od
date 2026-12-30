@@ -308,6 +308,7 @@
   "dungeon-monarch": "Zindan Hükümdarı",
   "auto-sell-rarity": "Bu nadirliğin altını otomatik sat",
   "auto-sell-level": "Bu seviyenin altını otomatik sat",
+  "keep-imprint-upgrades": "İşleme için daha iyi bonusları sakla",
   "auto-sell-off": "Kapalı",
   "ignore-doors": "Oda Başına Yok Sayılacak Kapılar",
   "auto-sold-item": "{item}, {gold} altına otomatik satıldı.",

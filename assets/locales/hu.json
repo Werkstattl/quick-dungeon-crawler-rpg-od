@@ -266,6 +266,7 @@
   "dungeon-monarch": "A kazamata ura",
   "auto-sell-rarity": "Automatikus eladás ritkaság alatt",
   "auto-sell-level": "Automatikus eladás szint alatt",
+  "keep-imprint-upgrades": "Jobb bónuszok megtartása bevéséshez",
   "auto-sell-off": "Ki",
   "ignore-doors": "Kihagyandó ajtók termenként",
   "auto-sold-item": "Automatikusan eladva: {item}. Bevétel: {gold} arany.",

@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarko ng Piitan",
   "auto-sell-rarity": "Awtomatikong ibenta kapag mas mababa sa pambihirang ito",
   "auto-sell-level": "Awtomatikong ibenta kapag mas mababa sa antas",
+  "keep-imprint-upgrades": "Itabi ang mas magandang bonus para sa pagtatatak",
   "auto-sell-off": "Naka-off",
   "ignore-doors": "Mga Pintong Hindi Papansinin sa Bawat Silid",
   "auto-sold-item": "Awtomatikong naibenta ang {item} sa halagang {gold} ginto.",

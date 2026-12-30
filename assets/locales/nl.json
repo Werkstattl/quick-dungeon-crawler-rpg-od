@@ -308,6 +308,7 @@
   "dungeon-monarch": "Kerkervorst",
   "auto-sell-rarity": "Automatisch verkopen onder zeldzaamheid",
   "auto-sell-level": "Automatisch verkopen onder niveau",
+  "keep-imprint-upgrades": "Betere bonussen voor inprenten bewaren",
   "auto-sell-off": "Uit",
   "ignore-doors": "Te negeren deuren per kamer",
   "auto-sold-item": "{item} automatisch verkocht voor {gold} goud.",

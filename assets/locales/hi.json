@@ -308,6 +308,7 @@
   "dungeon-monarch": "डंज़न मोनार्क",
   "auto-sell-rarity": "इस दुर्लभता से नीचे ऑटो-बेचें",
   "auto-sell-level": "इस स्तर से नीचे ऑटो-बेचें",
+  "keep-imprint-upgrades": "अंकित करने के लिए बेहतर बोनस रखें",
   "auto-sell-off": "बंद",
   "ignore-doors": "प्रति कमरे अनदेखे दरवाजे",
   "auto-sold-item": "{item} अपने आप {gold} सोने में बिक गया।",

@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarca del dungeon",
   "auto-sell-rarity": "Vendi auto sotto rarità",
   "auto-sell-level": "Vendi auto sotto livello",
+  "keep-imprint-upgrades": "Conserva i bonus migliori per l'impronta",
   "auto-sell-off": "Disattivato",
   "ignore-doors": "Porte da ignorare per stanza",
   "auto-sold-item": "{item} venduto automaticamente per {gold} oro.",

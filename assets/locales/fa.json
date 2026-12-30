@@ -308,6 +308,7 @@
   "dungeon-monarch": "فرمانروای سیاه‌چال",
   "auto-sell-rarity": "فروش خودکار پایین‌تر از کمیابی",
   "auto-sell-level": "فروش خودکار پایین‌تر از سطح",
+  "keep-imprint-upgrades": "تجهیزات با حکاکی بهتر را نگه دار",
   "auto-sell-off": "خاموش",
   "ignore-doors": "درهای نادیده‌گرفته‌شده در هر اتاق",
   "auto-sold-item": "{item} به‌طور خودکار به قیمت {gold} طلا فروخته شد.",

@@ -308,6 +308,7 @@
   "dungeon-monarch": "Fangekælderens monark",
   "auto-sell-rarity": "Sælg automatisk under sjældenhed",
   "auto-sell-level": "Sælg automatisk under niveau",
+  "keep-imprint-upgrades": "Behold bedre bonusser til indprægning",
   "auto-sell-off": "Fra",
   "ignore-doors": "Døre, der ignoreres pr. rum",
   "auto-sold-item": "Solgte automatisk {item} for {gold} guld.",
