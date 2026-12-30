@@ -425,6 +425,7 @@ test('the real Monarch victory handler saves titles, Curse unlocks and the stopp
         assert.equal(savedDungeon.status.paused, true);
         assert.equal(savedDungeon.status.exploring, false);
         const reloaded = createState(JSON.parse(state.storage.get('playerData')));
+        assert.equal(reloaded.context.player.monarchDefeated, true);
         assert.equal(reloaded.context.player.maxUnlockedCurseLevel, Math.min(15, curse + 1));
         assert.equal(reloaded.context.player.titles.highestMonarchCurse, curse);
         assert.equal(reloaded.run('isPlayerTitleUnlocked("sovereign-of-ruin")'), curse === 15);

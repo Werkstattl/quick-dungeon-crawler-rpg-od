@@ -537,15 +537,16 @@ const updateExploreButtonAttention = () => {
 const initialDungeonLoad = () => {
     if (typeof setScreenWakeLockActive === 'function') setScreenWakeLockActive(false);
     const savedDungeon = safeLoad(STORAGE_KEYS.dungeon, STORAGE_KEYS.dungeonBackup);
+    if (savedDungeon !== null) dungeon = savedDungeon;
+    const savedStatus = dungeon.status;
+    dungeon.status = { exploring: false, paused: true, event: false };
+    ensureRunStatisticsShape();
+    // A summary needs the saved statistics, not events, progression checks or timers.
+    if (getSavedRunResult()) {
+        dungeon.initialized = true;
+        return;
+    }
     if (savedDungeon !== null) {
-        dungeon = savedDungeon;
-        const savedStatus = dungeon.status;
-        dungeon.status = {
-            exploring: false,
-            paused: true,
-            event: false,
-        };
-        
         if (dungeon.progress.stairsFloor === undefined) {
             dungeon.progress.stairsFloor = null;
         }
@@ -573,14 +574,13 @@ const initialDungeonLoad = () => {
         }
         ensureSpecialEventsState();
         ensureRouteChoiceState();
-        ensureRunStatisticsShape();
         // A visited merchant may already be resolved. Never infer an offer from old log entries.
         if (savedStatus && savedStatus.event === true
             && savedStatus.forgeTokenOffer === getForgeTokenMerchantTokenCount()
             && dungeon.specialEvents.floor13ForgeTokenMerchantVisited && !forgeUnlocked
             && dungeon.progress.floor === FORGE_TOKEN_MERCHANT_FLOOR
             && dungeon.progress.room >= 1 && dungeon.progress.room <= dungeon.progress.roomLimit
-            && !player.inCombat && !hasSavedDefeat()) {
+            && !player.inCombat) {
             openForgeTokenOffer(savedStatus.forgeTokenOffer);
         }
         updateDungeonLog();
@@ -604,8 +604,6 @@ const initialDungeonLoad = () => {
     dungeonActivity.textContent = t('explore');
     updateExploreButtonAttention();
     dungeon.initialized = true;
-    // Do not advance playtime or regenerate HP behind a restored defeat summary.
-    if (hasSavedDefeat()) return;
     lastDungeonEventTimestamp = Date.now();
     dungeonTimer = setInterval(dungeonEventTick, DUNGEON_TIMER_TICK_MS);
     playTimer = setInterval(dungeonCounter, 1000);

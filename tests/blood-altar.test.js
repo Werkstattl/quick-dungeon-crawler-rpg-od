@@ -36,7 +36,7 @@ function setup({ auto = false, preference = null } = {}) {
         sfxConfirm: record('confirm'), sfxBuff: record('buff'), sfxDeny: record('deny'),
         sfxOpen: sound, sfxPause: sound, sfxUnpause: sound, sfxDecline: sound,
         randomizeNum: () => 1, t: key => key, applyTranslations() {}, MAX_EQUIPMENT_LEVEL: 100,
-        STORAGE_KEYS: {}, setInterval() {}, formatRunDuration: String, hasSavedDefeat: () => false,
+        STORAGE_KEYS: {}, setInterval() {}, formatRunDuration: String, getSavedRunResult: () => null,
     });
     const run = script => vm.runInContext(script, ctx);
     run(autoSource);

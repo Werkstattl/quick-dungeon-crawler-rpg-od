@@ -186,7 +186,7 @@ const merchantRun = (saved, forgeUnlocked = false) => {
     context.STORAGE_KEYS = {};
     context.setInterval = () => {};
     context.formatRunDuration = String;
-    context.hasSavedDefeat = () => context.player.stats.hp === 0;
+    context.getSavedRunResult = () => context.player.stats.hp === 0 ? 'defeat' : null;
     context.saveData = options => {
         assert.equal(options.forceNative, true);
         context.saved = JSON.parse(evaluate(context, 'JSON.stringify({ player, dungeon })'));

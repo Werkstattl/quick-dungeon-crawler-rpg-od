@@ -56,6 +56,11 @@ const restoreLegacyRunAllocation = () => {
 
 const hasSavedDefeat = () => player && player.allocated && player.stats && player.stats.hp === 0;
 
+const getSavedRunResult = () => {
+    if (hasSavedDefeat()) return 'defeat';
+    return canContinueRun() && player.monarchDefeated === true ? 'victory' : null;
+};
+
 const refreshTitleRunProgress = () => {
     const prompt = document.querySelector('#title-play-prompt');
     const progressElement = document.querySelector('#title-run-progress');
@@ -69,7 +74,7 @@ const refreshTitleRunProgress = () => {
     const canContinue = canContinueRun();
     const heroName = document.querySelector('#title-hero-name');
     if (heroName) heroName.textContent = player && player.name;
-    const promptKey = canContinue ? (hasSavedDefeat() ? 'run-summary' : 'continue-run') : 'tap-to-explore';
+    const promptKey = canContinue ? (getSavedRunResult() ? 'run-summary' : 'continue-run') : 'tap-to-explore';
     prompt.setAttribute('data-i18n', promptKey);
     prompt.textContent = t(promptKey);
     progressElement.hidden = !canContinue;
@@ -1509,15 +1514,16 @@ const showEquipmentSlotMigrationNotice = () => {
 const enterDungeon = () => {
     sfxConfirm.play();
     document.querySelector("#title-screen").style.display = "none";
-    runLoad("dungeon-main", "flex");
     initCompanions();
     initialDungeonLoad();
-    // Death was already counted before the autosave. Only Start new run should reset it.
-    if (hasSavedDefeat()) {
+    // The outcome was already recorded. Only Start new run should reset it.
+    const result = getSavedRunResult();
+    if (result) {
         player.inCombat = false;
-        showEndgameScreen(createRunSummary('defeat'));
+        showEndgameScreen(createRunSummary(result));
         return;
     }
+    runLoad("dungeon-main", "flex");
     const hadSavedCombat = player.inCombat;
     if (restoreSavedCombatState()) {
         showCombatInfo();
@@ -1832,6 +1838,7 @@ const progressReset = (fromDeath = false) => {
     }
     delete dungeon.enemyMultipliers;
     delete player.allocated;
+    delete player.monarchDefeated;
     dungeon.backlog.length = 0;
     dungeon.action = 0;
     dungeon.nothingBias = 0;
@@ -2040,7 +2047,6 @@ const showEndgameScreen = (summary) => {
             unlocksContainer.textContent = unlockMessage;
             unlocksContainer.classList.add("visible");
             unlocksContainer.hidden = false;
-            player.selectedCurseLevel = unlockedLevel;
         } else {
             unlocksContainer.textContent = "";
             unlocksContainer.classList.remove("visible");
@@ -2099,6 +2105,11 @@ const startNewRunAfterEndgame = () => {
         playTimer = null;
     }
 
+    // Keep the completed run's Curse intact across saves while its summary is open.
+    const unlockedLevel = dungeon.statistics.latestCurseUnlock;
+    if (Number.isFinite(unlockedLevel) && unlockedLevel > 0) {
+        player.selectedCurseLevel = clampCurseLevel(unlockedLevel);
+    }
     progressReset(!endedInVictory);
 };
 
@@ -2201,6 +2212,7 @@ const importData = (importedData) => {
                 playerImport.inCombat = false;
                 playerImport.stats.hp = playerImport.stats.hpMax;
                 delete playerImport.allocated;
+                delete playerImport.monarchDefeated;
                 if (!safeSave(STORAGE_KEYS.player, playerImport, STORAGE_KEYS.playerBackup, STORAGE_KEYS.playerTemp)) {
                     sfxDeny.play();
                     setSaveTransferStatus('#import-status', 'save-import-storage-error');
