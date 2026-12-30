@@ -552,6 +552,14 @@ const getRefineCost = (equipment) => {
     const baseCost = Math.max(2500, Math.round((equipment.value || 0) * (currentLevel + 1) * 3.75));
     return Math.round(baseCost * Math.pow(ASCENDED_REFINE_GOLD_GROWTH, getAscendedRefineStep(equipment)));
 };
+const getImprintCost = (equipment) => {
+    const minimum = getRerollCost(equipment);
+    const level = getEquipmentRefineLevel(equipment);
+    if (level === 0) return minimum;
+    // getRefineCost quotes the next step. Price the step that reached the current level.
+    const lastStep = getRefineCost({ ...equipment, refineLevel: level - 1 });
+    return Math.max(minimum, Math.round(lastStep / 100));
+};
 const getRefineStoneCost = (equipment) => {
     const currentLevel = typeof getEquipmentRefineLevel === 'function' ? getEquipmentRefineLevel(equipment) : 0;
     return Math.max(1, Math.ceil((currentLevel + 1) * 0.75));

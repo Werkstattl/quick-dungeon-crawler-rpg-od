@@ -2225,9 +2225,11 @@ const getEquipmentImprint = (index) => {
     const current = getEquipmentSpecialBonus(target);
     const previous = current ? current.value : 0;
     if (previous >= bonus.value) return null;
+    const gold = getImprintCost(target);
+    if (!Number.isFinite(gold)) return null;
     return {
         index, source, donor, target, targetSnapshot: JSON.stringify(target), bonus, previous,
-        gold: getRerollCost(target), needsToken: needsForgeToken(),
+        gold, needsToken: needsForgeToken(),
     };
 };
 
