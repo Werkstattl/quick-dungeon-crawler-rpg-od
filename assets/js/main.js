@@ -873,7 +873,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                     </div>
                     <p>${className} ${t('level-value', { level: player.lvl })}${passiveNames ? ` (${passiveNames})` : ''}</p>
                     ${masteryInfo}
-                    <p>${t('blessings')}: ${t('level-value', { level: player.blessing })}</p>
+                    <p>${t('blessings')}: ${t('level-value', { level: player.blessing == null ? 1 : player.blessing })}</p>
                     <p>${t('curse')}: ${t('level-value', { level: getCurseLevelFromEnemyScaling(dungeon.settings.enemyScaling) })}</p>
                     <p>${t('kills')}: ${nFormatter(dungeon.statistics.kills)}</p>
                     <p>${t('runtime')}: ${runTime}</p>
