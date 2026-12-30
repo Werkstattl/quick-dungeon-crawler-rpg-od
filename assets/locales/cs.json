@@ -266,6 +266,7 @@
   "dungeon-monarch": "Vládce podzemí",
   "auto-sell-rarity": "Automaticky prodat pod touto vzácností",
   "auto-sell-level": "Automaticky prodat pod touto úrovní",
+  "keep-imprint-upgrades": "Ponechat lepší bonusy k otisknutí",
   "auto-sell-off": "Vypnuto",
   "ignore-doors": "Počet dveří k ignorování v každé místnosti",
   "auto-sold-item": "Předmět {item} byl automaticky prodán za {gold} zlata.",

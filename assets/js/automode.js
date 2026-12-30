@@ -108,6 +108,7 @@ let autoMonarch = localStorage.getItem("autoMonarch") !== "false";
 let autoIgnoreDoors = parseInt(localStorage.getItem("autoIgnoreDoors"), 10);
 if (Number.isNaN(autoIgnoreDoors)) autoIgnoreDoors = 0;
 let autoSellRarity = localStorage.getItem("autoSellRarity") || "none";
+let keepImprintUpgrades = localStorage.getItem("keepImprintUpgrades") === "true";
 let autoSellBelowLevel = parseInt(localStorage.getItem("autoSellBelowLevel"), 10);
 if (Number.isNaN(autoSellBelowLevel)) autoSellBelowLevel = 0;
 // Preserve existing visible Auto Mode access once, before this version writes

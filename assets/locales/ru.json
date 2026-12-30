@@ -266,6 +266,7 @@
   "dungeon-monarch": "Монарх подземелья",
   "auto-sell-rarity": "Автопродажа ниже",
   "auto-sell-level": "Автопродажа ниже уровня",
+  "keep-imprint-upgrades": "Сохранять предметы с лучшим отпечатком",
   "auto-sell-off": "Выкл.",
   "ignore-doors": "Игнорируемые двери за комнату",
   "auto-sold-item": "Автоматически продано {item} за {gold} золота.",

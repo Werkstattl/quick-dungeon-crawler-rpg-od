@@ -266,6 +266,7 @@
   "dungeon-monarch": "ダンジョンモナーク",
   "auto-sell-rarity": "自動売却（以下）",
   "auto-sell-level": "自動売却（レベル以下）",
+  "keep-imprint-upgrades": "刻印で強化できる素材を残す",
   "auto-sell-off": "オフ",
   "ignore-doors": "部屋ごとに無視する扉の数",
   "auto-sold-item": "{item}を{gold}ゴールドで自動売却しました。",

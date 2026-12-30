@@ -308,6 +308,7 @@
   "dungeon-monarch": "Fangehullets monark",
   "auto-sell-rarity": "Selg automatisk under sjeldenhet",
   "auto-sell-level": "Selg automatisk under nivå",
+  "keep-imprint-upgrades": "Behold bedre bonuser til preging",
   "auto-sell-off": "Av",
   "ignore-doors": "Dører som ignoreres per rom",
   "auto-sold-item": "Solgte automatisk {item} for {gold} gull.",

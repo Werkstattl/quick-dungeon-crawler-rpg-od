@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarca de la Mazmorra",
   "auto-sell-rarity": "Vender automáticamente por debajo de",
   "auto-sell-level": "Vender automáticamente por debajo del nivel",
+  "keep-imprint-upgrades": "Conservar mejoras para Imbuir",
   "auto-sell-off": "Desactivado",
   "ignore-doors": "Puertas a ignorar por sala",
   "auto-sold-item": "Venta automática de {item} por {gold} de oro.",

@@ -466,6 +466,10 @@ main {
     height: 100%;
 }
 
+.imprint-upgrade {
+    color: #dfbb73;
+}
+
 #playerInventory .items {
     position: relative;
 }

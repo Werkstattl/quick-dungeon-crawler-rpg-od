@@ -308,6 +308,7 @@
   "dungeon-monarch": "حاكم الزنزانة",
   "auto-sell-rarity": "بيع تلقائي لأقل من الندرة",
   "auto-sell-level": "بيع تلقائي لأقل من المستوى",
+  "keep-imprint-upgrades": "احتفظ بالمعدات ذات النقش الأفضل",
   "auto-sell-off": "متوقف",
   "ignore-doors": "الأبواب التي يتم تجاهلها في كل غرفة",
   "auto-sold-item": "تم بيع {item} تلقائيا مقابل {gold} ذهب.",

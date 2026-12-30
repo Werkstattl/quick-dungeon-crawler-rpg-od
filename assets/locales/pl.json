@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarcha lochu",
   "auto-sell-rarity": "Autosprzedaż poniżej rzadkości",
   "auto-sell-level": "Autosprzedaż poniżej poziomu",
+  "keep-imprint-upgrades": "Zachowuj lepsze bonusy do odciśnięcia",
   "auto-sell-off": "Wył.",
   "ignore-doors": "Drzwi do ignorowania na pokój",
   "auto-sold-item": "Automatycznie sprzedano {item} za {gold} złota.",

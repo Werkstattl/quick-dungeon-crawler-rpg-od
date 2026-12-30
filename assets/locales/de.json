@@ -266,6 +266,7 @@
   "dungeon-monarch": "Dungeon-Monarch",
   "auto-sell-rarity": "Auto-Verkauf unter",
   "auto-sell-level": "Auto-Verkauf unter Level",
+  "keep-imprint-upgrades": "Bessere Boni zum Einprägen behalten",
   "auto-sell-off": "Aus",
   "ignore-doors": "Türen pro Raum ignorieren",
   "auto-sold-item": "Automatisch verkauft: {item} für {gold} Gold.",

@@ -1180,6 +1180,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                     <option value="all" ${autoSellRarity === 'all' ? 'selected' : ''} data-i18n="all">All</option>
                 </select></label>
                 <label id="auto-sell-level-label"><span data-i18n="auto-sell-level">Auto-sell below level</span> <select id="auto-sell-level-input">${autoSellLevelOptionsMarkup}</select></label>
+                <label><input type="checkbox" id="keep-imprint-upgrades" ${keepImprintUpgrades ? 'checked' : ''}> <i class="fas fa-stamp imprint-upgrade" aria-hidden="true"></i> <span data-i18n="keep-imprint-upgrades">Keep Imprint upgrades</span></label>
                 <label id="auto-doorignore-label"><span data-i18n="ignore-doors">Doors to Ignore per Room</span> <select id="auto-doorignore-select">
                     <option value="0" ${autoIgnoreDoors === 0 ? 'selected' : ''}>0</option>
                     <option value="1" ${autoIgnoreDoors === 1 ? 'selected' : ''}>1</option>
@@ -1211,6 +1212,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         let autoEquipBestToggle = document.querySelector('#auto-equip-best-toggle');
         let autoSellRaritySelect = document.querySelector('#auto-sell-rarity-select');
         let autoSellLevelSelect = document.querySelector('#auto-sell-level-input');
+        const keepImprintToggle = document.querySelector('#keep-imprint-upgrades');
         let autoDoorIgnoreSelect = document.querySelector('#auto-doorignore-select');
         let autoLevelUpPrioritySelects = Array.from(document.querySelectorAll('.auto-levelup-priority-select'));
         let applyAuto = document.querySelector('#apply-auto');
@@ -1259,6 +1261,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             autoEquipBest = autoEquipBestToggle.checked;
             autoSellRarity = autoSellRaritySelect.value;
             autoSellBelowLevel = parseInt(autoSellLevelSelect.value, 10);
+            keepImprintUpgrades = keepImprintToggle.checked;
             if (typeof setAutoLevelUpPriorities === 'function') {
                 setAutoLevelUpPriorities(autoLevelUpPrioritySelects.map(select => select.value));
             }
@@ -1282,6 +1285,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             localStorage.setItem("autoEquipBest", autoEquipBest);
             localStorage.setItem("autoSellRarity", autoSellRarity);
             localStorage.setItem("autoSellBelowLevel", autoSellBelowLevel);
+            localStorage.setItem("keepImprintUpgrades", keepImprintUpgrades);
             localStorage.setItem("autoIgnoreDoors", autoIgnoreDoors);
             updateAutoModeBtnVisibility();
             updateAutoModeBtn();

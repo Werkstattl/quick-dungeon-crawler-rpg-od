@@ -266,6 +266,7 @@
   "dungeon-monarch": "จอมราชันแห่งดันเจียน",
   "auto-sell-rarity": "ขายอัตโนมัติเมื่อต่ำกว่าระดับ",
   "auto-sell-level": "ขายอัตโนมัติเมื่อต่ำกว่าเลเวล",
+  "keep-imprint-upgrades": "เก็บอุปกรณ์ที่มีโบนัสประทับดีกว่า",
   "auto-sell-off": "ปิด",
   "ignore-doors": "จำนวนประตูที่จะข้ามต่อห้อง",
   "auto-sold-item": "ขาย {item} อัตโนมัติในราคา {gold} ทอง",

@@ -266,6 +266,7 @@
   "dungeon-monarch": "Monarque du donjon",
   "auto-sell-rarity": "Vendre auto sous la rareté",
   "auto-sell-level": "Vendre auto sous le niveau",
+  "keep-imprint-upgrades": "Garder les meilleurs bonus pour l'imprégnation",
   "auto-sell-off": "Désactivé",
   "ignore-doors": "Portes à ignorer par salle",
   "auto-sold-item": "{item} vendu automatiquement pour {gold} or.",

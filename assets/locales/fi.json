@@ -308,6 +308,7 @@
   "dungeon-monarch": "Luolaston hallitsija",
   "auto-sell-rarity": "Myy automaattisesti alle harvinaisuuden",
   "auto-sell-level": "Myy automaattisesti alle tason",
+  "keep-imprint-upgrades": "Säilytä paremmat bonukset kaiverrusta varten",
   "auto-sell-off": "Pois käytöstä",
   "ignore-doors": "Ohitettavat ovet huonetta kohti",
   "auto-sold-item": "{item} myytiin automaattisesti: {gold} kultaa.",

@@ -1624,7 +1624,7 @@ const showInventory = () => {
         itemDiv.className = isLocked ? "items locked-item" : "items";
         const itemLabel = document.createElement('p');
         itemLabel.className = item.rarity;
-        itemLabel.innerHTML = `${icon}${equipmentDisplayLabel(item)}`;
+        itemLabel.innerHTML = `${renderImprintIndicator(item)}${icon}${equipmentDisplayLabel(item)}`;
         itemDiv.appendChild(itemLabel);
         const slotDefinition = getEquipmentSlotDefinition(getEquipmentSlot(item));
         if (slotDefinition) {
@@ -2204,6 +2204,27 @@ const findComparableEquippedItem = (item) => {
     return getEquippedItemForSlot(slotKey);
 };
 
+const getImprintMatch = (donor) => {
+    const bonus = getEquipmentSpecialBonus(donor);
+    if (!bonus || donor.locked) return null;
+    const target = findComparableEquippedItem(donor);
+    if (!target || (donor.baseCategory || donor.category) !== (target.baseCategory || target.category)) return null;
+    const donorTier = donor.tier === undefined ? 1 : donor.tier;
+    const targetTier = target.tier === undefined ? 1 : target.tier;
+    if (donorTier !== targetTier) return null;
+    if (donor.rarity !== target.rarity || !EQUIPMENT_RARITY_ORDER.includes(donor.rarity)) return null;
+    const current = getEquipmentSpecialBonus(target);
+    const previous = current ? current.value : 0;
+    if (previous >= bonus.value) return null;
+    return { target, bonus, previous };
+};
+
+const renderImprintIndicator = (item) => {
+    if (!getImprintMatch(item)) return '';
+    const label = translateEquipText('imprint', 'Imprint').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `<i class="fas fa-stamp imprint-upgrade" role="img" title="${label}" aria-label="${label}"></i> `;
+};
+
 const getEquipmentImprint = (index) => {
     if (!Number.isInteger(index) || index < 0) return null;
     const source = player.inventory.equipment[index];
@@ -2214,17 +2235,9 @@ const getEquipmentImprint = (index) => {
     } catch (error) {
         return null;
     }
-    const bonus = getEquipmentSpecialBonus(donor);
-    const target = findComparableEquippedItem(donor);
-    if (!bonus || !target || donor.locked
-        || (donor.baseCategory || donor.category) !== (target.baseCategory || target.category)) return null;
-    const donorTier = donor.tier === undefined ? 1 : donor.tier;
-    const targetTier = target.tier === undefined ? 1 : target.tier;
-    if (donorTier !== targetTier) return null;
-    if (donor.rarity !== target.rarity || !EQUIPMENT_RARITY_ORDER.includes(donor.rarity)) return null;
-    const current = getEquipmentSpecialBonus(target);
-    const previous = current ? current.value : 0;
-    if (previous >= bonus.value) return null;
+    const match = getImprintMatch(donor);
+    if (!match) return null;
+    const { target, bonus, previous } = match;
     const gold = getImprintCost(target);
     if (!Number.isFinite(gold)) return null;
     return {
@@ -2766,7 +2779,8 @@ const shouldAutoSellEquipment = (equipment) => {
     const levelThreshold = typeof autoSellBelowLevel === 'number' ? autoSellBelowLevel : 0;
     const itemLevel = Number.isFinite(equipment.lvl) ? equipment.lvl : 0;
     const meetsLevelRule = levelThreshold > 0 && itemLevel > 0 && itemLevel < levelThreshold;
-    return meetsRarityRule || meetsLevelRule;
+    if (!meetsRarityRule && !meetsLevelRule) return false;
+    return !keepImprintUpgrades || !getImprintMatch(equipment);
 };
 
 const autoSellEquipmentDrop = (equipment, placement, placementIndex, serializedItem) => {
@@ -2861,11 +2875,11 @@ const createEquipmentPrint = (condition, options = {}) => {
         recordRunLootDrop(item.rarity);
     }
     const itemLabel = `<span class="${item.rarity}">${equipmentDisplayLabel(item)}</span>`;
-    const panel = renderEquipmentDropPanel(item);
     const autoSellResult = shouldAutoSellEquipment(item)
         ? autoSellEquipmentDrop(item, placement, placementIndex, serializedItem)
         : { sold: false, payout: 0 };
     if (autoSellResult.sold) {
+        const panel = renderEquipmentDropPanel(item);
         const goldValue = nFormatter(Math.max(0, autoSellResult.payout));
         const autoSellMessage = typeof t === 'function'
             ? t('auto-sold-item', { item: itemLabel, gold: goldValue })
@@ -2901,6 +2915,7 @@ const createEquipmentPrint = (condition, options = {}) => {
         }
         saveData();
     }
+    const panel = renderEquipmentDropPanel(item, `${renderImprintIndicator(item)}${item.icon}`);
     if (condition == "combat") {
         const enemyLabel = getDisplayEnemyName(enemy.id, enemy.name);
         const msg = typeof t === 'function' ? t('enemy-dropped-item', { enemy: enemyLabel, item: itemLabel }) : `${enemyLabel} dropped ${itemLabel}.`;
