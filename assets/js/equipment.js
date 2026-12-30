@@ -2242,7 +2242,10 @@ const getEquipmentImprint = (index) => {
     const current = getEquipmentSpecialBonus(target);
     const previous = current ? current.value : 0;
     if (previous >= bonus.value) return null;
-    return { index, source, donor, target, targetSnapshot: JSON.stringify(target), bonus, previous };
+    return {
+        index, source, donor, target, targetSnapshot: JSON.stringify(target), bonus, previous,
+        gold: getRerollCost(target), needsToken: needsForgeToken(),
+    };
 };
 
 const applyEquipmentImprint = (offer) => {
@@ -2250,6 +2253,8 @@ const applyEquipmentImprint = (offer) => {
     if (!offer || player.inventory.equipment[offer.index] !== offer.source) return false;
     const live = getEquipmentImprint(offer.index);
     if (!live || live.target !== offer.target || live.targetSnapshot !== offer.targetSnapshot) return false;
+    // A changed entitlement must never add a token to a confirmed price.
+    if (live.gold !== offer.gold || live.needsToken !== offer.needsToken || !payForForgeAction(live.gold)) return false;
     live.target.specialBonus = live.bonus.value;
     player.inventory.equipment.splice(live.index, 1);
     playerLoadStats();
@@ -2262,6 +2267,7 @@ const showImprintConfirmation = (itemInfo, offer, change) => {
     const details = itemInfo.querySelector('.equipment-info-content');
     const scrollTop = details.scrollTop;
     const panel = document.createElement('div');
+    const missingToken = offer.needsToken && !hasForgeToken();
     panel.className = 'content equipment-info-content imprint-confirmation';
     panel.innerHTML = `
         <h3>${t('imprint')}</h3>
@@ -2271,6 +2277,13 @@ const showImprintConfirmation = (itemInfo, offer, change) => {
         <strong class="imprint-target"></strong>
         <p class="imprint-change"></p>
         <p>${t('imprint-warning')}</p>
+        <p class="imprint-price">
+            ${t('cost')}
+            <span class="forge-price-gold"><i class="fas fa-coins" aria-hidden="true"></i> ${nFormatter(offer.gold)} ${t('gold')}</span>
+            ${offer.needsToken ? `<span class="imprint-token"><i class="ra ra-anvil" aria-hidden="true"></i> ${t(missingToken ? 'forge-token-missing' : 'forge-token-price')}</span>` : ''}
+        </p>
+        ${player.gold < offer.gold ? `<p class="imprint-missing">${t('not-enough-gold')}</p>` : ''}
+        ${missingToken ? `<p class="imprint-missing">${t('forge-merchant-hint')}</p>` : ''}
         <div class="button-container">
             <button id="imprint-cancel">${t('cancel')}</button>
             <button id="imprint-confirm">${t('imprint')}</button>
@@ -2292,7 +2305,9 @@ const showImprintConfirmation = (itemInfo, offer, change) => {
         details.querySelector('#imprint-item').focus();
         details.scrollTop = scrollTop;
     };
-    panel.querySelector('#imprint-confirm').onclick = () => {
+    const confirm = panel.querySelector('#imprint-confirm');
+    confirm.disabled = !canPayForgeAction(offer.gold);
+    confirm.onclick = () => {
         if (!itemInfo.contains(panel) || itemInfo.style.display === 'none') return;
         const applied = applyEquipmentImprint(offer);
         itemInfo.style.display = 'none';
