@@ -650,7 +650,7 @@ const dungeonCounter = () => {
 }
 
 // Loads the floor and room count
-const loadDungeonProgress = () => {
+const loadDungeonProgress = ({ deferAutoStop = false } = {}) => {
     ensureRoomEventsState();
     if (dungeon.progress.room > dungeon.progress.roomLimit) {
         dungeon.progress.room = 1;
@@ -679,7 +679,7 @@ const loadDungeonProgress = () => {
     if (dungeon.progress.floor > 4 && dungeon.progress.room === 1) {
         maybeAdvanceDungeonStory();
     }
-    if (typeof stopAutoModeAtFloor === 'function') stopAutoModeAtFloor();
+    if (!deferAutoStop && typeof stopAutoModeAtFloor === 'function') stopAutoModeAtFloor();
 }
 
 // ========== Events in the Dungeon ==========
@@ -1696,11 +1696,11 @@ const ignoreEvent = () => {
 }
 
 // Increase room or floor accordingly
-const incrementRoom = () => {
+const incrementRoom = (options) => {
     dungeon.progress.room++;
     dungeon.action = 0;
     resetRoomEvents();
-    loadDungeonProgress();
+    loadDungeonProgress(options);
 }
 
 // Increases player total blessing

@@ -867,6 +867,9 @@ const resolvePlayerDeath = (cause) => {
     if (typeof recordRunHistory === 'function') recordRunHistory(pendingRunSummary, enemy.id, cause);
 };
 
+// The payout is synchronous. Claim stays available after endCombat, but saving is safe by then.
+const isResolvingGuardianVictory = () => enemyDead && player.inCombat && enemy.condition === 'guardian';
+
 const hpValidation = (cause) => {
     const deathMessage = player.hardcore
         ? "Hardcore mode: you lose all <b>inventory</b> and <b>gold</b>."
@@ -954,6 +957,12 @@ const hpValidation = (cause) => {
         player.stats.hp += Math.round((player.stats.hpMax * 20) / 100);
         playerLoadStats();
 
+        // Roll rewards on the defeated floor, then commit the move with the payout, not on Claim.
+        const defeatedGuardian = enemy.condition === 'guardian';
+        if (defeatedGuardian) {
+            incrementRoom({ deferAutoStop: true });
+            addDungeonLog(t('moved-to-next-floor'));
+        }
         const defeatedSpecialBoss = enemy && enemy.condition === 'sboss';
 
         // Close the battle panel
@@ -966,7 +975,7 @@ const hpValidation = (cause) => {
             syncPlayerTitleUnlocks({ announce: true, log: addCombatLog });
         }
         // Capture rewards after combat ends, not partway through a drop.
-        if ((valuableDrop || enemy.condition === 'cursedTreasure') && typeof saveData === 'function') {
+        if ((defeatedGuardian || valuableDrop || enemy.condition === 'cursedTreasure') && typeof saveData === 'function') {
             saveData({ forceNative: true });
         }
         bindClaimButton();
@@ -1309,12 +1318,13 @@ const addCombatLog = (message) => {
 }
 
 const handleClaimButtonClick = () => {
+    if (!enemyDead) return;
+    enemyDead = false;
     sfxConfirm.play();
 
     if (enemy.condition === "guardian") {
-        incrementRoom();
-        clearFloorBuffs();
-        addDungeonLog(t('moved-to-next-floor'));
+        // Stopping earlier would cancel the pending Auto Claim.
+        stopAutoModeAtFloor();
     } else if (enemy.condition === "door") {
         addDungeonLog(t('moved-to-next-room'));
     }
@@ -1325,7 +1335,6 @@ const handleClaimButtonClick = () => {
 
     dungeon.status.event = false;
     combatPanel.style.display = "none";
-    enemyDead = false;
     latestCombatLoot = null;
     combatBacklog.length = 0;
     findCompanionAfterCombat(enemy.lvl);
@@ -1770,7 +1779,7 @@ const useIronhavenBomb = () => {
     enemyLoadStats();
     showEnemyHitFeedback(damage);
     hpValidation();
-    if (!playerDead) saveData();
+    if (!playerDead && !(enemyDead && enemy.condition === 'guardian')) saveData();
 };
 
 const consumePlayerAttackTurn = () => {
