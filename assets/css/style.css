@@ -2629,6 +2629,72 @@ header {
     display: none;
 }
 
+#defaultModal #run-history {
+    width: min(28rem, 100%);
+    overflow: hidden;
+    text-align: start;
+}
+
+.history-count, .history-build, .history-entry time, .history-abandoned .history-outcome {
+    color: var(--text-muted);
+}
+
+.history-list {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: .2rem;
+}
+
+.history-entry {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--surface-flat);
+    padding: .65rem .75rem;
+    line-height: 1.35;
+}
+
+.history-entry + .history-entry { margin-top: .55rem; }
+.history-entry i { margin: 0; }
+.history-best {
+    border-color: var(--accent);
+    background: linear-gradient(110deg, #f4c67716, var(--surface-flat));
+}
+
+.history-heading, .history-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem .6rem;
+}
+
+.history-heading strong {
+    color: var(--accent-strong);
+    font-size: 1.14em;
+    font-weight: normal;
+}
+
+.history-badge, .history-stats .fa-coins { color: #ffd700; }
+.history-badge { display: inline-block; margin-inline-start: .25rem; }
+.history-badge, .history-build, .history-entry time { font-size: .9em; }
+.history-victory .history-outcome { color: #96e5af; }
+.history-defeat .history-outcome { color: #ffb19b; }
+
+.history-share {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: .25rem;
+    margin: 0;
+}
+
+.history-stats {
+    flex-wrap: wrap;
+    margin: .35rem 0 .2rem;
+    padding-top: .35rem;
+    border-top: 1px solid #ffffff20;
+}
+
 #profile-tab {
     width: min(20rem, 100%);
 }

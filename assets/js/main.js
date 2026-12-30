@@ -742,6 +742,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             </div>
             <button id="player-menu"><i class="fas fa-user"></i>${player.name}</button>
             ${isTitle ? '' : '<button id="stats"><i class="fas fa-chart-line"></i> <span data-i18n="current-run">Current Run</span></button>'}
+            <button type="button" id="run-history-menu"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> <span data-i18n="run-history">Run History</span></button>
             <button id="bestiary-menu"><i class="fas fa-book"></i> <span data-i18n="bestiary">Bestiary</span></button>
             <button id="volume-btn"><i class="fas fa-cog"></i> <span data-i18n="settings">Settings</span></button>
             <button id="auto-mode-settings"><i class="fas fa-play"></i> <span data-i18n="auto-mode">Auto Mode</span></button>
@@ -757,6 +758,9 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
     let close = document.querySelector('#close-menu');
     let playerMenu = document.querySelector('#player-menu');
     let runMenu = document.querySelector('#stats');
+    const historyMenu = document.querySelector('#run-history-menu');
+    if (typeof openRunHistory === 'function') historyMenu.onclick = openRunHistory;
+    else historyMenu.hidden = true;
     let quitRun = document.querySelector('#quit-run');
     let heroReturn = document.querySelector('#hero-return');
     let exportImport = document.querySelector('#export-import');
@@ -901,6 +905,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             let cancel = document.querySelector('#cancel-quit');
             quit.onclick = function () {
                 sfxConfirm.play();
+                if (typeof recordRunHistory === 'function') recordRunHistory(createRunSummary('abandoned'));
                 // Clear out everything, send the player back to menu and clear progress.
                 setVillageMusic(false, false);
                 bgmDungeon.stop();

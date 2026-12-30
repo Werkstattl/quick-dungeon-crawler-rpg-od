@@ -851,7 +851,7 @@ if (typeof window !== 'undefined') {
     window.maybeAutoAttack = maybeAutoAttack;
 }
 // ========== Validation ==========
-const resolvePlayerDeath = () => {
+const resolvePlayerDeath = (cause) => {
     player.stats.hp = 0;
     playerDead = true;
     player.deaths++;
@@ -862,21 +862,24 @@ const resolvePlayerDeath = () => {
         addCombatLog(t('you-died-softcore'));
     }
     endCombat();
+    // Checkpoint the defeat before logging it so an immediate reload cannot replay the fight.
+    if (typeof saveData === 'function') saveData({ forceNative: true });
+    if (typeof recordRunHistory === 'function') recordRunHistory(pendingRunSummary, enemy.id, cause);
 };
 
-const hpValidation = () => {
+const hpValidation = (cause) => {
     const deathMessage = player.hardcore
         ? "Hardcore mode: you lose all <b>inventory</b> and <b>gold</b>."
         : "You keep your <b>inventory</b> and <b>gold</b>.";
     // Prioritizes player death before the enemy
     if (player.stats.hp < 1) {
-        resolvePlayerDeath();
+        resolvePlayerDeath(cause);
     } else if (enemy.stats.hp < 1) {
         // Gives out all the reward and show the claim button
         enemy.stats.hp = 0;
         applyVolatileDeath();
         if (player.stats.hp < 1) {
-            resolvePlayerDeath();
+            resolvePlayerDeath('volatile');
             return;
         }
         enemyDead = true;
@@ -1091,10 +1094,8 @@ const playerAttack = () => {
         }
         addCombatLog(logMsg);
     }
-    if (!dodged && damage > 0) {
-        applyThornsReflect(damage);
-    }
-    hpValidation();
+    const reflected = !dodged && damage > 0 && applyThornsReflect(damage);
+    hpValidation(reflected ? 'thorned' : null);
     playerLoadStats();
     enemyLoadStats();
 
@@ -1402,6 +1403,7 @@ const handleSpecialBossVictory = () => {
     }
 	updateCombatLog();
     if (typeof saveData === 'function') saveData({ forceNative: true });
+    if (typeof recordRunHistory === 'function') recordRunHistory(pendingRunSummary);
 };
 
 const hasSellableCombatLoot = () => {
@@ -1765,7 +1767,7 @@ const useIronhavenBomb = () => {
     enemyLoadStats();
     showEnemyHitFeedback(damage);
     hpValidation();
-    saveData();
+    if (!playerDead) saveData();
 };
 
 const consumePlayerAttackTurn = () => {
@@ -1895,10 +1897,8 @@ const useSpecialAbility = () => {
             }
             addCombatLog(logMsg);
         }
-        if (!dodged && damage > 0) {
-            applyThornsReflect(damage);
-        }
-        hpValidation();
+        const reflected = !dodged && damage > 0 && applyThornsReflect(damage);
+        hpValidation(reflected ? 'thorned' : null);
         playerLoadStats();
         enemyLoadStats();
 
