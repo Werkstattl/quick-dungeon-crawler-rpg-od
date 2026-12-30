@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Não foi possível recuperar seu jogo salvo. Copie os dados salvos e envie para nós por e-mail ou Discord para que possamos analisá-los. Você também pode excluir os dados salvos e começar de novo.",
+  "local-save-warning": "Não foi possível salvar no dispositivo. Mantenha o jogo aberto e verifique o espaço livre.",
   "save-recovery-export": "Mostrar / copiar dados salvos",
   "save-recovery-delete": "Excluir dados salvos e reiniciar",
   "save-recovery-report": "Dados salvos para o suporte",

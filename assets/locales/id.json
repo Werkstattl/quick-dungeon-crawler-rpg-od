@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Simpanan permainanmu tidak dapat dipulihkan. Salin data yang tersimpan dan kirimkan kepada kami melalui email atau Discord agar kami dapat memeriksanya. Kamu juga dapat menghapus data yang tersimpan dan memulai dari awal.",
+  "local-save-warning": "Gagal menyimpan di perangkat. Jangan tutup game dan periksa ruang kosong.",
   "save-recovery-export": "Tampilkan / salin data tersimpan",
   "save-recovery-delete": "Hapus data tersimpan dan mulai ulang",
   "save-recovery-report": "Data tersimpan untuk dukungan",

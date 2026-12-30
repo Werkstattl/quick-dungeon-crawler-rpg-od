@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Nie udało się odzyskać zapisu gry. Skopiuj zapisane dane i wyślij je do nas e-mailem lub przez Discord, abyśmy mogli je sprawdzić. Możesz też usunąć zapisane dane i zacząć od nowa.",
+  "local-save-warning": "Zapis lokalny nie powiódł się. Nie zamykaj gry i sprawdź wolne miejsce.",
   "save-recovery-export": "Pokaż / skopiuj zapisane dane",
   "save-recovery-delete": "Usuń zapisane dane i uruchom ponownie",
   "save-recovery-report": "Zapisane dane dla pomocy technicznej",

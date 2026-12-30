@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Votre sauvegarde n’a pas pu être récupérée. Copiez vos données enregistrées et envoyez-les-nous par e-mail ou sur Discord afin que nous puissions les examiner. Vous pouvez aussi supprimer les données enregistrées et recommencer.",
+  "local-save-warning": "Échec de la sauvegarde locale. Garde le jeu ouvert et vérifie l'espace libre.",
   "save-recovery-export": "Afficher / copier les données enregistrées",
   "save-recovery-delete": "Supprimer les données enregistrées et redémarrer",
   "save-recovery-report": "Données enregistrées pour l’assistance",

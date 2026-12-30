@@ -42,6 +42,7 @@
     "openingStrike": "Açılış vuruşun {value} ilave hasar verdi."
   },
   "save-backup-recovery-error": "Oyun kaydın kurtarılamadı. Kayıtlı verilerini kopyalayıp inceleyebilmemiz için e-posta veya Discord üzerinden bize gönder. Kayıtlı verileri silip baştan başlamayı da seçebilirsin.",
+  "local-save-warning": "Cihaza kaydedilemedi. Oyunu açık tut ve boş alanı kontrol et.",
   "save-recovery-export": "Kayıtlı verileri göster / kopyala",
   "save-recovery-delete": "Kayıtlı verileri sil ve yeniden başlat",
   "save-recovery-report": "Destek için kayıtlı veriler",

@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Hindi maibalik ang na-save mong laro. Kopyahin ang naka-save na data at ipadala ito sa amin sa pamamagitan ng email o Discord para masuri namin. Maaari mo ring burahin ang naka-save na data at magsimula muli.",
+  "local-save-warning": "Hindi ma-save sa device. Huwag isara ang laro at tingnan kung may libreng espasyo pa.",
   "save-recovery-export": "Ipakita / kopyahin ang naka-save na data",
   "save-recovery-delete": "Burahin ang naka-save na data at i-restart",
   "save-recovery-report": "Naka-save na data para sa suporta",

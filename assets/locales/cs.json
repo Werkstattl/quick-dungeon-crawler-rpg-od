@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Tvou uloženou hru se nepodařilo obnovit. Zkopíruj uložená data a pošli nám je e-mailem nebo přes Discord, abychom je mohli prozkoumat. Můžeš také uložená data smazat a začít znovu.",
+  "local-save-warning": "Místní uložení se nezdařilo. Nezavírej hru a zkontroluj volné místo.",
   "save-recovery-export": "Zobrazit / zkopírovat uložená data",
   "save-recovery-delete": "Smazat uložená data a restartovat",
   "save-recovery-report": "Uložená data pro podporu",

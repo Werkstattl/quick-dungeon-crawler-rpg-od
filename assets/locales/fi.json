@@ -42,6 +42,7 @@
     "openingStrike": "Avausiskusi aiheuttaa {value} lisävahinkoa."
   },
   "save-backup-recovery-error": "Tallennettua peliäsi ei voitu palauttaa. Kopioi tallennetut tiedot ja lähetä ne meille sähköpostitse tai Discordissa, jotta voimme tutkia ne. Voit myös poistaa tallennetut tiedot ja aloittaa alusta.",
+  "local-save-warning": "Paikallinen tallennus epäonnistui. Pidä peli auki ja tarkista vapaa tila.",
   "save-recovery-export": "Näytä / kopioi tallennetut tiedot",
   "save-recovery-delete": "Poista tallennetut tiedot ja käynnistä uudelleen",
   "save-recovery-report": "Tallennetut tiedot tukea varten",

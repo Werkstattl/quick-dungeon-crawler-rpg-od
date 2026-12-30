@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Nem sikerült helyreállítani a mentésedet. Másold ki a mentett adatokat, és küldd el nekünk e-mailben vagy Discordon, hogy megvizsgálhassuk őket. Törölheted is az adatokat, ha elölről szeretnéd kezdeni a játékot.",
+  "local-save-warning": "A helyi mentés sikertelen. Ne zárd be a játékot, és ellenőrizd a szabad helyet.",
   "save-recovery-export": "Mentett adatok megjelenítése és másolása",
   "save-recovery-delete": "Mentett adatok törlése és újraindítás",
   "save-recovery-report": "Mentett adatok az ügyfélszolgálatnak",

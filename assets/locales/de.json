@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Dein Spielstand konnte nicht wiederhergestellt werden. Kopiere deine gespeicherten Daten und sende sie uns per E-Mail oder Discord, damit wir sie prüfen können. Alternativ kannst du die gespeicherten Daten löschen und neu anfangen.",
+  "local-save-warning": "Lokales Speichern fehlgeschlagen. Lass das Spiel offen und prüfe den freien Speicherplatz.",
   "save-recovery-export": "Gespeicherte Daten anzeigen / kopieren",
   "save-recovery-delete": "Gespeicherte Daten löschen und neu starten",
   "save-recovery-report": "Gespeicherte Daten für den Support",
