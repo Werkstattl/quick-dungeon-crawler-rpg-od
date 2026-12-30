@@ -3462,6 +3462,40 @@ header svg { display: block; }
 }
 
 /* Decision Panel */
+.cursed-treasure {
+    margin: .55rem .1rem;
+    padding: .4rem;
+    border: 1px solid #795582;
+    border-radius: .55rem;
+    background: radial-gradient(ellipse at 30% 0, #48203f, transparent 70%), #15111e;
+    overflow-wrap: anywhere;
+}
+
+.treasure-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+    text-align: start;
+}
+
+.treasure-heading img { width: 4.7rem; max-width: 27%; height: auto; }
+.treasure-heading strong { color: #ffda8c; font-size: 1.25em; }
+.treasure-heading small { display: block; color: #ffb6ad; }
+.cursed-treasure .decision-panel { margin: .35rem 0 0; gap: .4rem; }
+.cursed-treasure button { margin: 0; height: auto; white-space: normal; }
+.cursed-treasure button strong { color: var(--route-color); }
+.cursed-treasure .fa-coins { margin-inline-end: .25em; }
+
+/* Leave enough space for both outcomes when large text makes the HUD taller. */
+#dungeon-main > .logBox:has(.cursed-treasure) { min-height: min(19em, 80vh); }
+@container dungeon (max-width: 18em) {
+    .cursed-treasure .decision-panel { grid-template-columns: minmax(0, 1fr); }
+    .cursed-treasure button { flex-direction: row; padding: .25em; gap: .5em; }
+    .cursed-treasure button > * { flex: 1; }
+    .treasure-heading img { width: 3.5rem; }
+}
+
 .blood-altar-log {
     display: block;
     padding: .35rem .5rem;
