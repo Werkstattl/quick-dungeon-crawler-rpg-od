@@ -2234,6 +2234,41 @@ button:focus-visible {
     }
 }
 
+#lvlupSelect .mastery-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+    padding-block: .45rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+}
+
+#lvlupSelect .mastery-hint {
+    text-align: center;
+    margin-bottom: .35rem;
+}
+
+#lvlupSelect [data-mastery] strong {
+    color: #95edc7;
+    font-size: 1.15em;
+}
+
+#lvlupSelect, #run-tab, #auto-tab label[for="auto-mastery"] {
+    overflow-wrap: anywhere;
+}
+
+#auto-tab label[for="auto-mastery"] {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+#auto-tab #auto-mastery {
+    flex: none;
+    margin: 0;
+    width: 100%;
+}
+
 #lvlupSelect button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
