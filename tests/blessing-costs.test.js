@@ -29,6 +29,26 @@ vm.runInContext(dungeonSource, context);
 
 const evaluate = (expression) => vm.runInContext(expression, context);
 
+test('Current Run shows the starting or earned blessing level without modifying the hero', () => {
+    const main = fs.readFileSync(path.join(root, 'assets/js/main.js'), 'utf8');
+    const handler = main.slice(main.indexOf('if (runMenu) {'), main.indexOf('// Quit the current run'));
+    const menu = {
+        runMenu: {}, menuModalElement: { style: {} }, defaultModalElement: { style: {} },
+        sfxOpen: { play() {} }, document: { querySelector: () => ({ style: {} }) },
+        dungeon: { statistics: {}, settings: {} }, getClassMastery: () => null,
+        formatRunDuration: String, nFormatter: String, translatePassiveValue: String,
+        getCurseLevelFromEnemyScaling: () => 1, applyTranslations() {},
+        t: (key, params) => key === 'level-value' ? `Lv.${params.level}` : key,
+    };
+    vm.runInNewContext(handler, menu);
+    for (const [hero, level] of [[{}, 1], [{ blessing: null }, 1], [{ blessing: 3 }, 3]]) {
+        menu.player = { lvl: 5, ...hero };
+        menu.runMenu.onclick();
+        assert.ok(menu.defaultModalElement.innerHTML.includes(`<p>blessings: Lv.${level}</p>`));
+        assert.deepEqual(menu.player, { lvl: 5, ...hero });
+    }
+});
+
 test('Curse 1 retains the existing blessing cost curve', () => {
     assert.equal(evaluate('getBlessingCost(1, 1)'), 1000);
     assert.equal(evaluate('getBlessingCost(2, 1)'), 1750);
