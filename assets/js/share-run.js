@@ -104,7 +104,7 @@ const renderRunImage = async card => {
 
 // Prepare the attachment before the second tap: browsers require a fresh
 // user gesture for navigator.share(), including on slower phones.
-const openRunShare = async summary => {
+const openRunShare = async (summary, trigger = document.getElementById('endgame-share-btn')) => {
     const dialog = document.getElementById('run-share');
     if (dialog.hasAttribute('open')) return;
     const card = runShareCard(summary);
@@ -122,7 +122,7 @@ const openRunShare = async summary => {
     const cleanup = () => {
         preview.removeAttribute('src');
         send.onclick = save.onclick = copy.onclick = close.onclick = dialog.onclose = null;
-        document.getElementById('endgame-share-btn').focus();
+        if (trigger) trigger.focus({ preventScroll: true });
     };
     dialog.onclose = cleanup;
     close.onclick = () => {
