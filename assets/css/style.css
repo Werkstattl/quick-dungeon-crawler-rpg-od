@@ -142,6 +142,8 @@ html {
 }
 
 body {
+    display: flex;
+    flex-direction: column;
     background-color: var(--bg-deep);
     font-family: var(--font-family-base);
     font-size: calc(var(--base-font-size) * var(--font-scale));
@@ -162,6 +164,29 @@ main {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+/* Keep the warning outside modal content and leave the controls usable. */
+#local-save-warning:not([hidden]) {
+    flex: none;
+    padding: .35rem .6rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--accent-strong);
+    background: #501d19;
+    border-bottom: 1px solid var(--accent);
+    font-size: .9em;
+}
+
+#local-save-warning:not([hidden]) + main {
+    min-height: 0;
+    /* Keep fixed panels inside the remaining game area. */
+    transform: translateZ(0);
+}
+
+#local-save-warning:not([hidden]) + main .modal-container > .content {
+    max-height: calc(100% - 1rem);
+    overflow-y: auto;
 }
 
 /* Custom Scrollbar */

@@ -1103,6 +1103,35 @@ test('critical saves bypass native throttling without changing routine saves', a
     assert.equal(restarted.load('playerData').gold, 42);
 });
 
+test('a failed local save warns until a complete retry, even if a native backup succeeds', async () => {
+    const game = gameSession();
+    await game.initialize();
+    const changes = [];
+    const warning = {
+        get hidden() { return changes.at(-1) ?? true; },
+        set hidden(value) { changes.push(value); },
+    };
+    game.context.document.querySelector = selector => selector === '#local-save-warning' ? warning : null;
+    game.context.failKeys.add('playerData'); // Cannot write the initial marker.
+    game.run('saveData({ forceNative: true })');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(game.disk.has(slot(0)));
+    assert.equal(warning.hidden, false);
+    game.context.failKeys.clear();
+    game.context.failKeys.add('dungeonData');
+    game.run('saveData()');
+    game.context.failKeys.clear();
+    game.context.rejectWrite = (key, raw) => key === 'playerData' && !JSON.parse(raw)._saveIncomplete;
+    game.run('saveData()'); // Final player write rejected, as in a full browser profile.
+    assert.deepEqual(changes, [false], 'retries must not dismiss or repeatedly announce the warning');
+    game.context.rejectWrite = null;
+    game.run('saveData()');
+    assert.deepEqual(changes, [false, true]);
+    assert.equal(game.load('playerData')._saveIncomplete, undefined);
+    game.run('player.gold = 123n; saveData()'); // Serialization fails before any write.
+    assert.equal(warning.hidden, false);
+});
+
 test('localStorage save failure still schedules the native checkpoint', () => {
     const main = read('main.js');
     const captures = [];

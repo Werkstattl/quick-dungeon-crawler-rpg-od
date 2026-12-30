@@ -42,6 +42,7 @@
     "openingStrike": "Ditt öppningsslag gör {value} extra skada."
   },
   "save-backup-recovery-error": "Ditt sparade spel kunde inte återställas. Kopiera dina sparade data och skicka dem till oss via e-post eller Discord så att vi kan undersöka dem. Du kan också radera sparade data och börja om.",
+  "local-save-warning": "Kunde inte spara lokalt. Håll spelet öppet och kontrollera ledigt utrymme.",
   "save-recovery-export": "Visa / kopiera sparade data",
   "save-recovery-delete": "Radera sparade data och starta om",
   "save-recovery-report": "Sparade data för support",

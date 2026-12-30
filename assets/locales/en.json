@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Your save could not be recovered. Copy your saved data and send it to us by email or Discord so we can inspect it. You can also delete the saved data and start over.",
+  "local-save-warning": "Local save failed. Keep the game open and check free space.",
   "save-recovery-export": "Show / copy saved data",
   "save-recovery-delete": "Delete saved data and restart",
   "save-recovery-report": "Saved data for support",

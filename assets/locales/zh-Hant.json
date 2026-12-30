@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "無法還原你的遊戲存檔。請複製已儲存的資料，透過電子郵件或 Discord 傳送給我們，以便我們檢查。你也可以刪除已儲存的資料，重新開始遊戲。",
+  "local-save-warning": "無法儲存到裝置。請勿關閉遊戲，並檢查剩餘儲存空間。",
   "save-recovery-export": "顯示 / 複製已儲存的資料",
   "save-recovery-delete": "刪除已儲存的資料並重新啟動",
   "save-recovery-report": "傳送給客服的已儲存資料",

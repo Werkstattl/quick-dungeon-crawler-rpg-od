@@ -42,6 +42,7 @@
     "openingStrike": "Åpningsslaget ditt gjør {value} ekstra skade."
   },
   "save-backup-recovery-error": "Det lagrede spillet ditt kunne ikke gjenopprettes. Kopier de lagrede dataene og send dem til oss via e-post eller Discord, slik at vi kan undersøke dem. Du kan også slette de lagrede dataene og begynne på nytt.",
+  "local-save-warning": "Kunne ikke lagre lokalt. Hold spillet åpent og sjekk ledig plass.",
   "save-recovery-export": "Vis / kopier lagrede data",
   "save-recovery-delete": "Slett lagrede data og start på nytt",
   "save-recovery-report": "Lagrede data til kundestøtte",

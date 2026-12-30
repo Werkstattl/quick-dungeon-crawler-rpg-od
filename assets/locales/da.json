@@ -42,6 +42,7 @@
     "openingStrike": "Dit åbningsslag gør {value} ekstra skade."
   },
   "save-backup-recovery-error": "Dit gemte spil kunne ikke gendannes. Kopiér dine gemte data, og send dem til os via e-mail eller Discord, så vi kan undersøge dem. Du kan også slette de gemte data og begynde forfra.",
+  "local-save-warning": "Kunne ikke gemme lokalt. Hold spillet åbent, og tjek ledig plads.",
   "save-recovery-export": "Vis / kopiér gemte data",
   "save-recovery-delete": "Slet gemte data, og genstart",
   "save-recovery-report": "Gemte data til support",

@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "セーブデータを復元できませんでした。保存されたデータをコピーし、メールまたはDiscordでお送りください。内容を確認いたします。保存されたデータを削除して最初からやり直すこともできます。",
+  "local-save-warning": "端末に保存できませんでした。ゲームを閉じずに空き容量を確認してください。",
   "save-recovery-export": "保存データを表示 / コピー",
   "save-recovery-delete": "保存データを削除して再起動",
   "save-recovery-report": "サポート用の保存データ",

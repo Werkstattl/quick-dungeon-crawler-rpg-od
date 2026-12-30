@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Không thể khôi phục bản lưu trò chơi của bạn. Hãy sao chép dữ liệu đã lưu và gửi cho chúng tôi qua email hoặc Discord để chúng tôi kiểm tra. Bạn cũng có thể xóa dữ liệu đã lưu và bắt đầu lại từ đầu.",
+  "local-save-warning": "Không thể lưu trên thiết bị. Đừng đóng trò chơi và hãy kiểm tra dung lượng trống.",
   "save-recovery-export": "Xem / sao chép dữ liệu đã lưu",
   "save-recovery-delete": "Xóa dữ liệu đã lưu và khởi động lại",
   "save-recovery-report": "Dữ liệu đã lưu dành cho bộ phận hỗ trợ",

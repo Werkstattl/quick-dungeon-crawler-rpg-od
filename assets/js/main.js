@@ -1554,6 +1554,7 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
     // Equipment, companions and unlocks can request saves halfway through a combat payout.
     if (typeof isResolvingCombatVictory === 'function' && isResolvingCombatVictory()) return;
     isSaving = true;
+    let playerSaved = false;
     try {
         let playerData, dungeonData, enemyData;
         try {
@@ -1583,7 +1584,7 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
         const companionsSaved = typeof companionsInitialized === 'undefined' || !companionsInitialized
             || persistCompanions();
         // Publish a newer local revision only after the other parts were persisted.
-        const playerSaved = dungeonSaved && enemySaved && companionsSaved
+        playerSaved = dungeonSaved && enemySaved && companionsSaved
             && safeSave(STORAGE_KEYS.player, player, STORAGE_KEYS.playerBackup, STORAGE_KEYS.playerTemp);
         if (playerSaved) {
             lastSaveTime = Date.now();
@@ -1594,6 +1595,10 @@ const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
         isSaving = false;
         // Native snapshots must still be attempted when localStorage writes fail.
         if (typeof saveNativeBackup === 'function') saveNativeBackup({ force: forceDungeon || forceNative, forceDungeon });
+        // A native snapshot is separate from the local checkpoint and may be throttled.
+        const warning = typeof document !== 'undefined' && document.querySelector
+            && document.querySelector('#local-save-warning');
+        if (warning && warning.hidden !== playerSaved) warning.hidden = playerSaved;
     }
 }
 

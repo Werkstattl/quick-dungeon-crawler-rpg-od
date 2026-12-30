@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "Jocul salvat nu a putut fi recuperat. Copiază datele salvate și trimite-ni-le prin e-mail sau Discord, ca să le putem verifica. Poți și să ștergi datele salvate și să începi de la capăt.",
+  "local-save-warning": "Salvarea locală a eșuat. Lasă jocul deschis și verifică spațiul liber.",
   "save-recovery-export": "Afișează / copiază datele salvate",
   "save-recovery-delete": "Șterge datele salvate și repornește",
   "save-recovery-report": "Date salvate pentru asistență",

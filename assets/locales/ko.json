@@ -1,5 +1,6 @@
 {
   "save-backup-recovery-error": "저장된 게임을 복구하지 못했습니다. 저장 데이터를 복사하여 이메일이나 Discord로 보내 주시면 확인하겠습니다. 저장 데이터를 삭제하고 처음부터 다시 시작할 수도 있습니다.",
+  "local-save-warning": "기기에 저장하지 못했습니다. 게임을 종료하지 말고 저장 공간을 확인하세요.",
   "save-recovery-export": "저장 데이터 보기 / 복사",
   "save-recovery-delete": "저장 데이터 삭제 후 다시 시작",
   "save-recovery-report": "지원팀에 보낼 저장 데이터",
