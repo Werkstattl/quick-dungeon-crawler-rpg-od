@@ -387,8 +387,9 @@ const setAutoModeEnabled = (enabled) => {
     updateAutoModeBtn();
     localStorage.setItem("autoMode", autoMode);
     if (autoMode && stopAutoModeAtFloor()) return;
-    if (autoMode && typeof currentEvent !== 'undefined' && currentEvent === 'bloodAltar') {
-        resolveBloodAltar();
+    if (autoMode && typeof currentEvent !== 'undefined') {
+        if (currentEvent === 'bloodAltar') resolveBloodAltar();
+        if (currentEvent === 'cursedTreasure') resolveCursedTreasure(false);
     }
     if (autoMode && typeof window !== 'undefined' && typeof window.maybeAutoAttack === 'function') {
         window.maybeAutoAttack();

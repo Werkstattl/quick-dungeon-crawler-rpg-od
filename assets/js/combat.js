@@ -892,9 +892,9 @@ const hpValidation = () => {
         playerLoadStats();
         let valuableDrop = false;
         if (enemy.rewards.drop) {
-            const lootOptions = enemy.condition === 'sboss'
-                ? { minRarity: 'Heirloom' }
-                : {};
+            const lootOptions = {};
+            if (enemy.condition === 'sboss') lootOptions.minRarity = 'Heirloom';
+            if (enemy.condition === 'cursedTreasure') lootOptions.minRarity = 'Epic';
             const lootDetails = createEquipmentPrint("combat", lootOptions);
             if (lootDetails && lootDetails.item) {
                 valuableDrop = !lootDetails.autoSold && lootDetails.item.rarity === 'Heirloom';
@@ -937,7 +937,9 @@ const hpValidation = () => {
             syncPlayerTitleUnlocks({ announce: true, log: addCombatLog });
         }
         // Capture rewards after combat ends, not partway through a drop.
-        if (valuableDrop && typeof saveData === 'function') saveData({ forceNative: true });
+        if ((valuableDrop || enemy.condition === 'cursedTreasure') && typeof saveData === 'function') {
+            saveData({ forceNative: true });
+        }
         bindClaimButton();
         autoClaim();
     } else {

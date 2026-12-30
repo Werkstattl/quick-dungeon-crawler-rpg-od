@@ -37,6 +37,7 @@ const createDefaultDungeonStory = () => ({
 const createDefaultSpecialEvents = () => ({
     encounterRollFloor: 0,
     lastAltarFloor: 0,
+    lastTreasureFloor: 0,
     altarMisses: 0,
     pendingEncounter: '',
     // Keep the old merchant flag so existing runs can't meet the traveler twice.
@@ -88,6 +89,10 @@ const FIRST_ALTAR_LAST_FLOOR = 4;
 const ALTAR_CHANCE_PERCENT = 20;
 const ALTAR_COOLDOWN_FLOORS = 3;
 const ALTAR_MAX_MISSES = 4;
+const TREASURE_FIRST_FLOOR = 7;
+const TREASURE_CHANCE_PERCENT = 15;
+const TREASURE_COOLDOWN_FLOORS = 4;
+const TREASURE_BONUS_HP = 50;
 const WANDERING_SHOP_FLOOR = 8;
 const WANDERING_SHOP_MIN_RARITY = 'Rare';
 const WANDERING_SHOP_COST_PER_LEVEL = 300;
@@ -680,12 +685,18 @@ const loadDungeonProgress = () => {
 }
 
 // ========== Events in the Dungeon ==========
-const shouldSpawnBloodAltar = (floor, state) => {
+const pickFloorEncounter = (floor, state) => {
     if (!state.lastAltarFloor && floor <= FIRST_ALTAR_LAST_FLOOR) {
         // Pick uniformly among the remaining introductory floors (1/3, 1/2, then certain).
-        return floor === FIRST_ALTAR_LAST_FLOOR || randomizeNum(1, FIRST_ALTAR_LAST_FLOOR - floor + 1) === 1;
+        const found = floor === FIRST_ALTAR_LAST_FLOOR || randomizeNum(1, FIRST_ALTAR_LAST_FLOOR - floor + 1) === 1;
+        return found ? 'bloodAltar' : '';
     }
-    return state.altarMisses >= ALTAR_MAX_MISSES || randomizeNum(1, 100) <= ALTAR_CHANCE_PERCENT;
+    if (state.altarMisses >= ALTAR_MAX_MISSES) return 'bloodAltar';
+    const roll = randomizeNum(1, 100);
+    if (roll <= ALTAR_CHANCE_PERCENT) return 'bloodAltar';
+    if (floor >= TREASURE_FIRST_FLOOR && floor - state.lastTreasureFloor > TREASURE_COOLDOWN_FLOORS
+        && roll <= ALTAR_CHANCE_PERCENT + TREASURE_CHANCE_PERCENT) return 'cursedTreasure';
+    return '';
 };
 
 const rollFloorEncounter = () => {
@@ -699,14 +710,15 @@ const rollFloorEncounter = () => {
     state.encounterRollFloor = floor;
     state.pendingEncounter = '';
     if (!state.lastAltarFloor || floor - state.lastAltarFloor > ALTAR_COOLDOWN_FLOORS) {
-        if (shouldSpawnBloodAltar(floor, state)) {
-            state.pendingEncounter = 'bloodAltar';
+        state.pendingEncounter = pickFloorEncounter(floor, state);
+        if (state.pendingEncounter === 'bloodAltar') {
             state.lastAltarFloor = floor;
             state.altarMisses = 0;
             // Save the discovery with the roll so resuming a pending altar never repeats it.
             appendDungeonLog(`<span class="blood-altar-log"><i class="fas fa-tint" aria-hidden="true"></i> ${t('blood-altar-found')}</span>`);
         } else {
             state.altarMisses++;
+            if (state.pendingEncounter === 'cursedTreasure') state.lastTreasureFloor = floor;
         }
     }
     saveData();
@@ -759,6 +771,43 @@ const openBloodAltar = () => {
     currentEvent = 'bloodAltar';
     if (autoMode) resolveBloodAltar();
     else updateDungeonLog();
+};
+
+const getTreasureGold = () => applyForgeMembershipGoldBonus(
+    500 * dungeon.progress.floor * clampCurseLevel(player.selectedCurseLevel)
+);
+
+const renderCursedTreasure = () => `<section class="cursed-treasure">
+    <div class="treasure-heading">
+        <img src="assets/sprites/mimic.webp" width="227" height="174" alt="">
+        <div><strong>${t('cursed-treasure')}</strong>
+            <small>${t('enemy-names.mimic')} · <bdi dir="ltr">+${TREASURE_BONUS_HP}% HP</bdi></small>
+        </div>
+    </div>
+    <div class="decision-panel route-choice-panel">
+        <button id="treasure-gold" class="route-choice route-choice--spoils">
+            <strong>${t('treasure-take-gold')}</strong><span>${renderEmberbrookGold(getTreasureGold())}</span>
+        </button>
+        <button id="treasure-fight" class="route-choice route-choice--descent">
+            <strong>${t('treasure-fight')}</strong><small>${t('treasure-win', { rarity: t('epic') })}</small>
+        </button>
+    </div>
+</section>`;
+
+const resolveCursedTreasure = fight => {
+    const state = dungeon.specialEvents;
+    if (!dungeon.status.event || currentEvent !== 'cursedTreasure' || state.pendingEncounter !== currentEvent
+        || state.encounterRollFloor !== dungeon.progress.floor || player.inCombat) return;
+    state.pendingEncounter = '';
+    currentEvent = null;
+    if (fight && !autoMode) {
+        sfxConfirm.play();
+        mimicBattle('cursedTreasure');
+    } else {
+        dungeon.status.event = false;
+        goldDrop(getTreasureGold());
+    }
+    saveData({ forceNative: true });
 };
 
 const selectDungeonRoute = (routeKey) => {
@@ -814,8 +863,16 @@ const dungeonEvent = () => {
             return;
         }
 
-        if (rollFloorEncounter() === 'bloodAltar') {
+        const encounter = rollFloorEncounter();
+        if (encounter === 'bloodAltar') {
             openBloodAltar();
+            return;
+        }
+        if (encounter === 'cursedTreasure') {
+            dungeon.status.event = true;
+            currentEvent = encounter;
+            if (autoMode) resolveCursedTreasure(false);
+            else updateDungeonLog();
             return;
         }
         dungeon.action++;
@@ -1123,7 +1180,15 @@ const engageBattle = () => {
 
 // Mimic encounter
 const mimicBattle = (type) => {
-    generateRandomEnemy(type);
+    const cursed = type === 'cursedTreasure';
+    generateRandomEnemy(cursed ? 'chest' : type);
+    if (cursed) {
+        // Keep the normal Mimic's attack and affix rules. Persist the guaranteed drop with the fight.
+        enemy.condition = type;
+        enemy.stats.hpMax = Math.round(enemy.stats.hpMax * (1 + TREASURE_BONUS_HP / 100));
+        enemy.stats.hp = enemy.stats.hpMax;
+        enemy.rewards.drop = true;
+    }
     showCombatInfo();
     addCombatLog(t('encountered-enemy', { enemy: getDisplayEnemyName(enemy.id, enemy.name) }));
     startCombat(bgmBattleMain);
@@ -1199,9 +1264,8 @@ const chestEvent = () => {
 }
 
 // Calculates Gold Drop
-const goldDrop = () => {
+const goldDrop = (goldValue = applyForgeMembershipGoldBonus(randomizeNum(45, 425) * dungeon.progress.floor)) => {
     sfxSell.play();
-    let goldValue = applyForgeMembershipGoldBonus(randomizeNum(45, 425) * dungeon.progress.floor);
     addDungeonLog(t('gold-found', { gold: nFormatter(goldValue) }));
     player.gold += goldValue;
     if (typeof recordRunGoldEarned === 'function') {
@@ -1704,6 +1768,8 @@ const updateDungeonLog = (choices, isNewEntry) => {
     if (showVillage) choices = renderVillage();
     const showAltar = dungeon.status.event && currentEvent === 'bloodAltar';
     if (showAltar) choices = renderBloodAltar();
+    const showTreasure = dungeon.status.event && currentEvent === 'cursedTreasure';
+    if (showTreasure) choices = renderCursedTreasure();
     const showMerchant = isForgeTokenMerchantOpen();
     if (showMerchant) choices = `
         <div class="decision-panel">
@@ -1758,6 +1824,12 @@ const updateDungeonLog = (choices, isNewEntry) => {
     if (showMerchant) {
         document.querySelector('#choice1').onclick = () => resolveForgeTokenMerchant(true);
         document.querySelector('#choice2').onclick = () => resolveForgeTokenMerchant(false);
+    }
+    if (showTreasure) {
+        const card = document.querySelector('.cursed-treasure');
+        card.scrollIntoView({ block: 'nearest' });
+        document.querySelector('#treasure-gold').onclick = () => resolveCursedTreasure(false);
+        document.querySelector('#treasure-fight').onclick = () => resolveCursedTreasure(true);
     }
     if (showAltar) {
         dungeonLog.querySelectorAll('[data-altar]').forEach(button => {

@@ -16,7 +16,7 @@ function setup({ auto = false, preference = null } = {}) {
     const createElement = () => ({
         style: {}, classList: { add() {}, remove() {}, toggle() {} },
         addEventListener() {}, setAttribute() {}, appendChild() {},
-        querySelectorAll: () => [], checkValidity: () => true,
+        querySelectorAll: () => [], checkValidity: () => true, scrollIntoView() {},
     });
     const element = selector => {
         if (!elements.has(selector)) elements.set(selector, createElement());
@@ -79,7 +79,7 @@ test('the first altar is uniform over floors 2–4 in every run without changing
 test('one 20% roll per eligible first room, three full floors between altars', () => {
     const { run, roll, ctx } = setup();
     const rolls = [];
-    ctx.randomizeNum = (min, max) => { rolls.push([min, max]); return 21; };
+    ctx.randomizeNum = (min, max) => { rolls.push([min, max]); return 36; };
     for (const floor of [1, 5, 6, 8, 10, 11, 13, 15, 20]) assert.equal(roll(floor), '');
     run('dungeon.progress.room = 2');
     assert.equal(roll(21), '');
@@ -96,6 +96,134 @@ test('one 20% roll per eligible first room, three full floors between altars', (
     for (const floor of [22, 23, 24, 25]) assert.equal(roll(floor), '');
     assert.equal(run('dungeon.specialEvents.altarMisses'), 0);
     assert.equal(roll(26), 'bloodAltar');
+});
+
+test('Cursed Treasure shares the floor roll and counts as an altar miss, never displacing a guaranteed altar', () => {
+    const { run, roll, ctx } = setup();
+    const rolls = [];
+    ctx.randomizeNum = (min, max) => { rolls.push([min, max]); return 21; };
+    assert.equal(roll(7), 'cursedTreasure');
+    assert.equal(roll(7), 'cursedTreasure');
+    assert.deepEqual(rolls, [[1, 100]]);
+    assert.equal(run('dungeon.specialEvents.altarMisses'), 1);
+    run('initialDungeonLoad()');
+    assert.equal(roll(7), 'cursedTreasure');
+    assert.equal(roll(8), '');
+    assert.equal(roll(9), '');
+    assert.equal(roll(10), '');
+    assert.equal(roll(11), '');
+    ctx.randomizeNum = () => 35;
+    assert.equal(roll(12), 'cursedTreasure');
+    assert.equal(roll(14), '');
+    assert.equal(roll(16), 'bloodAltar');
+    run('resetSpecialEvents()');
+    assert.equal(roll(7), 'cursedTreasure');
+    assert.equal(roll(11), '');
+    run('resetSpecialEvents()');
+    assert.equal(roll(12), 'cursedTreasure');
+    assert.equal(roll(16), '', 'four complete floors between treasures');
+    assert.equal(roll(17), 'cursedTreasure');
+});
+
+function treasureSetup(auto = false) {
+    const game = setup({ auto });
+    const { ctx, run } = game;
+    ctx.randomizeNum = () => 21;
+    ctx.nFormatter = String;
+    ctx.forgeUnlocked = false;
+    run('Math.random = () => 0.99');
+    ctx.sfxSell = { play: () => game.sounds.push('sell') };
+    ctx.applyForgeMembershipGoldBonus = gold => Math.round(gold * 1.1);
+    run(source('progression'));
+    run(`player.gold = 10; player.selectedCurseLevel = 2;
+        dungeon.progress.floor = 9; selectDungeonRoute('balanced'); dungeonEvent()`);
+    return game;
+}
+
+test('safe gold matches the preview, survives reload and can only be collected once', () => {
+    const { run, element, sounds } = treasureSetup();
+    assert.equal(run('currentEvent'), 'cursedTreasure');
+    assert.equal(run('dungeon.action'), 0);
+    assert.match(run('renderCursedTreasure()'), /9900/);
+    assert.match(run('renderCursedTreasure()'), /enemy-names.mimic.*\+50% HP/);
+    run('currentEvent = null; initialDungeonLoad(); dungeon.status.exploring = true; dungeonEvent()');
+    const gold = element('#treasure-gold').onclick;
+    const fight = element('#treasure-fight').onclick;
+    gold(); gold(); fight();
+    assert.equal(run('player.gold'), 9910);
+    assert.equal(run('dungeon.statistics.goldEarned'), 9900);
+    assert.equal(run('dungeon.status.event'), false);
+    assert.equal(run('initialDungeonLoad(); rollFloorEncounter()'), '');
+    assert.equal(run('dungeon.statistics.goldEarned'), 9900);
+    assert.deepEqual(sounds, ['confirm', 'sell']);
+});
+
+test('Auto Mode takes the safe gold including when enabled at an open treasure', () => {
+    for (const auto of [true, false]) {
+        const { run } = treasureSetup(auto);
+        if (!auto) run('setAutoModeEnabled(true)');
+        assert.equal(run('player.gold'), 9910);
+        assert.equal(run('currentEvent'), null);
+        assert.equal(run('dungeon.status.event'), false);
+        assert.equal(run('rollFloorEncounter()'), '');
+    }
+});
+
+test('the treasure fight is a resumable Mimic with more HP but no damage spike or up-front payout', () => {
+    const { run, ctx, element } = treasureSetup();
+    Object.assign(ctx, {
+        randomizeNum: min => min, randomizeDecimal: min => min,
+        showCombatInfo() {}, addCombatLog() {}, getDisplayEnemyName: String, bgmBattleMain: {},
+        startCombat() { ctx.player.inCombat = true; },
+    });
+    run(source('affixes'));
+    run(source('enemy'));
+    run(`player.lvl = 40; generateRandomEnemy('chest'); const normal = JSON.parse(JSON.stringify(enemy))`);
+    const fight = element('#treasure-fight').onclick;
+    fight(); fight(); element('#treasure-gold').onclick();
+    assert.equal(run('player.gold'), 10);
+    assert.equal(run('JSON.parse(checkpoint).player.inCombat'), true);
+    assert.equal(run('JSON.parse(checkpoint).dungeon.specialEvents.pendingEncounter'), '');
+    assert.equal(run('enemy.id'), 26);
+    assert.equal(run('enemy.condition'), 'cursedTreasure');
+    assert.equal(run('enemy.stats.hp'), run('Math.round(normal.stats.hpMax * 1.5)'));
+    assert.equal(run('enemy.stats.hpMax'), run('enemy.stats.hp'));
+    assert.equal(run('enemy.stats.atk'), run('normal.stats.atk'));
+    assert.equal(run('enemy.affixes.length'), 0);
+    assert.equal(run('normal.rewards.drop'), false);
+    assert.equal(run('enemy.rewards.drop'), true);
+    assert.equal(run('isSavedEnemyValidForDungeon(JSON.parse(JSON.stringify(enemy)), dungeon, player)'), true);
+});
+
+test('only a victory over the cursed Mimic guarantees Epic or better equipment', () => {
+    const combat = source('combat');
+    const validation = combat.slice(combat.indexOf('const resolvePlayerDeath'), combat.indexOf('// ========== Attack Functions'));
+    for (const [condition, hp, expected] of [['cursedTreasure', 1, 'Epic'], ['cursedTreasure', 0, null], ['chest', 1, undefined]]) {
+        const drops = [];
+        const noop = () => {};
+        const context = {
+            enemy: { condition, stats: { hp: 0 }, rewards: { gold: 50, exp: 10, drop: true } },
+            player: { stats: { hp, hpMax: 10 }, gold: 0, kills: 0, deaths: 0 },
+            dungeon: { statistics: { kills: 0 } }, activeCompanion: null, combatSeconds: 1,
+            getDisplayEnemyName: String, nFormatter: String, t: String, applyForgeMembershipGoldBonus: Number,
+            applyVolatileDeath: noop, addCombatLog: noop, playerExpGain: noop, playerLoadStats: noop,
+            createRunSummary: noop, endCombat: noop, bindClaimButton: noop, autoClaim: noop,
+            createEquipmentPrint: (source, options) => { drops.push([source, options.minRarity]); },
+        };
+        vm.runInNewContext(validation + '\nhpValidation()', context);
+        assert.deepEqual(drops, expected === null ? [] : [['combat', expected]]);
+    }
+});
+
+test('all locales name both treasure choices and describe the victory reward', () => {
+    const directory = require('node:path').resolve(__dirname, '../assets/locales');
+    for (const file of fs.readdirSync(directory).filter(name => name.endsWith('.json'))) {
+        const locale = JSON.parse(fs.readFileSync(`${directory}/${file}`, 'utf8'));
+        for (const key of ['cursed-treasure', 'treasure-take-gold', 'treasure-fight', 'treasure-win']) {
+            assert.ok(locale[key]?.trim(), `${file}: ${key}`);
+        }
+        assert.match(locale['treasure-win'], /\{rarity\}/, file);
+    }
 });
 
 test('four misses guarantee the next eligible floor, across saves and special floors', () => {
