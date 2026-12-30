@@ -228,9 +228,14 @@ test('forced save persists a reset dungeon before normal initialization', () => 
 test('new-run reset forces the reset dungeon to replace stale saved progress', () => {
     assert.match(mainSource, /const progressReset[\s\S]*?resetEnemyState\(\)[\s\S]*?saveData\(\{ forceDungeon: true \}\)/);
 });
-for (const hardcore of [false, true]) {
-    test(`a saved defeat opens the summary before combat or reset (hardcore: ${hardcore})`, () => {
-        const player = { allocated: true, lvl: 14, stats: { hp: 0 }, hardcore, inCombat: hardcore, deaths: 1 };
+for (const { result, hardcore } of [
+    { result: 'defeat', hardcore: false }, { result: 'defeat', hardcore: true },
+    { result: 'victory', hardcore: false }, { result: 'victory', hardcore: true },
+]) {
+    test(`a saved ${result} opens the summary before combat or reset (hardcore: ${hardcore})`, () => {
+        const hp = result === 'victory' ? 42 : 0;
+        const player = { allocated: true, lvl: 14, stats: { hp }, hardcore, inCombat: hardcore, deaths: 1 };
+        if (result === 'victory') player.monarchDefeated = true;
         const saved = { progress: { floor: 5, room: 2 } };
         const label = { style: {}, setAttribute() {} };
         const progress = { querySelector: () => ({ setAttribute() {} }) };
@@ -250,9 +255,32 @@ for (const hardcore of [false, true]) {
         vm.runInContext(startupHelpersSource + entry + '\nrefreshTitleRunProgress();', context);
         assert.equal(label.textContent, 'run-summary');
         vm.runInContext('enterDungeon()', context);
-        assert.deepEqual(calls, [{ result: 'defeat', floor: 5 }]);
+        assert.deepEqual(calls, [{ result, floor: 5 }]);
         assert.equal(player.deaths, 1);
-        assert.equal(player.stats.hp, 0);
+        assert.equal(player.stats.hp, hp);
         assert.equal(player.inCombat, false);
     });
 }
+
+test('a victory keeps its original Curse until Start new run clears the checkpoint', () => {
+    const player = { allocated: true, monarchDefeated: true, hardcore: true, gold: 100,
+        stats: { hp: 42, hpMax: 100 }, selectedCurseLevel: 10, maxUnlockedCurseLevel: 11 };
+    const dungeon = { progress: { floor: 43, room: 2 }, statistics: { latestCurseUnlock: 11 }, backlog: [] };
+    const unlock = { classList: { add() {} } };
+    const modal = { dataset: {}, style: {}, querySelector: key => key === '#endgame-unlocks' ? unlock : null };
+    let saved;
+    const context = vm.createContext({
+        player, dungeon, combatBacklog: [], clampCurseLevel: level => level, getEnemyScalingFromCurseLevel: () => 2.1,
+        document: { querySelector: key => key === '#endgameModal' ? modal : null },
+        runLoad() {}, saveCompanions() {}, saveData: () => { saved = structuredClone(player); },
+    });
+    vm.runInContext(mainSource.slice(mainSource.indexOf('const progressReset ='),
+        mainSource.indexOf('const startNewRunAfterDeath =')), context);
+    vm.runInContext('showEndgameScreen({ result: "victory", curseLevelUnlocked: 11 })', context);
+    assert.equal(player.selectedCurseLevel, 10);
+    vm.runInContext('startNewRunAfterEndgame()', context);
+    assert.equal(saved.selectedCurseLevel, 11);
+    assert.equal(saved.monarchDefeated, undefined);
+    assert.equal(saved.allocated, undefined);
+    assert.equal(saved.gold, 100);
+});

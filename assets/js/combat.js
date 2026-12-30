@@ -1386,6 +1386,7 @@ const handleSpecialBossVictory = () => {
     if (typeof maybeUnlockNextCurseLevel === 'function') {
         maybeUnlockNextCurseLevel(CURSE_UNLOCK_TRIGGER_MONARCH, { persist: false });
     }
+    player.monarchDefeated = true;
     pendingRunSummary = createRunSummary('victory');
     runSummaryReadyInCombat = true;
     addCombatLog(t('combat-victory-monarch-defeated'));
