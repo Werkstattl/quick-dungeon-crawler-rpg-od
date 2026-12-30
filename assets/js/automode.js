@@ -108,6 +108,7 @@ let autoMonarch = localStorage.getItem("autoMonarch") !== "false";
 let autoIgnoreDoors = parseInt(localStorage.getItem("autoIgnoreDoors"), 10);
 if (Number.isNaN(autoIgnoreDoors)) autoIgnoreDoors = 0;
 let autoSellRarity = localStorage.getItem("autoSellRarity") || "none";
+let keepImprintUpgrades = localStorage.getItem("keepImprintUpgrades") === "true";
 let autoSellBelowLevel = parseInt(localStorage.getItem("autoSellBelowLevel"), 10);
 if (Number.isNaN(autoSellBelowLevel)) autoSellBelowLevel = 0;
 // Preserve existing visible Auto Mode access once, before this version writes
@@ -188,17 +189,16 @@ const openAutoModeUnlockModal = () => {
                 <h3><i class="fas fa-play"></i> <span data-i18n="auto-mode-unlock">Purchase: Auto Mode</span></h3>
                 <button type="button" class="title-close" id="auto-mode-unlock-close" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <p data-i18n="auto-mode-description">Automatically engage enemies, claim loot and open doors.</p>
             <div class="forge-unlock-options">
-                <section class="forge-unlock-option">
-                    <h4 data-i18n="forge-permanent-unlock">Permanent Unlock</h4>
-                    <p class="forge-unlock-price" data-iap-product="${AUTO_MODE_PRODUCT_ID}" data-i18n="iap-price-loading">Price shown at checkout</p>
-                    <ul class="forge-membership-benefits">
-                        <li data-i18n="forge-permanent-unlock-keep-forever">Keep forever</li>
-                    </ul>
-                    <button id="auto-mode-buy-permanent" type="button" data-i18n="buy-permanently">Buy Permanently</button>
+                <section class="forge-unlock-option iap-direct">
+                    <div class="iap-option-row">
+                        <h4 data-i18n="iap-auto-mode-only">Auto Mode only</h4>
+                        <span class="forge-unlock-price" data-iap-product="${AUTO_MODE_PRODUCT_ID}" data-i18n="iap-price-loading">Price shown at checkout</span>
+                    </div>
+                    <p data-i18n="auto-mode-description">Automatically engage enemies, claim loot and open doors.</p>
+                    <button id="auto-mode-buy-permanent" type="button" data-i18n="iap-buy-auto-mode">Unlock Auto Mode permanently</button>
                 </section>
-                ${getForgeMembershipMarkup("auto-mode-buy-membership")}
+                ${getMembershipComparisonMarkup("auto-mode-buy-membership")}
             </div>
             <div class="iap-secondary-actions">
                 <button type="button" data-iap-restore data-i18n="iap-restore-purchases">Restore purchases</button>

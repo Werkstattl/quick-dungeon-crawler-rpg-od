@@ -27,7 +27,7 @@ function setup() {
         get currentTime() { return this.time; }
         set currentTime(value) { this.seekWrites.push(value); this.time = 0; }
         load() { setImmediate(() => this.dispatchEvent(new Event('canplaythrough'))); }
-        play() { this.paused = false; return Promise.resolve(); }
+        play() { this.plays = (this.plays || 0) + 1; this.paused = false; return Promise.resolve(); }
         pause() { this.time += 0.00002; this.paused = true; }
     }
     const context = vm.createContext({
@@ -48,6 +48,106 @@ function setup() {
     const run = code => vm.runInContext(code, context);
     return { run, context };
 }
+
+test('zero music or master volume never starts streams, even across scene changes', async () => {
+    const game = setup();
+    const { run } = game;
+    run('volume.bgm = 0; setVolume(); bgmDungeon.play(); sfxAttack.play()');
+    await settle();
+    assert.equal(run('sfxAttack.playing() && sfxAttack.volume()'), 1);
+    run('setVillageMusic(true); setVillageMusic(false)');
+    run('volume.master = 0; volume.bgm = 0.4; setVolume()');
+    run('bgmDungeon.pause(); bgmBattleMain.play(); bgmBattleMain.stop(); bgmBattleBoss.play()');
+    await settle();
+    for (const track of ['bgmDungeon', 'bgmVillage', 'bgmBattleMain', 'bgmBattleBoss']) {
+        assert.equal(run(`${track}.state()`), 'unloaded', track);
+        assert.equal(run(`${track}._queue.length`), 0, track);
+    }
+    run('Howler.unload()');
+});
+
+test('muting pauses the active stream and unmuting resumes it once at the same position', async () => {
+    const { run } = setup();
+    const id = run('setVolume(); bgmDungeon.play()');
+    await settle();
+    const node = run('bgmDungeon._sounds[0]._node');
+    node.time = 18;
+    run('volume.master = 0; setVolume()');
+    assert.equal(node.paused, true);
+    const pausedAt = node.currentTime;
+    run('volume.bgm = 0; volume.master = 1; setVolume()');
+    assert.equal(node.paused, true);
+    run('volume.bgm = 0.3; setVolume(); setVolume()');
+    await settle();
+    assert.equal(run(`bgmDungeon.playing(${id})`), true);
+    assert.equal(run('bgmDungeon._sounds.length'), 1);
+    assert.equal(node.currentTime, pausedAt);
+    assert.equal(node.volume, 0.3);
+    run('Howler.unload()');
+});
+
+test('only the current scene can resume after a muted transition or return to title', async () => {
+    const { run } = setup();
+    run('volume.master = 0; setVolume(); bgmDungeon.play(); setVillageMusic(true)');
+    run('volume.master = 1; setVolume()');
+    await settle();
+    assert.equal(run('bgmVillage.playing()'), true);
+    assert.equal(run('bgmDungeon.state()'), 'unloaded');
+    run('volume.bgm = 0; setVolume(); setVillageMusic(false, false); bgmDungeon.stop()');
+    run('volume.bgm = 0.4; setVolume()');
+    await settle();
+    assert.equal(run('bgmVillage.playing() || bgmDungeon.playing()'), false);
+    run('volume.bgm = 0; setVolume(); bgmBattleBoss.play(); bgmBattleBoss.stop()');
+    assert.equal(run('bgmBattleBoss._queue.length'), 0);
+    run('volume.bgm = 0.4; setVolume()');
+    await settle();
+    assert.equal(run('bgmBattleBoss.state()'), 'unloaded');
+    run('Howler.unload()');
+});
+
+test('muting during the initial load cancels the queued start without blocking a later unmute', async () => {
+    const { run } = setup();
+    run('setVolume(); bgmDungeon.play(); volume.bgm = 0; setVolume()');
+    await settle();
+    const node = run('bgmDungeon._sounds[0]._node');
+    assert.equal(node.plays || 0, 0);
+    assert.equal(run('bgmDungeon._queue.length'), 0);
+    run('volume.bgm = 0.2; setVolume()');
+    await settle();
+    assert.equal(node.plays, 1);
+    assert.equal(node.paused, false);
+    assert.equal(node.volume, 0.2);
+    run('Howler.unload()');
+});
+
+test('a quick off/on while HTML5 play is pending leaves a single playing voice', async () => {
+    const { run } = setup();
+    run('setVolume(); bgmDungeon.play()');
+    await settle();
+    run('bgmDungeon.pause(); bgmDungeon.play(); volume.master = 0; setVolume(); volume.master = 1; setVolume()');
+    await settle();
+    assert.equal(run('bgmDungeon.playing()'), true);
+    assert.equal(run('bgmDungeon._sounds.length'), 1);
+    assert.equal(run('bgmDungeon._queue.length'), 0);
+    run('Howler.unload()');
+});
+
+test('a muted village round trip cannot pause a reselected pending dungeon stream', async () => {
+    const { run } = setup();
+    const id = run('setVolume(); bgmDungeon.play()');
+    await settle();
+    const node = run('bgmDungeon._sounds[0]._node');
+    run('bgmDungeon.pause(); bgmDungeon.play(); volume.master = 0; setVolume()');
+    run('setVillageMusic(true); setVillageMusic(false); volume.master = 1; setVolume()');
+    await settle();
+    assert.equal(run(`bgmDungeon.playing(${id})`), true);
+    assert.equal(node.paused, false);
+    assert.equal(node.plays, 2, 'the pending resume must not start a second time');
+    assert.equal(run('bgmDungeon._sounds.length'), 1);
+    assert.equal(run('bgmDungeon._queue.length'), 0);
+    assert.equal(run('bgmVillage.state()'), 'unloaded');
+    run('Howler.unload()');
+});
 
 test('the shipped HTML5 player resumes its paused position without seeking the stream', async () => {
     const game = setup();

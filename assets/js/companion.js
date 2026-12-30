@@ -940,6 +940,7 @@ function openCompanionModal() {
 }
 
 function editCompanionName(list, companion) {
+    sfxOpen.play();
     const form = document.createElement('form');
     form.className = 'companion-editor';
     form.innerHTML = `
@@ -956,11 +957,15 @@ function editCompanionName(list, companion) {
         renderCompanionList(list);
         list.querySelector(`[data-companion="${companion.id}"] + button`).focus();
     };
-    form.querySelector('[type=button]').onclick = back;
+    const cancel = () => {
+        sfxDecline.play();
+        back();
+    };
+    form.querySelector('[type=button]').onclick = cancel;
     input.onkeydown = event => {
         if (event.key === 'Escape') {
             event.stopPropagation();
-            back();
+            cancel();
         }
     };
     form.onsubmit = event => {
@@ -968,6 +973,7 @@ function editCompanionName(list, companion) {
         companion.customName = normalizeCompanionName(input.value);
         saveCompanions();
         updateCompanionUI();
+        sfxConfirm.play();
         back();
     };
     applyTranslations(form);

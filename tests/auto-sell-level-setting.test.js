@@ -23,6 +23,20 @@ const selectAutoSellLevel = (autoSellBelowLevel) => vm.runInNewContext(
     { autoSellBelowLevel, MAX_EQUIPMENT_LEVEL: maxEquipmentLevel },
 );
 
+test('Imprint protection is opt-in and localized beside the auto-sell filters', () => {
+    const source = fs.readFileSync(path.join(root, 'assets/js/automode.js'), 'utf8');
+    const read = source.match(/let keepImprintUpgrades = ([^;]+);/)[1];
+    for (const stored of [null, 'false', 'true', 'invalid']) {
+        const localStorage = { getItem: key => key === 'keepImprintUpgrades' ? stored : null };
+        assert.equal(vm.runInNewContext(read, { localStorage }), stored === 'true');
+    }
+    assert.ok(mainSource.includes('data-i18n="keep-imprint-upgrades"'));
+    for (const file of fs.readdirSync(path.join(root, 'assets/locales'))) {
+        const locale = JSON.parse(fs.readFileSync(path.join(root, 'assets/locales', file), 'utf8'));
+        assert.ok(locale['keep-imprint-upgrades']?.trim(), file);
+    }
+});
+
 test('auto-sell settings preserve Level 100 as the selected threshold', () => {
     assert.equal(maxEquipmentLevel, 100);
     assert.equal(selectAutoSellLevel(100), 100);

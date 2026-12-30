@@ -466,6 +466,10 @@ main {
     height: 100%;
 }
 
+.imprint-upgrade {
+    color: #dfbb73;
+}
+
 #playerInventory .items {
     position: relative;
 }
@@ -697,12 +701,6 @@ main {
 #playerEquipment p:hover {
     background-color: rgba(227, 185, 100, 0.12);
     cursor: pointer;
-}
-
-#menu-btn {
-    width: 100%;
-    max-width: calc(100% - 1rem);
-    margin: 0.5rem;
 }
 
 /* Shadows */
@@ -1460,6 +1458,25 @@ button:focus-visible {
     overflow-y: auto;
 }
 
+.inventory-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none;
+    gap: .45rem;
+    margin: .5rem;
+}
+
+.inventory-actions > button {
+    min-height: 44px;
+    padding: .32rem;
+    overflow-wrap: anywhere;
+}
+
+#inventory-forge {
+    color: var(--accent);
+    font-weight: bold;
+}
+
 #inventory .content .inventorySlots {
     padding: 0 0.7em 0.4em;
     min-height: 3.4rem;
@@ -1618,6 +1635,75 @@ button:focus-visible {
     margin: 0;
 }
 
+.iap-option-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2em 0.6em;
+}
+
+.iap-option-row span {
+    color: #ffd166;
+}
+
+.iap-standalone small {
+    color: #d3d3d3;
+    font-size: 0.9em;
+}
+
+.iap-direct, .iap-comparison {
+    overflow-wrap: anywhere;
+}
+
+.iap-direct > button {
+    min-height: 44px;
+    background-color: #714c23;
+    border-color: #dfb663;
+    color: #fff4db;
+    font-weight: bold;
+}
+
+.iap-comparison {
+    background: #132337;
+    border: 1px solid #536278;
+    border-radius: .35rem;
+}
+
+.iap-comparison > summary {
+    padding: .7rem;
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.iap-comparison > summary::before {
+    content: '▾';
+    float: inline-end;
+    margin-inline-start: .4rem;
+}
+
+.iap-comparison[open] > summary::before {
+    transform: rotate(180deg);
+}
+
+.iap-comparison > summary small {
+    display: block;
+    margin-top: .25rem;
+    color: #cad6e4;
+    font-weight: normal;
+}
+
+.iap-comparison:not([open]) [data-iap-lifetime-badge]:not([hidden]) {
+    display: inline-block;
+    margin-top: .4rem;
+    font-size: .85em;
+}
+
+.iap-comparison[open] [data-iap-lifetime-badge] {
+    display: none;
+}
+
 .forge-membership-plans {
     display: flex;
     flex-wrap: wrap;
@@ -1643,6 +1729,30 @@ button:focus-visible {
 .forge-membership-plan button {
     width: 100%;
     margin-top: auto;
+}
+
+[data-iap-lifetime-discount] {
+    color: #ccc;
+    overflow-wrap: anywhere;
+}
+
+[data-iap-lifetime-discount] s {
+    text-decoration: line-through;
+}
+
+[data-iap-lifetime-badge]:not([hidden]),
+[data-iap-lifetime-discount] bdi {
+    margin-inline-start: 0.3em;
+    padding: 0.08em 0.4em;
+    border-radius: 0.3em;
+    background: #254c36;
+    color: #a4ffbd;
+    font-weight: bold;
+}
+
+[data-iap-lifetime-discount]:not([hidden]) + .forge-unlock-price {
+    font-size: 1.15em;
+    overflow-wrap: anywhere;
 }
 
 .forge-unlock-price {
@@ -3302,7 +3412,7 @@ header svg { display: block; }
 
 .route-choice-panel {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
 }
 
@@ -3313,11 +3423,20 @@ header svg { display: block; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    padding: 0.7rem 0.5rem;
+    min-width: 0;
+    min-height: 44px;
+    gap: 0.25rem;
+    padding: 0.55rem 0.4rem;
+    overflow-wrap: anywhere;
     border-color: rgba(var(--route-rgb), 0.45);
     background-image: radial-gradient(circle at 50% 0%, rgba(var(--route-rgb), 0.22) 0%, rgba(var(--route-rgb), 0) 70%),
         linear-gradient(180deg, rgba(255, 228, 180, 0.08) 0%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+.route-choice small {
+    font-size: 0.9em;
+    font-weight: normal;
+    color: #e4dfd6;
 }
 
 .route-choice i {
@@ -3779,13 +3898,15 @@ header svg { display: block; }
 
 .forge-mode-toggle {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.4rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.3rem;
     margin: 0.5rem 0 1rem;
 }
 
 .forge-mode-toggle button {
-    padding: 0.55rem 0.7rem;
+    min-height: 40px;
+    padding: 0.55rem 0.1rem;
+    overflow-wrap: anywhere;
     border: 1px solid #666;
     background: rgba(255, 255, 255, 0.04);
     color: white;
@@ -3800,6 +3921,148 @@ header svg { display: block; }
     border-color: #FFD700;
     background: rgba(255, 215, 0, 0.14);
     color: #FFD700;
+}
+
+/* Imprint: choose the donor first, then compare only the transferred bonus. */
+#forgeModal.imprinting .content {
+    max-height: 90vh;
+    max-height: 90dvh;
+    gap: 0;
+}
+
+.imprinting .forge-mode-toggle { margin: .4rem 0; }
+.imprinting .forge-current-gold { margin: .45rem 0 0; }
+.imprinting #forge-equipment-list,
+.imprinting #forge-clear,
+.imprinting #imprint-confirmation:not([hidden]) ~ #forge-confirm,
+.imprinting #forge-quote[hidden] ~ #forge-confirm { display: none; }
+
+#forge-imprint-panel {
+    overflow-wrap: anywhere;
+    text-align: start;
+    font-size: calc(1rem * var(--font-scale));
+    line-height: 1.24;
+}
+
+#forge-imprint-panel h4 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem;
+    margin: .7rem 0 .45rem;
+    color: var(--accent);
+    font-size: 1.06em;
+}
+
+#forge-imprint-panel small {
+    display: block;
+    color: var(--text-muted);
+    font-size: .89em;
+    font-weight: normal;
+}
+
+#imprint-list {
+    display: grid;
+    gap: .44rem;
+    max-height: 15rem;
+    overflow-y: auto;
+}
+
+#imprint-list button {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: start;
+    gap: .5rem;
+    min-height: 3.8rem;
+    padding: .5rem .62rem;
+    background: #08121dc9;
+    border: 1px solid #465365;
+    box-shadow: none;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+}
+
+#imprint-list button:hover { border-color: var(--accent); }
+#imprint-list button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: linear-gradient(120deg, #30261c, #171b21);
+}
+
+#imprint-list small { margin-top: .2rem; }
+.imprint-icon { text-align: center; font-size: 1.56rem; }
+.imprint-icon i { margin: 0; }
+.imprint-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    white-space: nowrap;
+    color: var(--text-main);
+    font-weight: normal;
+}
+.imprint-delta i { font-size: .8rem; margin: 0; color: var(--accent); }
+.imprint-delta span { color: #8fe6a6; font-size: 1.18em; }
+
+.imprint-card {
+    border: 1px solid var(--border-soft);
+    border-radius: .45rem;
+    background: #060e18a8;
+    overflow: hidden;
+    text-align: center;
+}
+.imprint-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.imprint-pair > div { padding: .68rem .38rem; }
+.imprint-pair strong { display: block; font-weight: normal; margin: .38rem 0 .2rem; }
+#imprint-target { border-left: 1px solid #485363; background: #13233580; }
+#imprint-target small:first-child { color: #94dfae; }
+#imprint-donor small:first-child, .imprint-loss { color: #ffb69e; }
+.imprint-effect { line-height: 1.35; padding: .65rem .4rem; background: #182636; border-top: 1px solid #39465a; }
+.imprint-effect h3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-strong);
+    font-size: 1.12em;
+    margin-bottom: .2rem;
+}
+.imprint-effect p, #imprint-empty { font-size: .93em; color: #d4dfec; }
+.imprint-loss { font-size: .93em; text-align: center; margin: .62rem 0 .2rem; }
+
+.imprinting .forge-buttons {
+    position: static;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    margin-bottom: 0;
+    padding-bottom: .1rem;
+    background: none;
+    border-bottom: 0;
+    box-shadow: none;
+}
+.imprinting #forge-quote:not([hidden]) { grid-column: auto; gap: .3rem; }
+.imprinting:has(#imprint-confirmation:not([hidden])) .imprint-loss { display: none; }
+.imprinting #forge-quote:has(~ #imprint-confirmation:not([hidden])) { grid-column: 1 / -1; }
+.imprinting #forge-token-cost i { margin-right: .2rem; }
+.imprinting #forge-merchant-hint { grid-row: 2; }
+#imprint-confirmation:not([hidden]) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+    text-align: center;
+}
+#imprint-confirmation p { grid-column: 1 / -1; }
+#imprint-confirm { color: #ffb69e; }
+
+@media (max-width: 370px) {
+    .forge-mode-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #imprint-list button { grid-template-columns: 1.3rem minmax(0, 1fr) auto; gap: .3rem; padding: .5rem .3rem; }
+    .imprint-icon { font-size: 1.2rem; }
+    .imprint-delta { gap: .25rem; }
+    .imprinting #forge-quote:not([hidden]), .imprinting #forge-confirm { grid-column: 1 / -1; }
+    .imprinting #forge-merchant-hint { grid-row: auto; }
 }
 
 .forge-description {
@@ -4489,6 +4752,14 @@ header svg { display: block; }
 #forge-confirm:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* A disabled action can also explain what the player still needs. */
+#forge-confirm:disabled[data-i18n^="not-enough-"] {
+    opacity: 1;
+    color: #ffb6a8;
+    background: #241d19;
+    box-shadow: none;
 }
 
 .forge-current-gold {

@@ -28,8 +28,8 @@ function setup(route) {
         t: key => key,
         addDungeonLog(message, markup) {
             if (!markup) return selected.push(message);
-            for (const match of markup.matchAll(/id="(choice\d)" data-route="([^"]+)"/g)) {
-                const button = { click() { this.onclick(); } };
+            for (const match of markup.matchAll(/id="(choice\d)" data-route="([^"]+)"[^>]*>(.*?)<\/button>/gs)) {
+                const button = { content: match[3], click() { this.onclick(); } };
                 buttons.set(`#${match[1]}`, button);
                 buttons.set(`.route-choice-panel [data-route="${match[2]}"]`, button);
             }
@@ -44,6 +44,36 @@ function setup(route) {
     vm.runInContext('const DUNGEON_ROUTE_KEYS = ["balanced", "spoils", "sanctuary", "descent"];\n' + events, context);
     return { context, storage, buttons, pending, selected };
 }
+
+test('the first path choice explains each route before a single tap selects it', () => {
+    const { context, buttons, selected } = setup('balanced');
+    context.dungeon.progress.floor = 2;
+    vm.runInContext('autoMode = false; showRouteChoiceEvent()', context);
+    for (const route of ['balanced', 'spoils', 'sanctuary', 'descent']) {
+        const button = buttons.get(`.route-choice-panel [data-route="${route}"]`);
+        for (const key of [`route-${route}`, `route-hint-${route}`]) {
+            assert.ok(button.content.includes(`data-i18n="${key}">${key}<`), key);
+        }
+    }
+    assert.equal(context.currentEvent, 'routeChoice');
+    assert.deepEqual(selected, []);
+    buttons.get('#choice2').click();
+    assert.equal(context.dungeon.routeChoice.floor, 2);
+    assert.deepEqual(selected, ['route-choice-selected-spoils']);
+});
+
+test('every locale supplies a plain-text effect for each path', () => {
+    const dir = path.join(root, 'assets/locales');
+    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
+        const locale = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        for (const route of ['balanced', 'spoils', 'sanctuary', 'descent']) {
+            const hint = locale[`route-hint-${route}`];
+            assert.ok(typeof hint === 'string' && hint.trim(), `${file}: ${route}`);
+            assert.doesNotMatch(hint, /[<>{}]/);
+            assert.notEqual(hint, locale[`route-${route}`]);
+        }
+    }
+});
 
 for (const route of ['balanced', 'spoils', 'sanctuary', 'descent']) {
     test(`auto mode selects the ${route} path through its real event handler`, () => {

@@ -32,7 +32,7 @@ const createDungeonContext = () => {
         document: {
             querySelector(selector) {
                 if (selector === '#dungeonLog') return dungeonLog;
-                return buttons[selector] || { addEventListener() {} };
+                return buttons[selector] || { addEventListener() {}, setAttribute() {}, classList: { remove() {} } };
             },
             createElement() { return { innerHTML: '' }; },
         },
@@ -172,9 +172,104 @@ test('buying the Floor 13 offer exchanges exactly 10000 gold for one persistent 
     assert.equal(evaluate(context, 'dungeon.status.event'), false);
 
     buy();
-    assert.deepEqual(saves, [[true, false]]);
+    assert.deepEqual(saves, [[true, true], [true, false]]);
     assert.equal(context.player.gold, 15000);
     assert.equal(context.player.inventory.forgeTokens, 3);
+});
+
+const merchantRun = (saved, forgeUnlocked = false) => {
+    const context = createDungeonContext();
+    setDungeonState(context, { curseLevel: 6, gold: 30000 });
+    context.player.stats = { hp: 100, hpMax: 100 };
+    context.forgeUnlocked = forgeUnlocked;
+    context.sfxConfirm = { play() {} };
+    context.STORAGE_KEYS = {};
+    context.setInterval = () => {};
+    context.formatRunDuration = String;
+    context.hasSavedDefeat = () => context.player.stats.hp === 0;
+    context.saveData = options => {
+        assert.equal(options.forceNative, true);
+        context.saved = JSON.parse(evaluate(context, 'JSON.stringify({ player, dungeon })'));
+    };
+    if (saved) {
+        context.player = structuredClone(saved.player);
+        context.safeLoad = () => structuredClone(saved.dungeon);
+        context.autoConfirm = () => assert.fail('Continue must not auto-buy');
+        evaluate(context, 'initialDungeonLoad()');
+    }
+    return context;
+};
+
+test('Continue restores one paused blacksmith decision and charges once across restarts', () => {
+    for (const [curse, count] of [[5, 1], [6, 2]]) {
+        const run = merchantRun();
+        run.player.selectedCurseLevel = curse;
+        evaluate(run, 'forgeTokenMerchantEvent()');
+        assert.ok(run.saved, 'checkpoint immediately on opening');
+        const resumed = merchantRun(run.saved);
+        assert.equal(evaluate(resumed, 'dungeon.status.paused && dungeon.status.event'), true);
+        assert.equal(evaluate(resumed, 'dungeon.backlog.length'), run.saved.dungeon.backlog.length);
+        evaluate(resumed, 'saveData({forceNative: true})');
+        const again = merchantRun(resumed.saved);
+        assert.equal(again.player.gold, 30000);
+        const buy = again.buttons['#choice1'].onclick;
+        const ignore = again.buttons['#choice2'].onclick;
+        buy();
+        buy();
+        ignore();
+        const done = merchantRun(again.saved);
+        assert.equal(done.player.gold, 30000 - 10000 * count);
+        assert.equal(done.player.inventory.forgeTokens, count);
+        assert.equal(evaluate(done, 'dungeon.status.event || shouldTriggerForgeTokenMerchant()'), false);
+        assert.equal(done.buttons['#choice1'].onclick, undefined);
+        assert.match(again.saved.dungeon.backlog.at(-1), /^forge-token-merchant-purchase/);
+    }
+});
+
+test('clearing a later hint keeps the resumed offer and its price', () => {
+    const run = merchantRun();
+    evaluate(run, 'forgeTokenMerchantEvent()');
+    const resumed = merchantRun(run.saved);
+    resumed.document.querySelector('#dungeonLog').querySelector = () => ({ parentElement: {} });
+    resumed.saveData = () => {};
+    evaluate(resumed, `addDungeonLog('hint'); clearDungeonLog()`);
+    assert.deepEqual(JSON.parse(evaluate(resumed, 'JSON.stringify(dungeon.backlog)')), run.saved.dungeon.backlog);
+});
+
+test('ignoring the resumed offer or lacking gold ends the visit immediately', () => {
+    for (const [choice, gold] of [['#choice2', 30000], ['#choice1', 19999]]) {
+        const run = merchantRun();
+        run.player.gold = gold;
+        evaluate(run, 'forgeTokenMerchantEvent()');
+        const resumed = merchantRun(run.saved);
+        resumed.buttons[choice].onclick();
+        const done = merchantRun(resumed.saved);
+        assert.equal(done.player.gold, gold);
+        assert.equal(done.player.inventory.forgeTokens, 0);
+        assert.equal(evaluate(done, 'dungeon.status.event || shouldTriggerForgeTokenMerchant()'), false);
+        assert.equal(done.buttons['#choice2'].onclick, undefined);
+    }
+});
+
+test('a visited flag and log alone never reopen an old or invalid blacksmith offer', () => {
+    const run = merchantRun();
+    evaluate(run, 'forgeTokenMerchantEvent()');
+    for (const invalidate of [
+        save => delete save.dungeon.status.forgeTokenOffer,
+        save => save.dungeon.status.forgeTokenOffer = 99,
+        save => save.dungeon.status.event = false,
+        save => save.dungeon.progress.floor = 14,
+        save => save.dungeon.specialEvents.floor13ForgeTokenMerchantVisited = false,
+        save => save.player.stats.hp = 0,
+        save => save.player.inCombat = true,
+    ]) {
+        const save = structuredClone(run.saved);
+        invalidate(save);
+        const resumed = merchantRun(save);
+        assert.equal(evaluate(resumed, 'dungeon.status.event'), false);
+        assert.equal(resumed.buttons['#choice1'].onclick, undefined);
+    }
+    assert.equal(evaluate(merchantRun(run.saved, true), 'dungeon.status.event'), false);
 });
 
 test('the Floor 13 merchant sells one token up to Curse 5 and two at double price from Curse 6', () => {
@@ -434,16 +529,17 @@ test('Forge Token count and save defaults are wired without a payment checkbox',
     assert.match(playerSource, /player\.inventory\.forgeTokens/);
 });
 
-test('the Forge unlock modal explains the free Forge Token path before paid options', () => {
+test('the Forge unlock modal keeps both free paths outside the membership comparison', () => {
     const modalBody = forgeSource.slice(
         forgeSource.indexOf('const openForgeUnlockModal ='),
         forgeSource.indexOf('const setForgeUnlockButton =')
     );
     const hintPosition = modalBody.indexOf('data-i18n="forge-free-access-hint"');
-    const paidOptionsPosition = modalBody.indexOf('class="forge-unlock-options"');
-
-    assert.ok(hintPosition >= 0, 'the free access hint is missing');
-    assert.ok(hintPosition < paidOptionsPosition, 'the free access hint must appear before paid options');
+    const refinePosition = modalBody.indexOf('data-i18n="forge-refine-access"');
+    const comparison = modalBody.indexOf('getMembershipComparisonMarkup(');
+    assert.ok(refinePosition >= 0 && refinePosition < comparison);
+    assert.ok(hintPosition >= 0 && hintPosition < comparison);
+    assert.match(modalBody, /data-i18n="iap-forge-token-access"/);
 
     const englishHint = JSON.parse(
         fs.readFileSync(path.join(root, 'assets/locales/en.json'), 'utf8')
@@ -479,5 +575,63 @@ test('every locale includes the Forge Token event and Forge UI text', () => {
             assert.ok(locale[key], `${file} is missing ${key}`);
         }
         assert.equal(locale['use-forge-token'], undefined, `${file} still contains use-forge-token`);
+    }
+});
+
+test('Forge access follows cached unlocks and membership changes, not token balance', () => {
+    for (const cached of [false, true]) {
+        const context = vm.createContext({
+            console,
+            localStorage: { getItem: key => key === 'forgePermanentUnlocked' && cached ? 'true' : null },
+            document: { querySelector: () => null },
+            player: { inventory: { forgeTokens: 1 } },
+        });
+        vm.runInContext(forgeSource, context);
+        assert.equal(evaluate(context, 'forgeUnlocked'), cached);
+        evaluate(context, "setForgeEntitlement('membership', true)");
+        assert.equal(evaluate(context, 'forgeUnlocked'), true);
+        evaluate(context, "setForgeEntitlement('membership', false)");
+        assert.equal(evaluate(context, 'forgeUnlocked'), cached);
+    }
+});
+
+test('reroll and merge quotes prioritize missing resources over unlocking', () => {
+    const context = createForgeContext({ gold: 999 });
+    const button = { setAttribute() {} };
+    const elements = { '#forge-confirm': button, '#forge-clear': {}, '#forge-slot-1': {}, '#forge-slot-2': {} };
+    context.document = { querySelector: id => elements[id] || null, querySelectorAll: () => [] };
+    context.t = key => key;
+    context.getRefineStoneCount = () => context.player.inventory.refineStones;
+    context.equipmentIcon = context.equipmentName = context.formatEquipmentLevelTier = () => '';
+    evaluate(context, `
+        forgeMode = 'reroll';
+        selectedRerollItem = { equipment: {} };
+        rerollCost = 1000;
+        rerollStoneCost = 1;
+        updateForgeDisplay();
+    `);
+    assert.equal(button.textContent, 'not-enough-refine-stones');
+    assert.equal(button.disabled, true);
+    context.player.inventory.refineStones = 1;
+    for (const mode of ['reroll', 'merge']) {
+        if (mode === 'merge') {
+            evaluate(context, `
+                forgeMode = 'merge';
+                selectedForgeItems = [1, 2, 3].map(() => ({ equipment: { tier: 1, rarity: 'Common' } }));
+                selectedForgeCategory = 'Sword';
+                forgeResult = {};
+                forgeCost = 1000;
+            `);
+        }
+        evaluate(context, 'player.gold = 999; updateForgeDisplay()');
+        assert.equal(button.textContent, 'not-enough-gold', mode);
+        assert.equal(button.disabled, true);
+        evaluate(context, 'player.gold = 1000; updateForgeDisplay()');
+        assert.equal(button.textContent, 'unlock-the-forge', mode);
+        assert.equal(button.disabled, false);
+        evaluate(context, 'player.inventory.forgeTokens = 1; updateForgeDisplay()');
+        assert.equal(button.textContent, mode === 'merge' ? 'forge-equipment' : 'reroll-equipment');
+        assert.equal(button.disabled, false);
+        context.player.inventory.forgeTokens = 0;
     }
 });

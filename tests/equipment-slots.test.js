@@ -174,6 +174,249 @@ test('Leather rolls up to 3% healing and caps valid legacy rolls at 3%', () => {
     assert.deepEqual(plain(values), [1, 2, 3, 3, 3, 3, null]);
 });
 
+const createImprintContext = () => {
+    const context = createContext();
+    vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/forge.js'), 'utf8'), context);
+    return context;
+};
+
+test('Imprint is the fourth Forge tab, not a second action in the inventory', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const tabs = [...html.matchAll(/data-forge-mode="(\w+)"/g)].map(match => match[1]);
+    assert.deepEqual(tabs, ['refine', 'merge', 'reroll', 'imprint']);
+    assert.ok(html.includes('id="forge-imprint-panel"'));
+    assert.ok(!equipmentSource.includes('imprint-item'));
+});
+
+test('Imprint rejects stale actions and requires fresh confirmation after cancel or a tab change', () => {
+    const context = createImprintContext();
+    const prompt = { hidden: true };
+    const cancel = { focus() {} };
+    const confirm = {};
+    const nodes = { '#imprint-confirmation': prompt, '#imprint-cancel': cancel, '#imprint-confirm': confirm };
+    context.document = { querySelector: selector => nodes[selector] };
+    context.sfxOpen = context.sfxDecline = { play() {} };
+    context.action = { focus() {} };
+    evaluate(context, `forgeMode = 'imprint';
+        const first = {};
+        selectedImprint = {};
+        showImprintConfirmation(first, action)`);
+    assert.equal(prompt.hidden, true);
+    evaluate(context, 'showImprintConfirmation(selectedImprint, action)');
+    assert.equal(prompt.hidden, false);
+    cancel.onclick();
+    assert.equal(prompt.hidden, true);
+    confirm.onclick();
+    evaluate(context, `showImprintConfirmation(selectedImprint, action); forgeMode = 'merge'`);
+    confirm.onclick();
+    assert.equal(context.saveCalls, 0);
+});
+
+test('Forge Imprint lists only compatible upgrades and keeps the selected bag index', () => {
+    const context = createImprintContext();
+    const armor = { ...item({ category: 'Plate', value: 300 }), specialBonus: 7 };
+    const shield = { ...item({ category: 'Tower', value: 500 }), specialBonus: 12 };
+    const better = { ...armor, specialBonus: 11 };
+    const bag = [armor, better, { ...better, locked: true }, { ...better, tier: 2 },
+        { ...better, rarity: 'Epic' }, { ...shield, specialBonus: 15 }, better].map(gear => JSON.stringify(gear));
+    context.player = { gold: 5000, equipped: [armor, shield], inventory: { equipment: bag, forgeTokens: 1 } };
+    const before = plain(context.player);
+    const offers = evaluate(context, 'getForgeImprints()');
+    assert.deepEqual(plain(offers.map(o => [o.index, o.previous, o.bonus.value, o.gold])),
+        [[1, 7, 11, 3000], [5, 12, 15, 5000], [6, 7, 11, 3000]]);
+    assert.deepEqual(plain(context.player), before);
+    context.selected = offers[1];
+    assert.equal(evaluate(context, 'applyEquipmentImprint(selected)'), true);
+    assert.deepEqual(bag, before.inventory.equipment.filter((_, i) => i !== 5));
+    assert.deepEqual(plain(evaluate(context, 'getForgeImprints().map(o => o.index)')), [1, 5]);
+    context.selected = evaluate(context, 'getForgeImprints()[1]');
+    context.player.gold = 3000;
+    context.player.inventory.forgeTokens = 1;
+    assert.equal(evaluate(context, 'applyEquipmentImprint(selected)'), true);
+    assert.equal(evaluate(context, 'getForgeImprints().length'), 0);
+});
+
+test('Imprint quotes 1% of the last completed refine step, floored at the target reroll price', () => {
+    const context = createImprintContext();
+    const target = { ...item({ category: 'Leather', value: 123000 }), lvl: 100, specialBonus: 1 };
+    const donor = JSON.stringify({ ...target, value: 500000, refineLevel: 35, specialBonus: 3 });
+    context.player = { equipped: [target], inventory: { equipment: [donor] } };
+    for (const [level, gold] of [
+        [0, 1230000], [16, 1230000], [17, 1339751], [20, 5319600],
+        [25, 50494639], [30, 460132400], [31, 713205220], [35, 4076485481],
+    ]) {
+        target.refineLevel = level;
+        assert.equal(evaluate(context, 'getEquipmentImprint(0).gold'), gold, `+${level}`);
+        assert.equal(target.refineLevel, level);
+    }
+    target.refineLevel = 10000;
+    assert.equal(evaluate(context, 'getEquipmentImprint(0)'), null);
+});
+
+test('Unrefined Imprint charges the equipped item’s base reroll price plus access, never a partial payment', () => {
+    for (const [unlocked, gold, tokens, success] of [
+        [false, 2500, 1, true], [false, 2499, 1, false], [false, 2500, 0, false],
+        [true, 2500, 1, true], [true, 2500, 0, true], [true, 2499, 1, false],
+    ]) {
+        const context = createImprintContext();
+        evaluate(context, `forgeUnlocked = ${unlocked}`);
+        const target = item({ category: 'Plate', value: 250 });
+        const donor = JSON.stringify({ ...target, value: 50, specialBonus: 10 });
+        context.player = { equipped: [target], inventory: { equipment: [donor], forgeTokens: tokens }, gold };
+        const before = plain(context.player);
+        evaluate(context, 'const offer = getEquipmentImprint(0)');
+        assert.equal(evaluate(context, 'applyEquipmentImprint(offer)'), success);
+        assert.equal(evaluate(context, 'offer.gold'), 2500);
+        assert.equal(evaluate(context, 'offer.needsToken'), !unlocked);
+        if (success) {
+            assert.equal(context.player.gold, 0);
+            assert.equal(context.player.inventory.forgeTokens, unlocked ? tokens : 0);
+            assert.equal(context.player.inventory.equipment.length, 0);
+            assert.equal(target.specialBonus, 10);
+        } else {
+            assert.deepEqual(plain(context.player), before);
+        }
+        assert.equal(context.saveCalls, Number(success));
+    }
+});
+
+test('Imprint cannot spend an unquoted token if Forge access expires before confirmation', () => {
+    const context = createImprintContext();
+    const target = item({ category: 'Plate' });
+    const donor = JSON.stringify({ ...target, specialBonus: 10 });
+    context.player = { equipped: [target], gold: 1000, inventory: { equipment: [donor], forgeTokens: 1 } };
+    const before = plain(context.player);
+    evaluate(context, 'forgeUnlocked = true; const offer = getEquipmentImprint(0); forgeUnlocked = false');
+    assert.equal(evaluate(context, 'applyEquipmentImprint(offer)'), false);
+    assert.deepEqual(plain(context.player), before);
+    assert.equal(context.saveCalls, 0);
+});
+
+test('Imprint consumes only the selected drop and upgrades the equipped item in place', () => {
+    const context = createImprintContext();
+    const target = { ...item({ category: 'Plate', type: 'Armor', attribute: 'Defense', locked: true, value: 123000 }),
+        lvl: 100, tier: 15, refineLevel: 31, statRolls: { def: 2 }, stats: [{ def: 3250 }] };
+    const donor = JSON.stringify({ ...item({ category: 'Plate' }), tier: 15, specialBonus: 10 });
+    const bag = [JSON.stringify(item({ category: 'Ring' })), donor, donor];
+    context.player = { equipped: [target], inventory: { equipment: [...bag], guardianCores: 45, forgeTokens: 2 }, gold: 713205219 };
+    context.calculateStats = () => {};
+    context.playerLoadStats = () => evaluate(context, 'applyEquipmentStats()');
+    const before = plain(context.player);
+    evaluate(context, 'const offer = getEquipmentImprint(1)');
+    assert.equal(evaluate(context, 'applyEquipmentImprint(offer)'), false);
+    assert.deepEqual(plain(context.player), before);
+    assert.equal(context.saveCalls, 0);
+    context.player.gold = 713205300;
+    assert.equal(evaluate(context, 'applyEquipmentImprint(offer)'), true);
+    assert.equal(context.player.equipped[0], target);
+    assert.deepEqual(target, { ...before.equipped[0], specialBonus: 10 });
+    assert.equal(evaluate(context, 'getEquippedSpecialBonus("hitRecoil")'), 10);
+    assert.equal(evaluate(context, 'applyEquipmentImprint(offer)'), false);
+    assert.deepEqual(context.player.inventory, { equipment: [bag[0], donor], guardianCores: 45, forgeTokens: 1 });
+    assert.equal(context.player.gold, 80);
+    assert.equal(context.saveCalls, 1);
+});
+
+test('Imprint requires matching tiers but allows different item levels', () => {
+    const context = createImprintContext();
+    for (const [sourceTier, targetTier, allowed] of [
+        [1, 15, false], [14, 15, false], [15, 14, false], [15, 15, true],
+        [undefined, 1, true], [1, undefined, true], [undefined, 2, false],
+    ]) {
+        const donor = { category: 'Leather', tier: sourceTier, rarity: 'Heirloom', lvl: 85, specialBonus: 3 };
+        const target = { category: 'Leather', tier: targetTier, rarity: 'Heirloom', lvl: 100, specialBonus: 1 };
+        context.player = { equipped: [target], inventory: { equipment: [JSON.stringify(donor)] } };
+        assert.equal(evaluate(context, 'getEquipmentImprint(0) !== null'), allowed, `${sourceTier} → ${targetTier}`);
+    }
+});
+
+test('Imprint requires the same valid rarity, including for non-Heirloom gear', () => {
+    const context = createImprintContext();
+    const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Heirloom'];
+    const gear = { category: 'Leather', tier: 15 };
+    for (const source of [...rarities, undefined, 'Unknown']) {
+        for (const target of [...rarities, undefined, 'Unknown']) {
+            const donor = { ...gear, rarity: source, specialBonus: 3 };
+            context.player = {
+                equipped: [{ ...gear, rarity: target }],
+                inventory: { equipment: [JSON.stringify(donor)] },
+            };
+            const allowed = rarities.includes(source) && source === target;
+            assert.equal(evaluate(context, 'getEquipmentImprint(0) !== null'), allowed, `${source} → ${target}`);
+        }
+    }
+});
+
+test('Imprint only accepts an unlocked donor of the same kind with a stronger valid bonus', () => {
+    const context = createImprintContext();
+    const plate = { category: 'Plate', specialBonus: 7 };
+    for (const [donor, target] of [
+        [{ ...plate, locked: true }, { category: 'Plate' }],
+        [plate, { category: 'Chain' }],
+        [plate, { category: 'Plate', specialBonus: 8 }],
+        [plate, plate], [plate, null],
+        [{ ...plate, specialBonus: 13 }, plate],
+        [{ ...plate, specialBonus: '9' }, plate],
+        [{ ...plate, slot: 'companionCharm' }, plate],
+        [{ category: 'Sword', specialBonus: 7 }, { category: 'Sword' }],
+        [{ category: 'Leather', specialBonus: 6 }, { category: 'Leather', specialBonus: 3 }],
+    ]) {
+        context.player = {
+            equipped: target ? [{ rarity: 'Rare', ...target }] : [],
+            inventory: { equipment: [JSON.stringify({ rarity: 'Rare', ...donor })] },
+        };
+        assert.equal(evaluate(context, 'getEquipmentImprint(0)'), null, JSON.stringify([donor, target]));
+    }
+    const leather = { category: 'Leather', rarity: 'Rare', specialBonus: 1 };
+    context.player = { equipped: [leather], gold: 1000, inventory: { forgeTokens: 1, equipment: [JSON.stringify({ ...leather, specialBonus: 6 })] } };
+    assert.equal(evaluate(context, 'applyEquipmentImprint(getEquipmentImprint(0))'), true);
+    assert.equal(leather.specialBonus, 3);
+});
+
+test('Imprint rejects stale confirmations without consuming a different item or saving', () => {
+    const context = createImprintContext();
+    const tower = { category: 'Tower', rarity: 'Epic' };
+    const donor = JSON.stringify({ ...tower, specialBonus: 20 });
+    for (const change of [
+        p => { p.gold -= 1; },
+        p => { p.inventory.forgeTokens = 0; },
+        p => p.inventory.equipment.pop(),
+        p => { p.inventory.equipment[0] = JSON.stringify({ ...tower, specialBonus: 19 }); },
+        p => { p.inventory.equipment[0] = 'invalid'; },
+        p => { p.equipped[0] = { ...tower, refineLevel: 8 }; },
+        p => { p.equipped[0].specialBonus = 12; },
+        p => { p.equipped[0].rarity = 'Legendary'; },
+    ]) {
+        context.player = { equipped: [{ ...tower }], gold: 1000, inventory: { forgeTokens: 1, equipment: [donor] } };
+        context.pending = evaluate(context, 'getEquipmentImprint(0)');
+        assert.ok(context.pending);
+        change(context.player);
+        const before = plain(context.player);
+        assert.equal(evaluate(context, 'applyEquipmentImprint(pending)'), false);
+        assert.deepEqual(plain(context.player), before);
+        assert.equal(context.saveCalls, 0);
+    }
+});
+
+test('Imprint rejects invalid inventory entries and handles all eight defensive categories', () => {
+    const context = createImprintContext();
+    const bag = ['broken', null, 'null', '{}'];
+    context.player = { equipped: [], inventory: { equipment: bag } };
+    for (const index of [-1, 0, 1, 2, 3, 4, '0']) {
+        context.index = index;
+        assert.equal(evaluate(context, 'getEquipmentImprint(index)'), null);
+    }
+    for (const [category, specialBonus] of Object.entries({
+        Plate: 12, Chain: 50, Leather: 3, Tower: 20, Kite: 15, Buckler: 30, 'Great Helm': 25, 'Horned Helm': 40,
+    })) {
+        const target = { category, rarity: 'Rare', specialBonus: specialBonus - 1 };
+        context.player = { equipped: [target], gold: 1000, inventory: { forgeTokens: 1, equipment: [JSON.stringify({ ...target, specialBonus })] } };
+        assert.equal(evaluate(context, 'applyEquipmentImprint(getEquipmentImprint(0))'), true, category);
+        assert.equal(target.specialBonus, specialBonus);
+        assert.equal(context.player.inventory.equipment.length, 0);
+    }
+});
+
 test('only worn gear contributes special bonuses and swapping armor removes its old effect', () => {
     const context = createContext();
     context.calculateStats = () => {};
@@ -534,7 +777,9 @@ test('every locale translates the equipment bonuses and preserves their placehol
     };
     for (const file of fs.readdirSync(locales).filter((name) => name.endsWith('.json'))) {
         const locale = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));
-        for (const key of ['equipment-special', 'equipment-proc']) {
+        for (const key of ['equipment-special', 'equipment-proc', 'imprint', 'imprint-warning',
+            'imprint-matches', 'imprint-count', 'imprint-preview', 'imprint-consume',
+            'imprint-keep', 'imprint-loss', 'imprint-empty']) {
             check(locale[key], english[key], `${file} ${key}`);
         }
     }
