@@ -94,6 +94,32 @@ const SPECIAL_ABILITY_TRANSLATIONS = {
     Rogue: 'special-ability-rogue',
 };
 
+// Mastery is part of this run's XP record, so a normal progress reset clears it.
+const CLASS_MASTERY_LEVELS = [10, 30];
+const CLASS_MASTERY_POWER = new Map([
+    ['Knight', [150, 165, 180]],
+    ['Beastmaster', [50, 60, 70]],
+    ['Scout', [0, 5, 10]],
+    ['Rogue', [0, 15, 30]],
+    ['Paladin', [80, 90, 100]],
+]);
+
+const getClassMastery = () => {
+    const values = CLASS_MASTERY_POWER.get(player.selectedClass);
+    if (!values) return null;
+    const saved = player.exp && player.exp.classMastery;
+    const choices = [];
+    for (const level of CLASS_MASTERY_LEVELS) {
+        if (!Number.isSafeInteger(player.lvl) || player.lvl < level || !Array.isArray(saved)) break;
+        const choice = saved[choices.length];
+        if (choice !== 'power' && choice !== 'haste') break;
+        choices.push(choice);
+    }
+    const power = choices.filter(choice => choice === 'power').length;
+    const cooldown = 10 - (choices.length - power);
+    return { choices, value: values[power], nextValue: values[power + 1], cooldown };
+};
+
 // ========== Status Effects ==========
 const OPEN_WOUNDS_BLEED_DURATION_SECONDS = 5;
 const OPEN_WOUNDS_BLEED_MAX_STACKS = 13;
@@ -338,7 +364,7 @@ const clearCompanionSpecialBuff = () => {
     }
 };
 
-const applyCompanionSpecialBuff = (durationMs = 5000) => {
+const applyCompanionSpecialBuff = (durationMs = 5000, bonus = 50) => {
     if (!activeCompanion || !activeCompanion.isActive) {
         return false;
     }
@@ -346,8 +372,8 @@ const applyCompanionSpecialBuff = (durationMs = 5000) => {
     clearCompanionSpecialBuff();
     if (typeof setActiveCompanionCombatModifiers === 'function') {
         setActiveCompanionCombatModifiers({
-            atkMultiplier: 1.5,
-            atkSpdMultiplier: 1.5,
+            atkMultiplier: 1 + bonus / 100,
+            atkSpdMultiplier: 1 + bonus / 100,
         });
     }
 
@@ -971,9 +997,9 @@ const dealEquipmentCounterDamage = (damage, key) => {
     addCombatLog(t(key, { value: nFormatter(damage) }));
 };
 
-const applyDodgeEquipmentBonuses = () => {
+const applyDodgeEquipmentBonuses = (tumbleHeal = 0) => {
     const heal = Math.min(player.stats.hpMax - player.stats.hp,
-        Math.round(player.stats.hpMax * getEquippedSpecialBonus('evasionHeal') / 100));
+        Math.round(player.stats.hpMax * (getEquippedSpecialBonus('evasionHeal') + tumbleHeal) / 100));
     if (heal > 0) {
         player.stats.hp += heal;
         addCombatLog(t('equipment-proc.evasionHeal', { value: nFormatter(heal) }));
@@ -1178,6 +1204,7 @@ const enemyAttack = () => {
     }
 
     // Player dodge chance
+    let tumbleHeal = 0;
     let dodged = false;
     if (Math.random() < player.stats.dodge / 100) {
         addCombatLog(t('dodged-attack-player', { player: player.name }));
@@ -1186,11 +1213,12 @@ const enemyAttack = () => {
         addCombatLog(t('scout-dodged-attack', { player: player.name }));
         dodged = true;
         scoutDodgeReady = false;
+        if (player.selectedClass === 'Scout') tumbleHeal = getClassMastery().value;
     }
     if (dodged) {
         damage = 0;
         lifesteal = 0;
-        applyDodgeEquipmentBonuses();
+        applyDodgeEquipmentBonuses(tumbleHeal);
     } else {
         if (rollEquipmentBonus('blockChance')) {
             damage = Math.round(damage / 2);
@@ -1766,19 +1794,20 @@ const useSpecialAbility = () => {
     }
     specialAbilityQueued = false;
     consumePlayerAttackTurn();
+    const mastery = getClassMastery();
     if (player.selectedClass === "Paladin") {
         sfxBuff.play();
-        const healAmount = Math.round(player.stats.hpMax * 0.8);
+        const healAmount = Math.round(player.stats.hpMax * mastery.value / 100);
         const actualHeal = Math.min(healAmount, player.stats.hpMax - player.stats.hp);
         player.stats.hp = Math.min(player.stats.hp + healAmount, player.stats.hpMax);
         addCombatLog(t('special-ability-heal', { player: player.name, hp: nFormatter(actualHeal) }));
         hpValidation();
         playerLoadStats();
     } else if (player.selectedClass === "Beastmaster") {
-        const buffApplied = applyCompanionSpecialBuff();
+        const buffApplied = applyCompanionSpecialBuff(5000, mastery.value);
         if (buffApplied) {
             sfxBuff.play();
-            addCombatLog(t('special-ability-companion-boost', { player: player.name, companion: activeCompanion.name }));
+            addCombatLog(t('special-ability-companion-boost', { player: player.name, companion: activeCompanion.name, bonus: mastery.value }));
         } else {
             sfxDeny.play();
             addCombatLog(t('special-ability-no-companion'));
@@ -1791,15 +1820,17 @@ const useSpecialAbility = () => {
         sfxAttack.play();
 
         let crit;
-        let baseAtk = player.stats.atk * 1.5;
+        let defense = enemy.stats.def;
+        let baseAtk = player.stats.atk * (player.selectedClass === 'Knight' ? mastery.value / 100 : 1.5);
         if (player.selectedClass === "Rogue") {
             const bleedState = ensureEnemyBleedState();
             const bleedStacks = (bleedState && bleedState.stacks) || 0;
             const stackMultiplier = 1 + (bleedStacks * ROGUE_SPECIAL_BLEED_BONUS_PER_STACK);
             baseAtk = player.stats.atk * 1.1;
             baseAtk = baseAtk * stackMultiplier;
+            defense *= (100 - mastery.value) / 100;
         }
-        let damage = baseAtk * (baseAtk / (baseAtk + enemy.stats.def));
+        let damage = baseAtk * (baseAtk / (baseAtk + defense));
         // Randomize the damage by 90% - 110%
         let dmgRange = 0.9 + Math.random() * 0.2;
         damage = damage * dmgRange;
@@ -1892,7 +1923,7 @@ const useSpecialAbility = () => {
     specialAbilityCooldown = true;
     specialAbilityDueAt = null;
     specialAbilityRemaining = null;
-    scheduleSpecialAbilityReset(10000);
+    scheduleSpecialAbilityReset(mastery ? mastery.cooldown * 1000 : 10000);
     updateSpecialAbilityButtonState();
 }
 

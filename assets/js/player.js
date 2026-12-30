@@ -86,7 +86,6 @@ function normalizeLoadedPlayer() {
 normalizeLoadedPlayer();
 
 let inventoryOpen = false;
-let leveled = false;
 
 const PASSIVE_LIMIT_BREAKER = "Limit Breaker";
 const PASSIVE_EAGLE_EYE = "Eagle Eye";
@@ -165,8 +164,6 @@ const playerExpGain = () => {
 
 // Levels up the player
 const playerLvlUp = () => {
-    leveled = true;
-
     // Calculates the excess exp and the new exp required to level up
     let expMaxIncrease = Math.floor(((player.exp.expMax * 1.1) + 100) - player.exp.expMax);
     if (player.lvl > 100) {
@@ -207,7 +204,9 @@ const playerLvlUp = () => {
 }
 
 const showLevelUpModalIfPending = () => {
-    if (!leveled || !lvlupPanel) {
+    if (!lvlupPanel || !player || player.inCombat || !player.exp || !Number.isSafeInteger(player.lvl)
+        || !Number.isSafeInteger(player.exp.lvlGained) || player.exp.lvlGained < 1
+        || player.exp.lvlGained >= player.lvl) {
         return;
     }
     if (lvlupPanel.style.display === "flex") {
@@ -558,7 +557,8 @@ const maybeAutoPickLevelUpStat = (selectedStats, rerolls) => {
 
     const preferredStat = priorities.find(stat => selectedStats.includes(stat));
     setTimeout(() => {
-        if (!lvlupPanel || lvlupPanel.style.display !== "flex") {
+        if (!lvlupPanel || lvlupPanel.style.display !== "flex"
+            || !player.exp.pendingStatChoice || player.exp.pendingStatChoice.stats !== selectedStats) {
             return;
         }
         if (preferredStat && clickLevelUpStatOption(preferredStat)) {
@@ -640,18 +640,86 @@ const playerStatIcons = {
 };
 const playerStatIcon = stat => `<i class="${playerStatIcons[stat]}" aria-hidden="true"></i>`;
 
-const generateLvlStats = (rerolls, percentages) => {
-    let selectedStats = [];
-    let stats = ["hp", "atk", "def", "atkSpd", "vamp", "critRate", "critDmg", "dodge"];
+const getAutoClassMastery = () => localStorage.getItem('autoClassMastery') === 'haste' ? 'haste' : 'power';
+
+// Process the oldest queued level first, even when one kill grants multiple levels.
+// A mastery is a bonus choice: the ordinary stat pick and free rerolls are still due.
+const offerClassMastery = percentages => {
+    if (typeof getClassMastery !== 'function' || !(player.exp.lvlGained > 0)) return false;
+    const mastery = getClassMastery();
+    if (!mastery) return false;
+    const level = CLASS_MASTERY_LEVELS[mastery.choices.length];
+    const pendingLevel = player.lvl - player.exp.lvlGained + 1;
+    if (!level || !Number.isSafeInteger(pendingLevel) || pendingLevel < level) return false;
+
+    const exp = player.exp;
+    const hero = player.selectedClass;
+    const choose = choice => {
+        if (player.exp !== exp || player.selectedClass !== hero || lvlupPanel.style.display !== 'flex'
+            || getClassMastery().choices.length !== mastery.choices.length) return;
+        exp.classMastery = mastery.choices.concat(choice);
+        sfxItem.play();
+        generateLvlStats(2, percentages, true);
+    };
+
+    if (typeof autoMode !== 'undefined' && autoMode
+        && typeof autoStopLevelUp !== 'undefined' && !autoStopLevelUp) {
+        choose(getAutoClassMastery());
+        return true;
+    }
+
+    // A manual mastery pauses the queue before the next stat offer can be saved.
+    saveData();
+    const key = hero.toLowerCase();
+    lvlupSelect.innerHTML = `
+        <h1>${t('class-mastery')}</h1>
+        <div class="mastery-hero">
+            <span class="portrait" data-class="${hero}" aria-hidden="true"></span>
+            <div>${t(key)} · ${t('level-value', { level })}<h3>${t(getSpecialAbilityTranslationKey())}</h3></div>
+        </div>
+        <p class="mastery-hint">${t('mastery-hint')}</p>`;
+    const option = (choice, icon, label, from, to) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.mastery = choice;
+        button.dataset.levelUpControl = 'option';
+        button.innerHTML = `<h3><i class="${icon}" aria-hidden="true"></i>${label}</h3>
+            <bdi dir="ltr">${from} → <strong>${to}</strong></bdi>`;
+        button.onclick = () => choose(choice);
+        lvlupSelect.appendChild(button);
+    };
+    option('power', 'fas fa-bolt', t('mastery-' + key), `${mastery.value}%`, `${mastery.nextValue}%`);
+    option('haste', 'fas fa-hourglass-half', t('mastery-cooldown'), `${mastery.cooldown}s`, `${mastery.cooldown - 1}s`);
+    lvlupSelect.scrollTop = 0;
+    return true;
+};
+
+const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
+    if (rerolls === 2 && offerClassMastery(percentages)) return;
+    const level = player.lvl - player.exp.lvlGained + 1;
+    const saved = player.exp.pendingStatChoice;
+    const resume = rerolls === 2 && saved && saved.level === level && Number.isSafeInteger(level);
+    const stats = ["hp", "atk", "def", "atkSpd", "vamp", "critRate", "critDmg", "dodge"];
     if (luckAsLevelUpOption) {
         stats.push("luck");
     }
+    // A changed Luck setting can invalidate an option, never refund a reroll.
+    if (resume && Number.isInteger(saved.rerolls) && saved.rerolls >= 0 && saved.rerolls <= 2) {
+        rerolls = saved.rerolls;
+    }
+    const selectedStats = resume && Array.isArray(saved.stats) && saved.stats.length === 3
+        && new Set(saved.stats).size === 3 ? saved.stats.filter(stat => stats.includes(stat)) : [];
+    const needsSave = choiceMade || !resume || selectedStats.length !== 3 || saved.rerolls !== rerolls;
     while (selectedStats.length < 3) {
         let randomIndex = Math.floor(Math.random() * stats.length);
         if (!selectedStats.includes(stats[randomIndex])) {
             selectedStats.push(stats[randomIndex]);
         }
     }
+
+    const choice = { level, stats: selectedStats, rerolls };
+    player.exp.pendingStatChoice = choice;
+    if (needsSave && typeof saveData === 'function') saveData();
 
     const rerollLabel = rerolls > 0
         ? t('reroll-button', { remaining: rerolls, total: 2 })
@@ -671,6 +739,7 @@ const generateLvlStats = (rerolls, percentages) => {
 
     if (lvlReroll) {
         lvlReroll.addEventListener("click", function () {
+            if (player.exp.pendingStatChoice !== choice) return;
             if (rerolls > 0) {
                 sfxSell.play();
                 rerolls--;
@@ -765,12 +834,14 @@ const generateLvlStats = (rerolls, percentages) => {
             button.appendChild(p);
 
             button.addEventListener("click", function () {
+                if (player.exp.pendingStatChoice !== choice) return;
+                delete player.exp.pendingStatChoice;
                 sfxItem.play();
                 player.bonusStats[stat] += percentages[stat];
 
                 if (player.exp.lvlGained > 1) {
                     player.exp.lvlGained--;
-                    generateLvlStats(2, percentages);
+                    generateLvlStats(2, percentages, true);
                 } else {
                     player.exp.lvlGained = 0;
                     lvlupPanel.style.display = "none";
@@ -778,7 +849,6 @@ const generateLvlStats = (rerolls, percentages) => {
                         levelUpDimTarget.style.filter = "brightness(100%)";
                         levelUpDimTarget = null;
                     }
-                    leveled = false;
                     if (typeof dungeon !== 'undefined' && dungeon.status) {
                         if (levelUpPausedForChoice) {
                             dungeon.status.event = false;
@@ -792,6 +862,7 @@ const generateLvlStats = (rerolls, percentages) => {
 
                 playerLoadStats();
                 if (player.exp.lvlGained === 0) {
+                    if (typeof saveData === 'function') saveData();
                     ratingSystem.checkAndPrompt();
                 }
             });

@@ -540,6 +540,10 @@ window.addEventListener("DOMContentLoaded", async function () {
         const isChoice3Key = !event.shiftKey && (event.key === '3' || event.code === 'Digit3' || event.code === 'Numpad3');
         const isChoice4Key = !event.shiftKey && (event.key === '4' || event.code === 'Digit4' || event.code === 'Numpad4');
 
+        if ((isChoice1Key || isChoice2Key || isChoice3Key || isChoice4Key) && document.querySelector('#lvlupSelect [data-mastery]')) {
+            event.preventDefault();
+            return;
+        }
         if (isChoice1Key) {
             const lvlupPanel = document.querySelector('#lvlupPanel');
             if (lvlupPanel && lvlupPanel.style.display === 'flex') {
@@ -845,6 +849,11 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             const runTime = formatRunDuration(dungeon.statistics.runtime);
             const className = t((player.selectedClass || 'Knight').toLowerCase());
             const passiveNames = [].concat(player.skills || []).map(translatePassiveValue).filter(Boolean).join(', ');
+            const mastery = getClassMastery();
+            const masteryInfo = mastery && mastery.choices.length ? `
+                <p><strong>${t(getSpecialAbilityTranslationKey())}</strong><br>
+                    ${t('mastery-' + player.selectedClass.toLowerCase())}: <bdi>${mastery.value}%</bdi><br>
+                    ${t('mastery-cooldown')}: <bdi>${mastery.cooldown}s</bdi></p>` : '';
             menuModalElement.style.display = "none";
             defaultModalElement.style.display = "flex";
             defaultModalElement.innerHTML = `
@@ -854,6 +863,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                         <button type="button" class="title-close" id="run-close" data-i18n-attr="aria-label:close" aria-label="Close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
                     </div>
                     <p>${className} ${t('level-value', { level: player.lvl })}${passiveNames ? ` (${passiveNames})` : ''}</p>
+                    ${masteryInfo}
                     <p>${t('blessings')}: ${t('level-value', { level: player.blessing })}</p>
                     <p>${t('curse')}: ${t('level-value', { level: getCurseLevelFromEnemyScaling(dungeon.settings.enemyScaling) })}</p>
                     <p>${t('kills')}: ${nFormatter(dungeon.statistics.kills)}</p>
@@ -861,7 +871,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 </div>`;
             applyTranslations(defaultModalElement);
             let runTab = document.querySelector('#run-tab');
-            runTab.style.width = "15rem";
+            runTab.style.width = masteryInfo ? 'min(21rem, 100%)' : '15rem';
             let runClose = document.querySelector('#run-close');
             runClose.onclick = function () {
                 sfxDecline.play();
@@ -1163,6 +1173,12 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 <label id="auto-new-pet-label"><input type="checkbox" id="auto-new-pet-toggle" ${autoStopNewPet ? 'checked' : ''}> <span data-i18n="auto-mode-new-pet">Stop when a new pet is found</span></label>
                 <label><input type="checkbox" id="auto-stop-village-toggle" ${autoStopVillage ? 'checked' : ''}> <span data-i18n="auto-mode-stop-village">Stop at villages</span></label>
                 <label for="auto-stop-floor-input"><span data-i18n="auto-mode-stop-floor">Stop at floor</span> <input id="auto-stop-floor-input" type="number" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" inputmode="numeric" value="${autoStopFloor}"></label>
+                <label for="auto-mastery"><span data-i18n="class-mastery">Class Mastery</span>
+                    <select id="auto-mastery">
+                        <option value="power" data-i18n="mastery-power">Stronger effect</option>
+                        <option value="haste" data-i18n="mastery-haste">Shorter cooldown</option>
+                    </select>
+                </label>
                 <div id="auto-levelup-priority" class="auto-levelup-priority-block">
                     <p data-i18n="auto-level-up-stats">Level-up stats</p>
                     ${autoLevelUpPrioritySelectsMarkup}
@@ -1204,6 +1220,8 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         let autoHealToggle = document.querySelector('#auto-heal-toggle');
         let autoSpecialToggle = document.querySelector('#auto-special-toggle');
         let autoLevelUpToggle = document.querySelector('#auto-levelup-toggle');
+        const autoMastery = document.querySelector('#auto-mastery');
+        autoMastery.value = typeof getAutoClassMastery === 'function' ? getAutoClassMastery() : 'power';
         let autoNewPetToggle = document.querySelector('#auto-new-pet-toggle');
         let autoStopVillageToggle = document.querySelector('#auto-stop-village-toggle');
         let autoStopFloorInput = document.querySelector('#auto-stop-floor-input');
@@ -1218,6 +1236,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
         let applyAuto = document.querySelector('#apply-auto');
         let autoClose = document.querySelector('#auto-close');
         const updateAutoLevelUpPriorityControls = () => {
+            autoMastery.disabled = autoLevelUpToggle.checked;
             autoLevelUpPrioritySelects.forEach(select => {
                 select.disabled = autoLevelUpToggle.checked;
             });
@@ -1278,6 +1297,7 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
             localStorage.setItem("autoHeal", autoHeal);
             localStorage.setItem("autoSpecialAbility", autoSpecialAbility);
             localStorage.setItem("autoStopLevelUp", autoStopLevelUp);
+            localStorage.setItem('autoClassMastery', autoMastery.value);
             localStorage.setItem("autoStopNewPet", autoStopNewPet);
             localStorage.setItem("autoSkipVillage", !autoStopVillage);
             localStorage.setItem("autoBossDoors", autoBossDoors);
@@ -1507,6 +1527,9 @@ const enterDungeon = () => {
     addNewRunIntroLog();
     playerLoadStats();
     showEquipmentSlotMigrationNotice();
+    if (player.exp && player.exp.lvlGained > 0 && !player.inCombat && !dungeon.status.event && !equipmentSlotMigrationNoticePending) {
+        showLevelUpModalIfPending();
+    }
     if (!localStorage.getItem('introHintShown')) {
         addDungeonLog(t('summon-explore-hint'));
     }
