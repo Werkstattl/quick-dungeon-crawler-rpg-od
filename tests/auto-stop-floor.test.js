@@ -163,23 +163,54 @@ test('a new run clears active Auto Mode and allows it to be enabled again', () =
     }
 });
 
-test('claiming guardian loot stops at the new floor and closes combat normally', () => {
-    const game = setup();
+function guardianVictory({ drop, enabled }) {
+    const game = setup({ enabled });
+    const saves = [];
+    const native = [];
+    let companions = 0;
     Object.assign(game.context, {
-        enemy: { condition: 'guardian', lvl: 12 },
-        combatPanel: createElement(),
-        bgmDungeon: { play() {} },
-        combatBacklog: [],
-        enemyDead: true,
-        latestCombatLoot: {},
-        findCompanionAfterCombat() {},
+        enemy: { condition: 'guardian', lvl: 7, stats: { hp: 0 }, rewards: { gold: 75, exp: 1, drop } },
+        combatPanel: createElement(), bgmDungeon: { play() {} }, combatBacklog: [], combatSeconds: 1,
+        activeCompanion: null, enemyDead: false, latestCombatLoot: null,
+        applyVolatileDeath() {}, addCombatLog() {}, getDisplayEnemyName: String,
+        applyForgeMembershipGoldBonus: Number, playerExpGain() {},
+        createEquipmentPrint() { game.run('saveData()'); }, // An equipment drop requests a mid-payout save.
+        endCombat() { game.context.player.inCombat = false; }, bindClaimButton() {},
+        findCompanionAfterCombat() { companions++; },
+        STORAGE_KEYS: { dungeon: 'dungeon', player: 'player', enemy: 'enemy' },
+        safeSave(key, value) {
+            if (key === 'dungeon') saves.push([value.progress.floor, value.progress.room, value.floorBuffs.atk]);
+            if (key === 'player') saves.at(-1).push(value.gold, value.inCombat);
+            return true;
+        },
+        saveNativeBackup(options) { native.push(options.force); },
     });
-    vm.runInContext(combatSource.slice(
-        combatSource.indexOf('const handleClaimButtonClick ='),
-        combatSource.indexOf('const bindClaimButton ='),
-    ), game.context);
-    game.run('dungeon.status.event = true; handleClaimButtonClick()');
+    game.run(mainSource.slice(mainSource.indexOf('let isSaving ='), mainSource.indexOf('const maybeUnlockNextCurseLevel')));
+    game.run(combatSource.slice(combatSource.indexOf('const resolvePlayerDeath ='), combatSource.indexOf('// ========== Attack Functions')));
+    game.run(combatSource.slice(combatSource.indexOf('const handleClaimButtonClick ='), combatSource.indexOf('const bindClaimButton =')));
+    game.elements.get('#battleButton').click = () => game.run('handleClaimButtonClick()');
+    game.run(`Object.assign(player, { gold: 0, kills: 0, inCombat: true });
+        dungeon.floorBuffs.atk = 5; dungeon.status.event = true; hpValidation()`);
+    assert.deepEqual(saves, [[3, 1, 0, 75, false]]);
+    assert.deepEqual(native, [true]);
+    assert.equal(game.run('dungeon.status.event'), true);
+    return { game, companions: () => companions };
+}
+
+test('a no-drop Guardian victory saves the next floor before manual Claim', () => {
+    const { game } = guardianVictory({ drop: false, enabled: false });
+    game.run('handleClaimButtonClick()');
+    assert.equal(game.run('dungeon.progress.room'), 1);
+    assert.equal(game.run('dungeon.status.paused'), false);
+});
+
+test('Guardian loot is saved with the new floor before Auto Claim stops at the limit', () => {
+    const { game, companions } = guardianVictory({ drop: true, enabled: true });
+    game.flush();
+    game.run('handleClaimButtonClick()'); // A late tap must not advance or roll again.
+    assert.equal(companions(), 1);
     assert.equal(game.run('dungeon.progress.floor'), 3);
+    assert.equal(game.run('dungeon.progress.room'), 1);
     assert.equal(game.run('autoMode'), false);
     assert.equal(game.run('dungeon.status.paused'), true);
     assert.equal(game.run('dungeon.status.event'), false);

@@ -208,7 +208,9 @@ test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () =
 
 test('a lethal Guardian bomb awards normal victory without triggering a phase', () => {
     const fight = setup({ condition: 'guardian', hp: 10, ready: true });
+    fight.run('let advances = 0; const incrementRoom = () => advances++; const addDungeonLog = () => {};');
     fight.bombButton().click();
+    assert.equal(fight.run('advances'), 1);
     assert.deepEqual(fight.dealt, [10], 'only actual HP lost counts as damage');
     assert.equal(fight.player.kills, 1);
     assert.equal(fight.player.gold, 5);
