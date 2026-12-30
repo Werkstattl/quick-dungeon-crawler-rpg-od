@@ -868,7 +868,7 @@ const resolvePlayerDeath = (cause) => {
 };
 
 // The payout is synchronous. Claim stays available after endCombat, but saving is safe by then.
-const isResolvingGuardianVictory = () => enemyDead && player.inCombat && enemy.condition === 'guardian';
+const isResolvingCombatVictory = () => enemyDead && player.inCombat;
 
 const hpValidation = (cause) => {
     const deathMessage = player.hardcore
@@ -972,11 +972,11 @@ const hpValidation = (cause) => {
             return;
         }
         if (typeof syncPlayerTitleUnlocks === 'function') {
-            syncPlayerTitleUnlocks({ announce: true, log: addCombatLog });
+            syncPlayerTitleUnlocks({ announce: true, log: addCombatLog, persist: false });
         }
-        // Capture rewards after combat ends, not partway through a drop.
-        if ((defeatedGuardian || valuableDrop || enemy.condition === 'cursedTreasure') && typeof saveData === 'function') {
-            saveData({ forceNative: true });
+        // Save every completed fight before Claim, but keep routine native backups throttled.
+        if (typeof saveData === 'function') {
+            saveData({ forceNative: defeatedGuardian || valuableDrop || enemy.condition === 'cursedTreasure' });
         }
         bindClaimButton();
         autoClaim();
@@ -1779,7 +1779,8 @@ const useIronhavenBomb = () => {
     enemyLoadStats();
     showEnemyHitFeedback(damage);
     hpValidation();
-    if (!playerDead && !(enemyDead && enemy.condition === 'guardian')) saveData();
+    // Lethal results already saved the spent bomb with the outcome.
+    if (player.inCombat) saveData();
 };
 
 const consumePlayerAttackTurn = () => {
