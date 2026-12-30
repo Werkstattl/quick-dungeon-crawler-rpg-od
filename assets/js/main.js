@@ -1551,8 +1551,8 @@ let isSaving = false;
 let lastSaveTime = Date.now();
 const saveData = ({ forceDungeon = false, forceNative = false } = {}) => {
     if (isSaving || !player) return; // Never manufacture a save before character creation.
-    // Equipment, companions and unlocks can request saves halfway through a Guardian payout.
-    if (typeof isResolvingGuardianVictory === 'function' && isResolvingGuardianVictory()) return;
+    // Equipment, companions and unlocks can request saves halfway through a combat payout.
+    if (typeof isResolvingCombatVictory === 'function' && isResolvingCombatVictory()) return;
     isSaving = true;
     try {
         let playerData, dungeonData, enemyData;

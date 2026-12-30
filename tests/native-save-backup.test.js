@@ -1042,6 +1042,53 @@ test('title-screen snapshots use saved run and companions instead of defaults', 
     assert.deepEqual(captures[1].companions, []);
 });
 
+for (const drop of [false, true]) {
+    test(`a normal win survives immediate reload without forcing native writes (drop: ${drop})`, async () => {
+        const game = gameSession();
+        await game.initialize();
+        const noop = () => {};
+        Object.assign(game.context, {
+            activeCompanion: null, enemyDead: false, combatSeconds: 1, applyVolatileDeath: noop, addCombatLog: noop,
+            getDisplayEnemyName: String, nFormatter: String, t: String, applyForgeMembershipGoldBonus: Number,
+            playerExpGain() { game.context.player.exp.expCurr += game.context.enemy.rewards.exp; },
+            playerLoadStats: noop, bindClaimButton: noop, autoClaim: noop,
+            endCombat() { game.context.player.inCombat = false; },
+            createEquipmentPrint() {
+                game.context.player.inventory.equipment.push(JSON.stringify({ category: 'Axe' }));
+                game.run('saveData()'); // receiveEquipment requests a save before healing and endCombat.
+            },
+        });
+        const combat = read('combat.js');
+        game.run(combat.slice(combat.indexOf('const resolvePlayerDeath ='), combat.indexOf('// ========== Attack Functions')));
+        Object.assign(game.context.player, { gold: 0, kills: 0, exp: { expCurr: 0 } });
+        game.context.dungeon.statistics.kills = 0;
+        game.context.enemy.rewards = { gold: 56, exp: 35, drop };
+        game.run('saveData({ forceNative: true })');
+        await new Promise(resolve => setImmediate(resolve));
+        const commits = [];
+        game.context.rejectWrite = (key, raw) => {
+            if (key === 'playerData') {
+                const saved = JSON.parse(raw);
+                if (!saved._saveIncomplete) commits.push(saved.inCombat);
+            }
+            return false;
+        };
+        game.run('enemy.stats.hp = 0; hpValidation()');
+        assert.deepEqual(commits, [false]);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(game.disk.has(slot(1)), false);
+        const restarted = gameSession({ storage: game.storage, disk: game.disk });
+        await restarted.initialize();
+        const hero = restarted.load('playerData');
+        assert.equal(hero.inCombat, false);
+        assert.equal(hero.gold, 56);
+        assert.equal(hero.exp.expCurr, 35);
+        assert.equal(hero.stats.hp, 70);
+        assert.equal(hero.inventory.equipment.length, drop ? 2 : 1);
+        assert.equal(restarted.load('dungeonData').statistics.kills, 1);
+    });
+}
+
 test('critical saves bypass native throttling without changing routine saves', async () => {
     const game = gameSession();
     await game.initialize();

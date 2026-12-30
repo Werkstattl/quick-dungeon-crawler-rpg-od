@@ -112,6 +112,7 @@ test('a lethal bomb does not leave a preceding companion damage number behind', 
     fight.run('companionAttack()');
     fight.bombButton().click();
     assert.deepEqual(fight.dealt, [10, 40]);
+    assert.equal(fight.saves.length, 1, 'a lethal bomb shares the victory checkpoint');
     assert.equal(fight.enemy.stats.hp, 0);
     assert.equal(fight.player.inCombat, false);
     assert.equal(numbers.children.length, 2);
