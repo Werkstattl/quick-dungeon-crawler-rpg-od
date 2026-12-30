@@ -2204,6 +2204,49 @@ const findComparableEquippedItem = (item) => {
     return getEquippedItemForSlot(slotKey);
 };
 
+const getEquipmentImprint = (index) => {
+    if (!Number.isInteger(index) || index < 0) return null;
+    const source = player.inventory.equipment[index];
+    if (typeof source !== 'string') return null;
+    let donor;
+    try {
+        donor = JSON.parse(source);
+    } catch (error) {
+        return null;
+    }
+    const bonus = getEquipmentSpecialBonus(donor);
+    const target = findComparableEquippedItem(donor);
+    if (!bonus || !target || donor.locked
+        || (donor.baseCategory || donor.category) !== (target.baseCategory || target.category)) return null;
+    const donorTier = donor.tier === undefined ? 1 : donor.tier;
+    const targetTier = target.tier === undefined ? 1 : target.tier;
+    if (donorTier !== targetTier) return null;
+    if (donor.rarity !== target.rarity || !EQUIPMENT_RARITY_ORDER.includes(donor.rarity)) return null;
+    const current = getEquipmentSpecialBonus(target);
+    const previous = current ? current.value : 0;
+    if (previous >= bonus.value) return null;
+    const gold = getImprintCost(target);
+    if (!Number.isFinite(gold)) return null;
+    return {
+        index, source, donor, target, targetSnapshot: JSON.stringify(target), bonus, previous,
+        gold, needsToken: needsForgeToken(),
+    };
+};
+
+const applyEquipmentImprint = (offer) => {
+    // Never consume a different drop or apply a preview to gear that has changed.
+    if (!offer || player.inventory.equipment[offer.index] !== offer.source) return false;
+    const live = getEquipmentImprint(offer.index);
+    if (!live || live.target !== offer.target || live.targetSnapshot !== offer.targetSnapshot) return false;
+    // A changed entitlement must never add a token to a confirmed price.
+    if (live.gold !== offer.gold || live.needsToken !== offer.needsToken || !payForForgeAction(live.gold)) return false;
+    live.target.specialBonus = live.bonus.value;
+    player.inventory.equipment.splice(live.index, 1);
+    playerLoadStats();
+    saveData({ forceNative: true });
+    return true;
+};
+
 const ensureEquipBestPriorities = () => {
     if (!player.preferences) {
         player.preferences = {
