@@ -30,6 +30,80 @@ function setup(storage = new Map()) {
     return { run, context, storage };
 }
 
+function menuHarness() {
+    const { run, context, storage } = setup();
+    const requests = [];
+    const icon = {};
+    const button = { disabled: false, querySelector: () => icon };
+    const menu = {
+        style: { display: 'flex' },
+        addEventListener(type, handler) { this[type] = handler; },
+        removeEventListener(type, handler) { if (this[type] === handler) delete this[type]; },
+    };
+    context.sfxDeny = { play() {} };
+    context.menuModalElement = menu;
+    context.document = {
+        getElementById: () => button,
+        createElement: tag => { assert.equal(tag, 'script'); return { remove() {} }; },
+        head: { appendChild: script => requests.push(script) },
+    };
+    return { run, context, storage, requests, button, menu };
+}
+
+test('runs are recorded synchronously but only the first history click requests the view', async () => {
+    const { run, context, storage, requests } = menuHarness();
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /run-history-view\.js/);
+    assert.equal(run('typeof deepestRun'), 'undefined');
+    run('resolvePlayerDeath()');
+    assert.equal(JSON.parse(storage.get('runHistory'))[0].result, 'defeat');
+    assert.equal(requests.length, 0);
+    const first = run('openRunHistory()');
+    const second = run('openRunHistory()');
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].src, './assets/js/run-history-view.js');
+    let opened = 0;
+    context.showRunHistory = () => opened++;
+    requests[0].onload();
+    await Promise.all([first, second]);
+    assert.equal(opened, 1);
+    await run('openRunHistory()');
+    assert.equal(opened, 2);
+    assert.equal(requests.length, 1);
+});
+
+test('a late history load cannot replace a different menu or a reopened one', async () => {
+    for (const action of ['hide', 'replace', 'navigate']) {
+        const { run, context, requests, menu } = menuHarness();
+        const pending = run('openRunHistory()');
+        if (action === 'hide') menu.style.display = 'none';
+        if (action === 'replace') context.document.getElementById = () => ({});
+        if (action === 'navigate') menu.click();
+        let opened = 0;
+        context.showRunHistory = () => opened++;
+        requests[0].onload();
+        await pending;
+        assert.equal(opened, 0, action);
+    }
+});
+
+test('a failed view request keeps the menu usable and retries without losing runs', async () => {
+    const { run, context, requests, button } = menuHarness();
+    const pending = run('openRunHistory()');
+    run('resolvePlayerDeath()');
+    requests[0].onerror();
+    await pending;
+    assert.equal(button.disabled, false);
+    assert.match(button.querySelector('i').className, /rotate-right/);
+    const retry = run('openRunHistory()');
+    assert.equal(requests.length, 2);
+    let result;
+    context.showRunHistory = () => { result = run('readRunHistory()[0].result'); };
+    requests[1].onload();
+    await retry;
+    assert.equal(result, 'defeat');
+});
+
 test('death records a private snapshot at resolution, not on subsequent summary views', () => {
     const { run, storage } = setup();
     run('resolvePlayerDeath(); createRunSummary(); createRunSummary()');
@@ -91,6 +165,7 @@ test('only confirmed abandonment records a run before reset, never a save import
 
 test('deepest completed run wins by floor then room, with the newest first on ties', () => {
     const { run } = setup();
+    run(source('run-history-view'));
     assert.equal(run('typeof deepestRun'), 'function');
     run(`const runs = [
         { result: 'abandoned', floor: 40, room: 1 },
@@ -129,6 +204,7 @@ test('the menu opens history and sharing uses only the selected, validated snaps
 
 test('localized results use canonical enemy IDs and never custom names', () => {
     const { run, context } = setup();
+    run(source('run-history-view'));
     const dir = path.join(root, 'assets/locales');
     context.enemyData = { 26: {} };
     context.getEnemyTranslatedName = () => 'Mimic';
