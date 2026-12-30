@@ -4057,16 +4057,19 @@ header svg { display: block; }
 }
 
 .forge-mode-toggle {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
     margin: 0.5rem 0 1rem;
 }
 
 .forge-mode-toggle button {
+    /* Let whole words size the tabs before splitting unusually long labels. */
+    flex: 1 1 4.5em;
+    max-width: 100%;
     min-height: 40px;
     padding: 0.55rem 0.1rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     border: 1px solid #666;
     background: rgba(255, 255, 255, 0.04);
     color: white;
@@ -4217,7 +4220,7 @@ header svg { display: block; }
 #imprint-confirm { color: #ffb69e; }
 
 @media (max-width: 370px) {
-    .forge-mode-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .forge-mode-toggle button { flex-basis: 40%; }
     #imprint-list button { grid-template-columns: 1.3rem minmax(0, 1fr) auto; gap: .3rem; padding: .5rem .3rem; }
     .imprint-icon { font-size: 1.2rem; }
     .imprint-delta { gap: .25rem; }
