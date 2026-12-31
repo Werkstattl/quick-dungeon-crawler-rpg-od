@@ -533,7 +533,7 @@
   "paladin-class-description": "Kendini iyileştiren özel yetenek.",
   "beastmaster-class-description": "Yoldaşını 5 saniyeliğine +50% ATK ve +50% APS ile güçlendiren özel yetenek.",
   "scout-class-description": "Saldırını geciktirmeden bir sonraki darbeden anında kaçın.",
-  "rogue-class-description": "Kanama yükü sayısına göre hasar veren özel yetenek.",
+  "rogue-class-description": "Vuruşlar kanatır. Kan Akını en çok {max} yükle güçlenir.",
   "special-ability-knight": "Güç Darbesi",
   "special-ability-paladin": "İlahi Kutsama",
   "special-ability-beastmaster": "Vahşi Komut",

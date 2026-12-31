@@ -121,9 +121,9 @@ const getClassMastery = () => {
 };
 
 // ========== Status Effects ==========
-const OPEN_WOUNDS_BLEED_DURATION_SECONDS = 5;
-const OPEN_WOUNDS_BLEED_MAX_STACKS = 13;
-const OPEN_WOUNDS_BLEED_MAX_HP_PCT_PER_STACK_PER_SECOND = 0.004; // 0.4%
+const BLEED_DURATION_SECONDS = 5;
+const ROGUE_BLEED = { maxStacks: 5, maxHpFractionPerStack: 0.002 };
+const OPEN_WOUNDS_BLEED = { maxStacks: 13, maxHpFractionPerStack: 0.004 };
 const ROGUE_SPECIAL_BLEED_BONUS_PER_STACK = 0.05;
 
 const playerHasOpenWounds = () => {
@@ -134,8 +134,14 @@ const playerHasOpenWounds = () => {
     return (Array.isArray(player.skills) && player.skills.includes(passiveName)) || player.selectedPassive === passiveName;
 };
 
-const ensureEnemyBleedState = () => {
-    if (!enemy) {
+// Open Wounds replaces the Rogue's innate bleed rather than adding a second effect.
+const getPlayerBleedProfile = () => {
+    if (playerHasOpenWounds()) return OPEN_WOUNDS_BLEED;
+    return player && player.selectedClass === 'Rogue' ? ROGUE_BLEED : null;
+};
+
+const ensureEnemyBleedState = (profile = getPlayerBleedProfile()) => {
+    if (!enemy || !profile) {
         return null;
     }
     if (!enemy.bleed || typeof enemy.bleed !== 'object') {
@@ -147,21 +153,23 @@ const ensureEnemyBleedState = () => {
     if (!Number.isFinite(enemy.bleed.remainingSeconds)) {
         enemy.bleed.remainingSeconds = 0;
     }
-    enemy.bleed.stacks = Math.max(0, Math.min(OPEN_WOUNDS_BLEED_MAX_STACKS, Math.round(enemy.bleed.stacks)));
+    enemy.bleed.stacks = Math.max(0, Math.min(profile.maxStacks, Math.round(enemy.bleed.stacks)));
     enemy.bleed.remainingSeconds = Math.max(0, Math.round(enemy.bleed.remainingSeconds));
+    // Blood Surge can run between the last damaging tick and the next cleanup tick.
+    if (player.selectedClass === 'Rogue' && enemy.bleed.remainingSeconds === 0) {
+        enemy.bleed.stacks = 0;
+    }
     return enemy.bleed;
 };
 
-const applyOpenWoundsBleedOnHit = () => {
-    if (!playerHasOpenWounds()) {
-        return;
-    }
-    const bleed = ensureEnemyBleedState();
+const applyBleedOnHit = () => {
+    const profile = getPlayerBleedProfile();
+    const bleed = ensureEnemyBleedState(profile);
     if (!bleed) {
         return;
     }
-    bleed.stacks = Math.min(OPEN_WOUNDS_BLEED_MAX_STACKS, bleed.stacks + 1);
-    bleed.remainingSeconds = OPEN_WOUNDS_BLEED_DURATION_SECONDS;
+    bleed.stacks = Math.min(profile.maxStacks, bleed.stacks + 1);
+    bleed.remainingSeconds = BLEED_DURATION_SECONDS;
 };
 
 const tickEnemyBleed = () => {
@@ -171,7 +179,8 @@ const tickEnemyBleed = () => {
     if (!enemy.bleed || typeof enemy.bleed !== 'object') {
         return;
     }
-    const bleed = ensureEnemyBleedState();
+    const profile = getPlayerBleedProfile();
+    const bleed = ensureEnemyBleedState(profile);
     if (!bleed || bleed.stacks <= 0) {
         return;
     }
@@ -186,7 +195,7 @@ const tickEnemyBleed = () => {
     }
 
     const hpMax = Math.max(1, Number(enemy.stats.hpMax) || 1);
-    const rawDamage = hpMax * OPEN_WOUNDS_BLEED_MAX_HP_PCT_PER_STACK_PER_SECOND * bleed.stacks;
+    const rawDamage = hpMax * profile.maxHpFractionPerStack * bleed.stacks;
     const damage = Math.max(1, Math.round(rawDamage));
     const applied = Math.min(enemy.stats.hp, damage);
     enemy.stats.hp -= applied;
@@ -1102,7 +1111,7 @@ const playerAttack = () => {
         dodged = true;
     } else {
         damage = applyOpeningStrike(damage);
-        applyOpenWoundsBleedOnHit();
+        applyBleedOnHit();
     }
     const lifesteal = Math.round(damage * (player.stats.vamp / 100));
 
@@ -1633,9 +1642,9 @@ const shouldAutoUseSpecialAbility = () => {
             return false;
         }
     }
-    if (player.selectedClass === "Rogue" && playerHasOpenWounds()) {
+    if (player.selectedClass === "Rogue") {
         const bleedState = ensureEnemyBleedState();
-        if (bleedState.stacks < 4) {
+        if (!bleedState || bleedState.stacks < 2) {
             return false;
         }
     }
@@ -1934,7 +1943,7 @@ const useSpecialAbility = () => {
             dodged = true;
         } else {
             damage = applyOpeningStrike(damage);
-            applyOpenWoundsBleedOnHit();
+            applyBleedOnHit();
         }
         const lifesteal = Math.round(damage * (player.stats.vamp / 100));
 

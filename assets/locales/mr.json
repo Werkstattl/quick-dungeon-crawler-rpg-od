@@ -491,7 +491,7 @@
   "paladin-class-description": "विशेष कौशल्याने तुम्ही स्वतःचे जीवनगुण परत मिळवता.",
   "beastmaster-class-description": "विशेष कौशल्याने 5 सेकंदांसाठी सोबत्याच्या हल्ल्याची ताकद आणि हल्ल्याचा वेग प्रत्येकी 50% वाढतो.",
   "scout-class-description": "तुझ्या हल्ल्याला उशीर न करता पुढचा वार लगेच चुकव.",
-  "rogue-class-description": "रक्तस्रावाचे जितके थर असतील तितकी या विशेष कौशल्याने जास्त हानी होते.",
+  "rogue-class-description": "वाराने रक्तस्राव होतो. जास्तीत जास्त {max} थर रक्तलाट बळकट करतात.",
   "special-ability-knight": "प्रबळ प्रहार",
   "special-ability-paladin": "दैवी आशीर्वाद",
   "special-ability-beastmaster": "वनराजाची आज्ञा",

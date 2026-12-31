@@ -491,7 +491,7 @@
   "paladin-class-description": "Zdolność specjalna, która cię leczy.",
   "beastmaster-class-description": "Zdolność specjalna wzmacniająca towarzysza o +50% ATK i +50% APS przez 5 sekund.",
   "scout-class-description": "Natychmiast uniknij kolejnego ciosu bez opóźniania swojego ataku.",
-  "rogue-class-description": "Zdolność specjalna zadaje obrażenia zależne od liczby ładunków krwawienia.",
+  "rogue-class-description": "Ciosy wywołują krwawienie. Wzmacnia ono Krwawy przypływ (do {max} ładunków).",
   "special-ability-knight": "Potężne uderzenie",
   "special-ability-paladin": "Boskie błogosławieństwo",
   "special-ability-beastmaster": "Dziki rozkaz",

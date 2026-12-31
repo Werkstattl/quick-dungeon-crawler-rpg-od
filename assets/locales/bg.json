@@ -491,7 +491,7 @@
   "paladin-class-description": "Специалното умение възстановява здравето ти.",
   "beastmaster-class-description": "Специалното умение увеличава атаката и скоростта на атака на спътника ти с 50% за 5 секунди.",
   "scout-class-description": "Избягваш следващия удар веднага, без да забавяш атаката си.",
-  "rogue-class-description": "Специалното умение нанася щети според броя натрупвания на кървене.",
+  "rogue-class-description": "Ударите причиняват кървене. До {max} натрупвания подсилват Кръвен прилив.",
   "special-ability-knight": "Мощен удар",
   "special-ability-paladin": "Божествена благословия",
   "special-ability-beastmaster": "Зов на дивото",

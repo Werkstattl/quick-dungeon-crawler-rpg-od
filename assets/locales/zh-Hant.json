@@ -491,7 +491,7 @@
   "paladin-class-description": "特殊技能：治療自己。",
   "beastmaster-class-description": "特殊技能：爲同伴提供 +50% 攻速和 +50% 攻擊，持續 5 秒。",
   "scout-class-description": "立即閃避下一次命中你的攻擊，不耽誤自己的攻擊。",
-  "rogue-class-description": "特殊技能：傷害取決於流血層數。",
+  "rogue-class-description": "命中附加流血，最多{max}層，逐層增強血湧。",
   "special-ability-knight": "強力打擊",
   "special-ability-paladin": "神聖賜福",
   "special-ability-beastmaster": "野性號令",

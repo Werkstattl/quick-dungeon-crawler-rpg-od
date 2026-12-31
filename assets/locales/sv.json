@@ -533,7 +533,7 @@
   "paladin-class-description": "Specialförmåga som läker dig.",
   "beastmaster-class-description": "Specialförmåga som ger din följeslagare +50% ATK och +50% APS i 5 sekunder.",
   "scout-class-description": "Undvik genast nästa slag utan att fördröja din egen attack.",
-  "rogue-class-description": "Specialförmåga som tillfogar skada baserat på antalet blödningsstaplar.",
+  "rogue-class-description": "Träffar orsakar blödning. Upp till {max} lager stärker Blodvåg.",
   "special-ability-knight": "Kraftslag",
   "special-ability-paladin": "Gudomlig välsignelse",
   "special-ability-beastmaster": "Vild befallning",

@@ -491,7 +491,7 @@
   "paladin-class-description": "Особлива здібність зцілює вас.",
   "beastmaster-class-description": "Особлива здібність підсилює супутника на +50% ATK і +50% APS на 5 секунд.",
   "scout-class-description": "Миттєво ухилися від наступного удару, не затримуючи власну атаку.",
-  "rogue-class-description": "Особлива здібність завдає шкоди залежно від кількості стеків кровотечі.",
+  "rogue-class-description": "Влучання спричиняють кровотечу. До {max} зарядів підсилюють Кривавий сплеск.",
   "special-ability-knight": "Сильний удар",
   "special-ability-paladin": "Божественне благословення",
   "special-ability-beastmaster": "Дикий наказ",

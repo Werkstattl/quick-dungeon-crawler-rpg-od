@@ -491,7 +491,7 @@
   "paladin-class-description": "Különleges képességével meggyógyíthatod magad.",
   "beastmaster-class-description": "Különleges képessége 5 másodpercre 50%-kal növeli társad támadóerejét és támadási sebességét.",
   "scout-class-description": "Azonnal kitérsz a következő ütés elől, és a támadásod sem késik.",
-  "rogue-class-description": "Különleges támadásának sebzése attól függ, hány vérzéshatás van a célponton.",
+  "rogue-class-description": "Találataid vérzést okoznak. Legfeljebb {max} réteg erősíti a Vérhullámot.",
   "special-ability-knight": "Erőcsapás",
   "special-ability-paladin": "Isteni áldás",
   "special-ability-beastmaster": "A vadon parancsa",

@@ -491,7 +491,7 @@
   "paladin-class-description": "Особая способность исцеляет вас.",
   "beastmaster-class-description": "Особая способность усиливает спутника на +50% ATK и +50% APS на 5 секунд.",
   "scout-class-description": "Мгновенно уклонись от следующего удара, не задерживая свою атаку.",
-  "rogue-class-description": "Особая способность наносит урон в зависимости от количества зарядов кровотечения.",
+  "rogue-class-description": "Попадания вызывают кровотечение. До {max} зарядов усиливают Кровавый всплеск.",
   "special-ability-knight": "Мощный удар",
   "special-ability-paladin": "Божественное благословение",
   "special-ability-beastmaster": "Дикий приказ",

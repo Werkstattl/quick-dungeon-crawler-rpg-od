@@ -491,7 +491,7 @@
   "paladin-class-description": "Espesyal na kakayahang pagalingin ang sarili.",
   "beastmaster-class-description": "Espesyal na kakayahang palakasin ang iyong kasama nang +50% ATK at +50% APS sa loob ng 5 segundo.",
   "scout-class-description": "Umiwas agad sa susunod na tama nang hindi naaantala ang pag-atake mo.",
-  "rogue-class-description": "Ang espesyal na kakayahan ay nagbibigay ng pinsala batay sa dami ng mga stack ng pagdurugo.",
+  "rogue-class-description": "Bawat tama ay nagdudulot ng pagdurugo. Hanggang {max} stack ang nagpapalakas sa Daluyong ng dugo.",
   "special-ability-knight": "Malakas na Hagupit",
   "special-ability-paladin": "Banal na Pagpapala",
   "special-ability-beastmaster": "Mabangis na Utos",

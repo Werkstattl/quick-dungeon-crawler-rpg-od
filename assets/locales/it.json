@@ -491,7 +491,7 @@
   "paladin-class-description": "Abilità speciale per curarti.",
   "beastmaster-class-description": "Abilità speciale per potenziare il tuo compagno con +50% ATT e +50% APS per 5 secondi.",
   "scout-class-description": "Schiva subito il prossimo colpo senza ritardare il tuo attacco.",
-  "rogue-class-description": "L'abilità speciale infligge danni in base al numero di accumuli di sanguinamento.",
+  "rogue-class-description": "I colpi causano sanguinamento. Fino a {max} cariche potenziano Ondata di sangue.",
   "special-ability-knight": "Colpo potente",
   "special-ability-paladin": "Benedizione divina",
   "special-ability-beastmaster": "Comando selvaggio",
