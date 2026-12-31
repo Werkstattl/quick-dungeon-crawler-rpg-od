@@ -93,6 +93,15 @@ const PASSIVE_COMPANION_INSIGHT = "Companion's Insight";
 const PASSIVE_OPEN_WOUNDS = "Open Wounds";
 const PLAYER_VAMP_CAP = 80;
 
+// Effective caps from calculateStats(), including equipment and companions.
+const levelUpPercentStats = {
+    critRate: { label: 'stat-display.crit-rate', cap: 100 },
+    critDmg: { label: 'stat-display.crit-dmg', cap: Infinity },
+    vamp: { label: 'stat-display.vampirism', cap: PLAYER_VAMP_CAP },
+    dodge: { label: 'stat-display.dodge', cap: 75 },
+    luck: { label: 'stat-display.luck', cap: 140 },
+};
+
 const getPlayerAtkSpdCap = () => {
     if (player && Array.isArray(player.skills) && player.skills.includes(PASSIVE_LIMIT_BREAKER)) {
         return 3.25;
@@ -194,11 +203,15 @@ const playerLvlUp = () => {
     // Recover 20% extra hp on level up
     player.stats.hp += Math.round((player.stats.hpMax * 20) / 100);
 
-    // Update remaining level count if popup is open
+    // Both the queue and the price of a paid reroll follow the hero's level.
     if (lvlupPanel.style.display === "flex") {
         const remainingHeader = document.querySelector("#lvlupSelect h4");
         if (remainingHeader) {
             remainingHeader.textContent = t('remaining', { count: player.exp.lvlGained });
+        }
+        if (player.exp.pendingStatChoice && player.exp.pendingStatChoice.rerolls === 0) {
+            const reroll = document.querySelector('#lvlReroll');
+            if (reroll) reroll.innerHTML = paidLevelUpRerollLabel();
         }
     }
 }
@@ -224,6 +237,7 @@ const playerLoadStats = () => {
     showEquipment();
     showInventory();
     applyEquipmentStats();
+    refreshLevelUpPreviews();
 
     let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
     if (player.stats.hp > player.stats.hpMax) {
@@ -575,6 +589,18 @@ const maybeAutoPickLevelUpStat = (selectedStats, rerolls) => {
     }, 150);
 };
 
+const levelUpPercentages = {
+    "hp": 11,
+    "atk": 9,
+    "def": 9,
+    "atkSpd": 3.5,
+    "vamp": 0.5,
+    "critRate": 1,
+    "critDmg": 3,
+    "dodge": 0.3,
+    "luck": 1
+};
+
 const lvlupPopup = () => {
     if (!lvlupPanel) {
         return;
@@ -605,18 +631,7 @@ const lvlupPopup = () => {
         }
     }
 
-    const percentages = {
-        "hp": 11,
-        "atk": 9,
-        "def": 9,
-        "atkSpd": 3.5,
-        "vamp": 0.5,
-        "critRate": 1,
-        "critDmg": 3,
-        "dodge": 0.3,
-        "luck": 1
-    };
-    generateLvlStats(2, percentages);
+    generateLvlStats(2, levelUpPercentages);
 }
 
 const getLevelUpRerollGoldCost = (lvl = player.lvl) => {
@@ -625,6 +640,10 @@ const getLevelUpRerollGoldCost = (lvl = player.lvl) => {
     const curseMultiplier = 1 + ((normalizedCurseLevel - MIN_CURSE_LEVEL) * BLESSING_CURSE_COST_STEP * 500);
     return Math.round(((800 * level) + (6 * level * level)) * curseMultiplier);
 };
+
+const paidLevelUpRerollLabel = () => t('reroll-gold-button', {
+    cost: `<i class="fas fa-coins" style="color: #FFD700;"></i> ${nFormatter(getLevelUpRerollGoldCost())}`,
+});
 
 // The bonus panel and the level-up choices use the same stat icons.
 const playerStatIcons = {
@@ -694,6 +713,73 @@ const offerClassMastery = percentages => {
     return true;
 };
 
+// Flat percentage-point upgrades change the displayed stat directly. In
+// particular, crit chance affects hit frequency, not the crit damage bonus.
+const levelUpPercentPreview = (stat, increase) => {
+    const current = player.stats[stat];
+    if (!Number.isFinite(current) || !Number.isFinite(increase)) return '';
+    const { label, cap } = levelUpPercentStats[stat];
+    const format = value => `${Number(value.toFixed(2))}%`;
+    const before = format(current);
+    const after = format(Math.min(cap, current + increase));
+    const next = after === before ? after : `<strong>${after}</strong>`;
+    return `${t(label)}: <bdi dir="ltr">${before} → ${next}</bdi>`;
+};
+
+const levelUpStatDescription = (stat, increase) => {
+    const description = t(`level-up-option.${stat}.desc`, { value: increase });
+    try {
+        if (levelUpPercentStats[stat]) return levelUpPercentPreview(stat, increase) || description;
+        let marginalValue;
+        if (stat === "hp") {
+            const companionBonuses = getCurrentCompanionBonuses();
+            const hpBonusPct = (player.bonusStats.hp || 0) + increase + (companionBonuses.hp || 0);
+            let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (hpBonusPct / 100) + player.equippedStats.hp);
+            const altarCost = dungeon.floorBuffs.altarCost;
+            if ([20, 35].includes(altarCost)) {
+                statFinal = Math.max(1, Math.round(statFinal * (100 - altarCost) / 100));
+            }
+            const statInitial = player.stats.hpMax;
+            marginalValue = (statFinal - statInitial) / statInitial;
+        } else if (stat === "atk") {
+            const companionBonuses = getCurrentCompanionBonuses();
+            const statFinal = Math.round(((player.baseStats.atk + player.baseStats.atk * ((player.bonusStats.atk + increase) / 100)) + player.equippedStats.atk) * (1 + (dungeon.floorBuffs.atk / 100)) * (1 + ((companionBonuses.atk || 0) / 100)));
+            const statInitial = player.stats.atk;
+            marginalValue = (statFinal - statInitial) / statInitial;
+        } else if (stat === "def") {
+            const companionBonuses = getCurrentCompanionBonuses();
+            const statFinal = Math.round(((player.baseStats.def + player.baseStats.def * ((player.bonusStats.def + (companionBonuses.def || 0) + increase) / 100)) + player.equippedStats.def) * (1 + (dungeon.floorBuffs.def / 100)));
+            const statInitial = player.stats.def;
+            marginalValue = (statFinal - statInitial) / statInitial;
+        } else if (stat === "atkSpd") {
+            const companionBonuses = getCurrentCompanionBonuses();
+            const equipmentAtkSpd = player.baseStats.atkSpd * (player.equippedStats.atkSpd / 100);
+            const statFinal = Math.min(getPlayerAtkSpdCap(), player.baseStats.atkSpd + player.baseStats.atkSpd * ((player.bonusStats.atkSpd + (companionBonuses.atkSpd || 0) + increase) / 100) + player.baseStats.atkSpd * (dungeon.floorBuffs.atkSpd / 100) + equipmentAtkSpd + equipmentAtkSpd * player.equippedStats.atkSpd / 100);
+            const statInitial = player.stats.atkSpd;
+            marginalValue = (statFinal - statInitial) / statInitial;
+        }
+        if (!Number.isFinite(marginalValue)) return description;
+        const gain = Math.round(1000 * marginalValue) / 10;
+        return marginalValue > 0 && gain === 0
+            ? `${description} <bdi dir="ltr">(&lt;0.1%)</bdi>`
+            : `${description} (+${gain}%)`;
+    } catch (err) {
+        return description;
+    }
+};
+
+// Auto Mode may keep exploring while a choice is open. Refresh only the
+// descriptions: replacing the offer would invalidate its handlers and timers.
+const refreshLevelUpPreviews = () => {
+    if (!lvlupPanel || lvlupPanel.style.display !== 'flex' || !player.exp.pendingStatChoice) return;
+    for (const button of lvlupSelect.querySelectorAll('button[data-level-up-stat]')) {
+        const stat = button.dataset.levelUpStat;
+        const p = button.querySelector('p');
+        const html = levelUpStatDescription(stat, levelUpPercentages[stat]);
+        if (p && p.innerHTML !== html) p.innerHTML = html;
+    }
+};
+
 const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
     if (rerolls === 2 && offerClassMastery(percentages)) return;
     const level = player.lvl - player.exp.lvlGained + 1;
@@ -723,7 +809,7 @@ const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
 
     const rerollLabel = rerolls > 0
         ? t('reroll-button', { remaining: rerolls, total: 2 })
-        : t('reroll-gold-button', { cost: `<i class="fas fa-coins" style="color: #FFD700;"></i> ${nFormatter(getLevelUpRerollGoldCost())}` });
+        : paidLevelUpRerollLabel();
     const loadLvlHeader = () => {
         lvlupSelect.innerHTML = `
             <h1>${t('level-up')}</h1>
@@ -770,67 +856,8 @@ const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
             h3.innerHTML = playerStatIcon(stat) + t(`level-up-option.${stat}.title`);
             button.appendChild(h3);
 
-            let p = document.createElement("p");
-            p.innerHTML = t(`level-up-option.${stat}.desc`, { value: percentages[stat] });
-            
-            try {
-                let marginalValue = 0.0;
-                if (selectedStats[i] == "hp") {
-                    const companionBonuses = getCurrentCompanionBonuses();
-                    const hpBonusPct = (player.bonusStats.hp || 0) + percentages["hp"] + (companionBonuses.hp || 0);
-                    let statFinal = Math.round(player.baseStats.hp + player.baseStats.hp * (hpBonusPct / 100) + player.equippedStats.hp);
-                    const altarCost = dungeon.floorBuffs.altarCost;
-                    if ([20, 35].includes(altarCost)) {
-                        statFinal = Math.max(1, Math.round(statFinal * (100 - altarCost) / 100));
-                    }
-                    let statInitial = player.stats.hpMax;
-                    marginalValue = (statFinal - statInitial) / statInitial;
-                } else if (selectedStats[i] == "atk") {
-                    const companionBonuses = getCurrentCompanionBonuses();
-                    let statFinal = Math.round(((player.baseStats.atk + player.baseStats.atk * ((player.bonusStats.atk + percentages["atk"]) / 100)) + player.equippedStats.atk) * (1 + (dungeon.floorBuffs.atk / 100)) * (1 + ((companionBonuses.atk || 0) / 100)));
-                    let statInitial = player.stats.atk;
-                    marginalValue = (statFinal - statInitial) / statInitial;
-                } else if (selectedStats[i] == "def") {
-                    const companionBonuses = getCurrentCompanionBonuses();
-                    let statFinal = Math.round(((player.baseStats.def + player.baseStats.def * ((player.bonusStats.def + (companionBonuses.def || 0) + percentages["def"]) / 100)) + player.equippedStats.def) * (1 + (dungeon.floorBuffs.def / 100)));
-                    let statInitial = player.stats.def;
-                    marginalValue = (statFinal - statInitial) / statInitial;
-                } else if (selectedStats[i] == "atkSpd") {
-                    const companionBonuses = getCurrentCompanionBonuses();
-                    let equipmentAtkSpd = player.baseStats.atkSpd * (player.equippedStats.atkSpd / 100);
-                    let statFinal = Math.min(getPlayerAtkSpdCap(), player.baseStats.atkSpd + player.baseStats.atkSpd * ((player.bonusStats.atkSpd + (companionBonuses.atkSpd || 0) + percentages["atkSpd"]) / 100) + player.baseStats.atkSpd * (dungeon.floorBuffs.atkSpd / 100) + equipmentAtkSpd + equipmentAtkSpd * player.equippedStats.atkSpd / 100);
-                    let statInitial = player.stats.atkSpd;
-                    marginalValue = (statFinal - statInitial) / statInitial;
-                } else if (selectedStats[i] == "vamp") {
-                    let statFinal = Math.min(PLAYER_VAMP_CAP, percentages["vamp"] + player.stats.vamp);
-                    let statInitial = player.stats.vamp;
-                    marginalValue = (statFinal - statInitial) / statInitial;
-                } else if (selectedStats[i] == "critRate") {
-                    let statFinal = Math.min(percentages["critRate"] + player.stats.critRate, 100) + 100;
-                    let statInitial = Math.min(player.stats.critRate, 100) + 100;
-                    marginalValue = (statFinal - statInitial) / statInitial * player.stats.critDmg / 100;
-                } else if (selectedStats[i] == "critDmg") {
-                    let statFinal = percentages["critDmg"] + player.stats.critDmg;
-                    let statInitial = player.stats.critDmg;
-                    marginalValue = (statFinal - statInitial) / statInitial * Math.min(player.stats.critRate / 100, 1);
-                } else if (selectedStats[i] == "dodge") {
-                    let statFinal = percentages["dodge"] + player.stats.dodge;
-                    let statInitial = player.stats.dodge;
-                    let ehpInitial = 1 / (1 - statInitial / 100);
-                    let ehpFinal = 1 / (1 - statFinal / 100);
-                    marginalValue = (ehpFinal / ehpInitial) - 1;
-                } else if (selectedStats[i] == "luck") {
-                    let add = percentages["luck"];
-                    let currentLuck = (player.stats && Number.isFinite(player.stats.luck)) ? player.stats.luck : 0;
-                    let baseDrop = 1 / 3;
-                    let initial = baseDrop * (1 + currentLuck / 100);
-                    let final = baseDrop * (1 + (currentLuck + add) / 100);
-                    marginalValue = (final - initial) / initial;
-                }
-                if (Number.isFinite(marginalValue)) {
-                    p.innerHTML += ` (+${Math.round(1000 * marginalValue) / 10.0}%)`;
-                }
-            } catch (err) { }
+            const p = document.createElement('p');
+            p.innerHTML = levelUpStatDescription(stat, percentages[stat]);
             button.appendChild(p);
 
             button.addEventListener("click", function () {
@@ -841,7 +868,6 @@ const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
 
                 if (player.exp.lvlGained > 1) {
                     player.exp.lvlGained--;
-                    generateLvlStats(2, percentages, true);
                 } else {
                     player.exp.lvlGained = 0;
                     lvlupPanel.style.display = "none";
@@ -860,8 +886,11 @@ const generateLvlStats = (rerolls, percentages, choiceMade = false) => {
                     }
                 }
 
+                // Refresh the totals before rendering the next queued choice.
                 playerLoadStats();
-                if (player.exp.lvlGained === 0) {
+                if (player.exp.lvlGained > 0) {
+                    generateLvlStats(2, percentages, true);
+                } else {
                     if (typeof saveData === 'function') saveData();
                     ratingSystem.checkAndPrompt();
                 }
