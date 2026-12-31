@@ -414,6 +414,8 @@ test('the real Monarch victory handler saves titles, Curse unlocks and the stopp
             main.indexOf('// Calculate every player stat')), state.context);
         const start = combat.indexOf('const createRunSummary =');
         vm.runInContext(combat.slice(start, combat.indexOf('\n});', start) + 4), state.context);
+        vm.runInContext(combat.slice(combat.indexOf('const stopRunTimers ='),
+            combat.indexOf('const isResolvingCombatVictory =')), state.context);
         vm.runInContext(combat.slice(combat.indexOf('const handleSpecialBossVictory ='),
             combat.indexOf('const hasSellableCombatLoot =')), state.context);
 

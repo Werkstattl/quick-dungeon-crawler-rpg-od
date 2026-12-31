@@ -871,9 +871,21 @@ const resolvePlayerDeath = (cause) => {
         addCombatLog(t('you-died-softcore'));
     }
     endCombat();
+    stopRunTimers();
     // Checkpoint the defeat before logging it so an immediate reload cannot replay the fight.
     if (typeof saveData === 'function') saveData({ forceNative: true });
     if (typeof recordRunHistory === 'function') recordRunHistory(pendingRunSummary, enemy.id, cause);
+};
+
+const stopRunTimers = () => {
+    if (typeof dungeonTimer !== 'undefined' && dungeonTimer) {
+        clearInterval(dungeonTimer);
+        dungeonTimer = null;
+    }
+    if (typeof playTimer !== 'undefined' && playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+    }
 };
 
 // The payout is synchronous. Claim stays available after endCombat, but saving is safe by then.
@@ -1419,14 +1431,7 @@ const handleSpecialBossVictory = () => {
     enemyDead = false;
     latestCombatLoot = null;
 
-    if (typeof dungeonTimer !== 'undefined' && dungeonTimer) {
-        clearInterval(dungeonTimer);
-        dungeonTimer = null;
-    }
-    if (typeof playTimer !== 'undefined' && playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
-    }
+    stopRunTimers();
 	updateCombatLog();
     if (typeof saveData === 'function') saveData({ forceNative: true });
     if (typeof recordRunHistory === 'function') recordRunHistory(pendingRunSummary);
