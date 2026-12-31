@@ -1548,6 +1548,14 @@ button:focus-visible {
     overflow-y: auto;
 }
 
+/* The fixed overlay spans the system bars even when the body has safe-area padding. */
+#defaultModal #auto-tab {
+    max-height: 90%;
+    max-height: calc(99% - 2rem
+        - var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+        - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
 /* Only the list scrolls so header, controls and load-more stay reachable */
 #defaultModal #bestiary-modal {
     overflow: hidden;
