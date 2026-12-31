@@ -28,6 +28,32 @@ test('share uses the finished run, localized companion and stats but never the p
     assert.doesNotMatch(text, /PrivateName|undefined|\bnull\b/);
 });
 
+test('run summary actions stay outside the scrolling details on short screens', () => {
+    const html = read('index.html');
+    const modal = html.slice(html.indexOf('id="endgameModal"'), html.indexOf('id="run-share"'));
+    const [details, actions] = modal.split(/<\/div>\s*<div class="button-container">/);
+    assert.match(details, /class="endgame-details"[^>]*tabindex="0"[\s\S]*id="endgame-stats"/);
+    assert.match(actions, /id="endgame-share-btn"/);
+    assert.match(actions, /id="endgame-start-btn"/);
+    const css = read('assets/css/style.css');
+    assert.match(css, /\.endgame-details\s*\{[^}]*overflow-y:\s*auto/);
+    assert.match(css, /#endgameModal \.button-container\s*\{[^}]*flex-shrink:\s*0/);
+});
+
+test('a new run summary starts at the top after scrolling the previous one', () => {
+    const main = read('assets/js/main.js');
+    const details = { scrollTop: 0 };
+    const modal = { dataset: {}, style: {}, querySelector: key => key === '.endgame-details' ? details : null };
+    const view = vm.createContext({ document: { querySelector: key => key === '#endgameModal' ? modal : null } });
+    vm.runInContext(main.slice(main.indexOf('const showEndgameScreen ='),
+        main.indexOf('const startNewRunAfterEndgame =')), view);
+    vm.runInContext('showEndgameScreen({ result: "victory" })', view);
+    details.scrollTop = 198;
+    vm.runInContext('showEndgameScreen({ result: "defeat" })', view);
+    assert.equal(modal.dataset.result, 'defeat');
+    assert.equal(details.scrollTop, 0);
+});
+
 test('both end states offer a localized share preview and a text fallback', () => {
     const html = read('index.html');
     assert.ok(html.includes('id="endgame-share-btn"'));
