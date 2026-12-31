@@ -490,7 +490,7 @@
   "knight-class-description": "Capacité spéciale infligeant 1,5x les dégâts d'ATQ.",
   "paladin-class-description": "Capacité spéciale pour vous soigner.",
   "beastmaster-class-description": "Capacité spéciale qui renforce votre compagnon avec +50 % ATQ et +50 % APS pendant 5 secondes.",
-  "scout-class-description": "Capacité spéciale pour esquiver la prochaine attaque.",
+  "scout-class-description": "Esquive le prochain coup instantanément sans retarder ton attaque.",
   "rogue-class-description": "La capacité spéciale inflige des dégâts selon le nombre de charges de saignement.",
   "special-ability-knight": "Frappe puissante",
   "special-ability-paladin": "Bénédiction divine",

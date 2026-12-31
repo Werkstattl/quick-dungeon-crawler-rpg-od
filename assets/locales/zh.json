@@ -490,7 +490,7 @@
   "knight-class-description": "特殊技能：造成 1.5 倍攻击力的伤害。",
   "paladin-class-description": "特殊技能：治疗自己。",
   "beastmaster-class-description": "特殊技能：为同伴提供 +50% 攻速和 +50% 攻击，持续 5 秒。",
-  "scout-class-description": "特殊技能：闪避下一次攻击。",
+  "scout-class-description": "立即闪避下一次命中你的攻击，不耽误自己的攻击。",
   "rogue-class-description": "特殊技能：伤害取决于流血层数。",
   "special-ability-knight": "强力打击",
   "special-ability-paladin": "神圣赐福",

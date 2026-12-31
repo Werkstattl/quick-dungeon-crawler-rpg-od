@@ -490,7 +490,7 @@
   "knight-class-description": "Tu habilidad especial inflige daño equivalente a 1.5 veces tu ATQ.",
   "paladin-class-description": "Habilidad especial para curarte.",
   "beastmaster-class-description": "Tu habilidad especial aumenta un 50 % el ATQ y los ataques por segundo de tu compañero durante 5 segundos.",
-  "scout-class-description": "Tu habilidad especial te permite esquivar el siguiente ataque.",
+  "scout-class-description": "Esquiva al instante el siguiente golpe sin retrasar tu ataque.",
   "rogue-class-description": "La habilidad especial inflige daño según la cantidad de acumulaciones de sangrado.",
   "special-ability-knight": "Golpe Poderoso",
   "special-ability-paladin": "Bendición Divina",

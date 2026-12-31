@@ -490,7 +490,7 @@
   "knight-class-description": "Special ability to deal 1.5x ATK damage.",
   "paladin-class-description": "Special ability to heal yourself.",
   "beastmaster-class-description": "Special ability to empower your companion with +50% ATK and +50% APS for 5 seconds.",
-  "scout-class-description": "Special ability to dodge the next attack.",
+  "scout-class-description": "Dodge the next hit instantly without delaying your attacks.",
   "rogue-class-description": "Special ability deals damage based on number of bleed stacks.",
   "special-ability-knight": "Power Strike",
   "special-ability-paladin": "Divine Blessing",

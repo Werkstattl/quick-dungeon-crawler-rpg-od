@@ -74,6 +74,106 @@ test('Blood Surge penetrates defense without changing the target or losing bleed
     }
 });
 
+test('Tumble dodges the first fast hit without delaying the next basic attack', () => {
+    const { run, context, timers } = setup('Scout', 30, ['haste', 'haste']);
+    const { stats } = context.player;
+    stats.hp = stats.hpMax;
+    context.enemy.stats.atkSpd = 2.75;
+    run('playerAttackReady = true; playerAttack()');
+    const ready = timers[run('playerAttackTimeout') - 1];
+    assert.equal(ready.delay, 1000);
+    assert.ok(2 * run('getEnemyAttackDelay()') < ready.delay);
+    run('useSpecialAbility()');
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('specialAbilityQueued'), false);
+    assert.equal(run('specialAbilityDueAt'), 8000);
+    assert.equal(run('playerAttackReady'), false);
+    assert.equal(run('playerAttackDueAt'), ready.delay);
+    run('enemyAttack()');
+    assert.equal(stats.hp, stats.hpMax);
+    run('useSpecialAbility(); enemyAttack()');
+    assert.equal(stats.hp, stats.hpMax - 50, 'no second dodge during cooldown');
+    ready.callback();
+    assert.equal(run('playerAttackReady'), true);
+});
+
+test('Auto Mode uses Tumble alongside Auto Attack, not instead of it', () => {
+    const { run, context, timers } = setup('Scout', 30, ['power', 'haste']);
+    Object.assign(context, { autoMode: true, autoSpecialAbility: true, autoAttack: true });
+    run('setPlayerAttackReady(true)');
+    const attacks = timers.filter(timer => timer.delay === 200);
+    assert.equal(attacks.length, 1);
+    attacks[0].callback();
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('specialAbilityDueAt'), 9000);
+    assert.equal(context.enemy.stats.hp, 9950, 'basic attack lands at its normal time');
+    assert.equal(run('playerAttackReady'), false);
+    assert.equal(run('playerAttackDueAt'), 1000);
+});
+
+test('Auto Mode can rearm Tumble between attacks, but never refreshes an unused dodge', () => {
+    const { run, context, timers } = setup('Scout');
+    Object.assign(context, { autoMode: true, autoSpecialAbility: true, autoAttack: false });
+    run('setPlayerAttackReady(true)');
+    assert.equal(run('playerAttackReady'), true);
+    assert.equal(run('scoutDodgeReady'), true);
+    const reset = timers.find(timer => timer.delay === 10000);
+    run('enemyAttack(); playerAttack()');
+    const attack = run('playerAttackTimeout');
+    assert.equal(run('scoutDodgeReady'), false);
+    reset.callback();
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('playerAttackTimeout'), attack);
+    assert.equal(run('playerAttackReady'), false);
+    timers.at(-1).callback();
+    assert.equal(run('specialAbilityCooldown'), false, 'no redundant cast while still armed');
+});
+
+test('Auto Mode rearms Tumble when a dodge held past cooldown is consumed without Auto Attack', () => {
+    const { run, context, timers } = setup('Scout');
+    Object.assign(context, { autoMode: true, autoSpecialAbility: true, autoAttack: false });
+    const { stats } = context.player;
+    stats.dodge = 100;
+    run('setPlayerAttackReady(true); enemyAttack()');
+    timers[run('specialAbilityTimeout') - 1].callback();
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('specialAbilityCooldown'), false, 'natural dodge preserves the first Tumble');
+
+    stats.dodge = 0;
+    run('enemyAttack()');
+    assert.equal(stats.hp, 100);
+    assert.equal(run('scoutDodgeReady'), true, 'the next Tumble arms without a player action');
+    assert.equal(run('specialAbilityCooldown'), true);
+    assert.equal(run('playerAttackReady'), true);
+});
+
+test('manual Tumble keeps an already scheduled Auto Attack even with automatic specials off', () => {
+    const { run, context, timers } = setup('Scout');
+    Object.assign(context, { autoMode: true, autoSpecialAbility: false, autoAttack: true });
+    run('setPlayerAttackReady(true)');
+    const pending = run('autoAttackDelayTimeout');
+    assert.equal(run('scoutDodgeReady'), false);
+    run('useSpecialAbility()');
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('playerAttackReady'), true);
+    assert.equal(run('autoAttackDelayTimeout'), pending);
+    timers[pending - 1].callback();
+    assert.equal(context.enemy.stats.hp, 9950);
+    assert.equal(run('playerAttackReady'), false);
+});
+
+test('enabling Auto Mode mid-swing arms Tumble without restarting the attack', () => {
+    const { run, context } = setup('Scout');
+    Object.assign(context, { autoMode: false, autoSpecialAbility: true, autoAttack: false });
+    run('setPlayerAttackReady(true); playerAttack()');
+    const pending = run('playerAttackTimeout');
+    assert.equal(run('scoutDodgeReady'), false);
+    run('autoMode = true; maybeAutoAttack()');
+    assert.equal(run('scoutDodgeReady'), true);
+    assert.equal(run('playerAttackTimeout'), pending);
+    assert.equal(run('playerAttackReady'), false);
+});
+
 test('Tumble heals only when consuming the guaranteed dodge, never on a natural dodge or cast', () => {
     const { run, cast, context } = setup('Scout', 30, ['power', 'power']);
     const { stats } = context.player;

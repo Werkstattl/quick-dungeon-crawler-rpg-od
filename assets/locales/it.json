@@ -490,7 +490,7 @@
   "knight-class-description": "Abilità speciale per infliggere danni pari a 1,5x ATT.",
   "paladin-class-description": "Abilità speciale per curarti.",
   "beastmaster-class-description": "Abilità speciale per potenziare il tuo compagno con +50% ATT e +50% APS per 5 secondi.",
-  "scout-class-description": "Abilità speciale per schivare il prossimo attacco.",
+  "scout-class-description": "Schiva subito il prossimo colpo senza ritardare il tuo attacco.",
   "rogue-class-description": "L'abilità speciale infligge danni in base al numero di accumuli di sanguinamento.",
   "special-ability-knight": "Colpo potente",
   "special-ability-paladin": "Benedizione divina",

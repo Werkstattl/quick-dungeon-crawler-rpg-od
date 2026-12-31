@@ -532,7 +532,7 @@
   "knight-class-description": "توانایی ویژه برای واردکردن آسیبی برابر با ۱٫۵ برابر ATK.",
   "paladin-class-description": "توانایی ویژه برای درمان خود.",
   "beastmaster-class-description": "توانایی ویژه برای تقویت همراه با ۵۰٪+ ATK و ۵۰٪+ APS به‌مدت ۵ ثانیه.",
-  "scout-class-description": "توانایی ویژه برای جاخالی‌دادن از حمله بعدی.",
+  "scout-class-description": "بدون تأخیر در حمله‌ات، فوراً از ضربهٔ بعدی جاخالی بده.",
   "rogue-class-description": "توانایی ویژه بر اساس تعداد انباشت‌های خون‌ریزی آسیب وارد می‌کند.",
   "special-ability-knight": "ضربه نیرومند",
   "special-ability-paladin": "برکت الهی",

@@ -54,7 +54,7 @@ const setup = ({ state = 1, hpMax = 101, hp = hpMax, condition = 'normal', affix
         dungeon: { specialEvents: { ironhavenBombState: state }, statistics: { kills: 0 }, status: {}, progress: {} },
         autoMode: true, autoSpecialAbility: true, autoAttack: false,
         activeCompanion: null, bgmDungeon: sound, sfxEncounter: sound, sfxCombatEnd: sound, sfxUnpause: sound,
-        sfxAttack: sound,
+        sfxAttack: sound, sfxBuff: sound,
         sfxIronhavenBomb: { play: () => bombSounds.push('play') },
         getBaseEnemyName: () => 'Enemy', getDisplayEnemyName: () => 'Enemy',
         normalizeAffixList: (list) => list, enemyHasAffix: (list, id) => list.includes(id),
@@ -146,14 +146,48 @@ test('a bomb queues for the next attack and consumes the shared attack turn', ()
 test('the last manual choice gets the turn when both abilities are queued', () => {
     for (const bombLast of [true, false]) {
         const fight = setup();
+        fight.player.selectedClass = 'Paladin';
+        fight.player.stats.hp = 10;
         const bomb = () => fight.bombButton().click();
         const special = () => fight.run('useSpecialAbility()');
         (bombLast ? [special, bomb] : [bomb, special]).forEach(click => click());
         fight.readyAttack();
-        assert.equal(fight.run('scoutDodgeReady'), !bombLast);
+        assert.equal(fight.player.stats.hp, bombLast ? 10 : 90);
         assert.equal(fight.dungeon.specialEvents.ironhavenBombState, bombLast ? 2 : 1);
         assert.equal(fight.run('playerAttackReady'), false);
     }
+});
+
+test('Tumble leaves a queued bomb in place in either input order', () => {
+    for (const bombLast of [true, false]) {
+        const fight = setup();
+        const bomb = () => fight.bombButton().click();
+        const tumble = () => fight.document.querySelector('#special-ability-btn').click();
+        (bombLast ? [tumble, bomb] : [bomb, tumble]).forEach(click => click());
+        assert.equal(fight.run('scoutDodgeReady'), true);
+        assert.equal(fight.bombButton().title, 'special-ability-queued');
+        assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
+        fight.readyAttack();
+        assert.equal(fight.run('scoutDodgeReady'), true);
+        assert.equal(fight.run('playerAttackReady'), false);
+        assert.deepEqual(fight.dealt, [40]);
+        assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 2);
+    }
+});
+
+test('Tumble cannot be armed while paused or after combat ends', () => {
+    const fight = setup();
+    const special = fight.document.querySelector('#special-ability-btn');
+    fight.run('pauseCombatTimers()');
+    special.click();
+    assert.equal(fight.run('scoutDodgeReady'), false);
+    fight.run('resumeCombatTimers()');
+    special.click();
+    assert.equal(fight.run('scoutDodgeReady'), true);
+    fight.run('endCombat()');
+    special.click();
+    assert.equal(fight.run('scoutDodgeReady'), false);
+    assert.equal(fight.run('specialAbilityCooldown'), false);
 });
 
 test('only a successful bomb use plays the explosion cue, once', () => {
@@ -173,9 +207,9 @@ test('only an available bomb renders; combat start and Auto Mode do not spend it
     for (const state of [0, 2, null, '1']) assert.equal(setup({ state }).bombButton(), undefined);
     const fight = setup();
     assert.ok(fight.bombButton(), 'fresh combat should render the available bomb');
-    fight.timers.find(({ delay }) => delay === 200).callback(); // Ready the player.
-    fight.timers.at(-1).callback(); // Auto Mode uses Scout's special instead.
+    fight.readyAttack();
     assert.ok(fight.run('scoutDodgeReady'));
+    assert.ok(fight.run('playerAttackReady'));
     assert.equal(fight.dungeon.specialEvents.ironhavenBombState, 1);
     assert.equal(fight.enemy.stats.hp, 101);
     assert.deepEqual(fight.saves, []);
@@ -188,7 +222,7 @@ test('manual bomb spends once, rounds down max-HP damage, and persists the resul
     button.click();
     assert.equal(fight.enemy.stats.hp, 40);
     assert.deepEqual(fight.dealt, [40]);
-    assert.equal(fight.run('combatBacklog[0]'), 'ironhaven-bomb-hit:40');
+    assert.equal(fight.run('combatBacklog.at(-1)'), 'ironhaven-bomb-hit:40');
     assert.deepEqual(fight.saves, [{ state: 2, hp: 40, phase: 0, inCombat: true }]);
     assert.equal(fight.bombButton(), undefined);
     button.click(); // Even dispatch through a retained reference cannot spend again.
@@ -203,7 +237,7 @@ test('a nonlethal bomb triggers Guardian and Monarch phases before saving', () =
         const fight = setup({ condition, hpMax: 100, hp: 65, ready: true });
         fight.bombButton().click();
         assert.deepEqual(fight.saves, [{ state: 2, hp: 25, phase, inCombat: true }]);
-        assert.match(fight.run('combatBacklog[1]'), /enemy-boss-enrage/);
+        assert.match(fight.run('combatBacklog.at(-1)'), /enemy-boss-enrage/);
     }
 });
 
