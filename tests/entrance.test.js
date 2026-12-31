@@ -71,6 +71,29 @@ test('the name dice always change the name and clear the translated validation m
     assert.notEqual(input.value, first);
 });
 
+test('hero names are trimmed before validation and saving, preserving internal spaces', () => {
+    const { context, get, run } = setup();
+    const saved = [];
+    Object.assign(context, {
+        player: null, EQUIPMENT_SLOT_VERSION: 1,
+        calculateStats() {}, runLoad() {},
+        saveData() { saved.push(context.player.name); }
+    });
+    get('#character-creation').style = {};
+    run(main.slice(main.indexOf('// Submit Name'), main.indexOf('// Warn about hardcore mode')));
+    const submit = name => {
+        get('#name-input').value = name;
+        get('#name-submit').submit({ preventDefault() {} });
+    };
+    submit('   ');
+    assert.equal(get('#alert').attributes['data-i18n'], 'name-length');
+    assert.equal(context.player, null);
+    submit('  Red Fox  ');
+    submit(' Jo ');
+    assert.equal(context.player.name, 'Red Fox');
+    assert.deepEqual(saved, ['Red Fox']);
+});
+
 test('the opening language picker uses the active language and existing locale options', () => {
     const { get, context } = setup();
     const picker = get('#creation-language');

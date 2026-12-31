@@ -326,7 +326,7 @@ window.addEventListener("DOMContentLoaded", async function () {
     // Submit Name
     document.querySelector("#name-submit").addEventListener("submit", function (e) {
         e.preventDefault();
-        let playerName = document.querySelector("#name-input").value;
+        const playerName = document.querySelector("#name-input").value.trim();
         let hardcore = document.querySelector("#hardcore-checkbox").checked;
         let wasHardcore = player ? player.hardcore : false;
 
