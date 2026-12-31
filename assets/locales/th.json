@@ -490,7 +490,7 @@
   "knight-class-description": "ความสามารถพิเศษที่สร้างความเสียหาย 1.5 เท่าของ ATK",
   "paladin-class-description": "ความสามารถพิเศษที่รักษาตัวเอง",
   "beastmaster-class-description": "ความสามารถพิเศษที่เสริมสัตว์คู่หูด้วย ATK +50% และ APS +50% เป็นเวลา 5 วินาที",
-  "scout-class-description": "ความสามารถพิเศษที่หลบการโจมตีครั้งถัดไป",
+  "scout-class-description": "หลบการโจมตีครั้งถัดไปทันทีโดยไม่ทำให้การโจมตีของคุณช้าลง",
   "rogue-class-description": "ความสามารถพิเศษที่สร้างความเสียหายตามจำนวนชั้นของสถานะเลือดไหล",
   "special-ability-knight": "ฟาดทรงพลัง",
   "special-ability-paladin": "พรศักดิ์สิทธิ์",

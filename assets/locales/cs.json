@@ -490,7 +490,7 @@
   "knight-class-description": "Speciální schopnost, která způsobí poškození ve výši 1,5násobku ATK.",
   "paladin-class-description": "Speciální schopnost, která vás vyléčí.",
   "beastmaster-class-description": "Speciální schopnost, která na 5 sekund posílí vašeho společníka o +50 % ATK a +50 % APS.",
-  "scout-class-description": "Speciální schopnost, která umožní vyhnout se příštímu útoku.",
+  "scout-class-description": "Okamžitě se vyhni dalšímu úderu, aniž bys zdržel vlastní útok.",
   "rogue-class-description": "Speciální schopnost způsobí poškození podle počtu nasčítaných krvácení.",
   "special-ability-knight": "Mocný úder",
   "special-ability-paladin": "Božské požehnání",

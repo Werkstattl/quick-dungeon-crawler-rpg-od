@@ -28,7 +28,7 @@ const createButton = () => {
     };
 };
 
-test('manual special ability input queues and runs before Auto Attack', () => {
+test('a turn-based special still queues and runs before Auto Attack', () => {
     const attackButton = createButton();
     const specialButton = createButton();
     const scheduledDelays = [];
@@ -49,17 +49,19 @@ test('manual special ability input queues and runs before Auto Attack', () => {
         performance: { now: () => 0 },
         player: {
             inCombat: true,
-            name: 'Scout',
-            selectedClass: 'Scout',
-            stats: { atkSpd: 1 },
+            name: 'Paladin',
+            selectedClass: 'Paladin',
+            stats: { hp: 10, hpMax: 100, atkSpd: 1 },
         },
-        sfxUnpause: { play: () => specialSoundCount++ },
+        enemy: { stats: { hp: 100 } },
+        playerLoadStats() {}, nFormatter: String,
+        sfxBuff: { play: () => specialSoundCount++ },
         t: (key) => ({
             attack: 'Attack',
             cooling: 'Cooling',
-            'special-ability-scout': 'Tumble',
+            'special-ability-paladin': 'Divine Blessing',
             'special-ability-queued': 'Queued',
-            'special-ability-scout-dodge': 'Dodge prepared',
+            'special-ability-heal': 'Healed',
         }[key] || key),
         setTimeout: (_callback, delay) => {
             scheduledDelays.push(delay);
@@ -77,14 +79,15 @@ test('manual special ability input queues and runs before Auto Attack', () => {
     assert.equal(vm.runInContext('specialAbilityQueued', context), true);
     assert.equal(specialButton.disabled, false);
     assert.equal(specialButton.classList.contains('is-queued'), true);
-    assert.equal(specialButton.textContent, 'Tumble (Queued)');
-    assert.equal(specialButton.attributes['aria-label'], 'Tumble: Queued');
+    assert.equal(specialButton.textContent, 'Divine Blessing (Queued)');
+    assert.equal(specialButton.attributes['aria-label'], 'Divine Blessing: Queued');
 
     vm.runInContext('setPlayerAttackReady(true)', context);
 
     assert.equal(vm.runInContext('specialAbilityQueued', context), false);
     assert.equal(vm.runInContext('specialAbilityCooldown', context), true);
-    assert.equal(vm.runInContext('scoutDodgeReady', context), true);
+    assert.equal(context.player.stats.hp, 90);
+    assert.equal(vm.runInContext('playerAttackReady', context), false);
     assert.equal(specialSoundCount, 1);
     assert.equal(specialButton.disabled, true);
     assert.equal(specialButton.classList.contains('is-cooldown'), true);

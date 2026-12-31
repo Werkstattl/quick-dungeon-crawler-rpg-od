@@ -466,6 +466,7 @@ const scheduleSpecialAbilityReset = (delayOverride = 10000) => {
         updateSpecialAbilityButtonState();
         stopSpecialAbilityCooldownTicker();
         updateSpecialAbilityCooldownDisplay();
+        maybeAutoTumble();
     }, baseDelay);
 };
 
@@ -791,14 +792,19 @@ const schedulePlayerAttackCooldown = (delayOverride) => {
     }, cooldown);
 };
 
+const maybeAutoTumble = () => {
+    if (player && player.selectedClass === 'Scout' && !scoutDodgeReady && isAutoSpecialFeatureActive()) {
+        useSpecialAbility();
+    }
+};
+
 const maybeAutoAttack = () => {
+    if (!player || !player.inCombat || combatPaused) {
+        return;
+    }
     if (!playerAttackReady) {
-        return;
-    }
-    if (!player || !player.inCombat) {
-        return;
-    }
-    if (combatPaused) {
+        // Auto Mode can be enabled in the middle of an attack cooldown.
+        maybeAutoTumble();
         return;
     }
     if (specialAbilityQueued && !specialAbilityCooldown) {
@@ -810,7 +816,10 @@ const maybeAutoAttack = () => {
         return;
     }
 
-    if (typeof autoMode !== 'undefined' && autoMode) {
+    if (player.selectedClass === 'Scout') {
+        // Tumble and the normal attack can both run on this turn.
+        maybeAutoTumble();
+    } else if (typeof autoMode !== 'undefined' && autoMode) {
         if (!specialAbilityCooldown && shouldAutoUseSpecialAbility()) {
             autoAttackDelayTimeout = setTimeout(() => {
                 autoAttackDelayTimeout = null;
@@ -1216,6 +1225,7 @@ const enemyAttack = () => {
     }
 
     // Player dodge chance
+    let tumbleConsumed = false;
     let tumbleHeal = 0;
     let dodged = false;
     if (Math.random() < player.stats.dodge / 100) {
@@ -1224,6 +1234,7 @@ const enemyAttack = () => {
     } else if (scoutDodgeReady) {
         addCombatLog(t('scout-dodged-attack', { player: player.name }));
         dodged = true;
+        tumbleConsumed = true;
         scoutDodgeReady = false;
         if (player.selectedClass === 'Scout') tumbleHeal = getClassMastery().value;
     }
@@ -1288,6 +1299,9 @@ const enemyAttack = () => {
         }
     }
     hpValidation();
+    if (tumbleConsumed && !specialAbilityCooldown && player.inCombat) {
+        maybeAutoTumble();
+    }
     playerLoadStats();
     enemyLoadStats();
 
@@ -1825,15 +1839,18 @@ const useSpecialAbility = () => {
     if (!player || !player.inCombat || specialAbilityCooldown || combatPaused) {
         return;
     }
-    ironhavenBombQueued = false;
-    if (!playerAttackReady) {
-        specialAbilityQueued = true;
-        clearAutoAttackDelay();
-        updateSpecialAbilityButtonState();
-        return;
+    // Tumble is a reaction, not an attack. Leave the attack timer and any queued bomb alone.
+    if (player.selectedClass !== 'Scout') {
+        ironhavenBombQueued = false;
+        if (!playerAttackReady) {
+            specialAbilityQueued = true;
+            clearAutoAttackDelay();
+            updateSpecialAbilityButtonState();
+            return;
+        }
+        specialAbilityQueued = false;
+        consumePlayerAttackTurn();
     }
-    specialAbilityQueued = false;
-    consumePlayerAttackTurn();
     const mastery = getClassMastery();
     if (player.selectedClass === "Paladin") {
         sfxBuff.play();

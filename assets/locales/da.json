@@ -532,7 +532,7 @@
   "knight-class-description": "Særlig evne, der påfører 1,5x ATK-skade.",
   "paladin-class-description": "Særlig evne, der helbreder dig.",
   "beastmaster-class-description": "Særlig evne, der giver din ledsager +50% ATK og +50% APS i 5 sekunder.",
-  "scout-class-description": "Særlig evne, der undviger det næste angreb.",
+  "scout-class-description": "Undvig straks næste slag uden at forsinke dit angreb.",
   "rogue-class-description": "Særlig evne, der påfører skade ud fra antallet af blødningsstakke.",
   "special-ability-knight": "Kraftslag",
   "special-ability-paladin": "Guddommelig velsignelse",

@@ -490,7 +490,7 @@
   "knight-class-description": "特殊能力: ATKの1.5倍の直接ダメージを与える。",
   "paladin-class-description": "特殊能力: 自分を回復する。",
   "beastmaster-class-description": "特殊能力: 仲間のATKとAPSを5秒間50%上昇させる。",
-  "scout-class-description": "特殊能力: 次の攻撃を回避する。",
+  "scout-class-description": "自分の攻撃を遅らせず、即座に次の一撃を回避する。",
   "rogue-class-description": "特殊能力: 出血スタック数に応じてダメージを与える。",
   "special-ability-knight": "強撃",
   "special-ability-paladin": "神聖なる祝福",

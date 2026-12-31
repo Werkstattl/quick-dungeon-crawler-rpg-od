@@ -532,7 +532,7 @@
   "knight-class-description": "قدرة خاصة تسبب ضررا يساوي 1.5x من ATK.",
   "paladin-class-description": "قدرة خاصة لشفاء نفسك.",
   "beastmaster-class-description": "قدرة خاصة تقوي رفيقك بـ +50% ATK و+50% APS لمدة 5 ثوان.",
-  "scout-class-description": "قدرة خاصة لتفادي الهجوم التالي.",
+  "scout-class-description": "تفادَ الضربة التالية فورًا من دون تأخير هجومك.",
   "rogue-class-description": "قدرة خاصة تسبب ضررا بناء على عدد تراكمات النزيف.",
   "special-ability-knight": "ضربة قوية",
   "special-ability-paladin": "بركة إلهية",

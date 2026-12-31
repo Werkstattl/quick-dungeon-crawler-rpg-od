@@ -488,7 +488,7 @@
   "knight-class-description": "Abilitatea specială de a provoca daune ATK de 1,5 ori.",
   "paladin-class-description": "Capacitate specială de a te vindeca.",
   "beastmaster-class-description": "Abilitate specială care îți stimulează însoțitorul cu +50% ATK și +50% APS timp de 5 secunde.",
-  "scout-class-description": "Abilitate specială care evită următorul atac.",
+  "scout-class-description": "Evită o lovitură pe loc, fără a întârzia atacul.",
   "rogue-class-description": "Abilitatea specială provoacă daune în funcție de numărul de stive de sângerare.",
   "special-ability-knight": "Atac puternic",
   "special-ability-paladin": "Binecuvântare divină",

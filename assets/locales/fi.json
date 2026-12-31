@@ -532,7 +532,7 @@
   "knight-class-description": "Erikoiskyky aiheuttaa vahinkoa 1,5 × ATK.",
   "paladin-class-description": "Erikoiskyky parantaa sinua.",
   "beastmaster-class-description": "Erikoiskyky vahvistaa kumppaniasi: +50 % ATK ja +50 % APS 5 sekunnin ajaksi.",
-  "scout-class-description": "Erikoiskyky väistää seuraavan hyökkäyksen.",
+  "scout-class-description": "Väistä seuraava isku heti viivyttämättä omaa hyökkäystäsi.",
   "rogue-class-description": "Erikoiskyky aiheuttaa vahinkoa vuotopinojen määrän perusteella.",
   "special-ability-knight": "Voimaisku",
   "special-ability-paladin": "Jumalallinen siunaus",

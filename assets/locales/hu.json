@@ -490,7 +490,7 @@
   "knight-class-description": "Különleges támadása a támadóerőd másfélszeresének megfelelő sebzést okoz.",
   "paladin-class-description": "Különleges képességével meggyógyíthatod magad.",
   "beastmaster-class-description": "Különleges képessége 5 másodpercre 50%-kal növeli társad támadóerejét és támadási sebességét.",
-  "scout-class-description": "Különleges képességével kitérhetsz a következő támadás elől.",
+  "scout-class-description": "Azonnal kitérsz a következő ütés elől, és a támadásod sem késik.",
   "rogue-class-description": "Különleges támadásának sebzése attól függ, hány vérzéshatás van a célponton.",
   "special-ability-knight": "Erőcsapás",
   "special-ability-paladin": "Isteni áldás",
