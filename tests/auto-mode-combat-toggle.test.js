@@ -152,6 +152,16 @@ test('Auto Mode settings shortcut remains hidden when the Auto button is hidden'
     assert.equal(settingsShortcut.classList.contains('hidden'), true);
 });
 
+test('Auto Mode settings reserve space for both system bars and scroll inside the dialog', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/css/style.css'), 'utf8');
+    const dialog = css.match(/#defaultModal #auto-tab\s*\{([^}]+)\}/)?.[1] || '';
+    const height = dialog.match(/max-height:[^;]*calc\([^;]+;/)?.[0] || '';
+    for (const edge of ['top', 'bottom']) {
+        assert.ok(height.includes(`- var(--safe-area-inset-${edge}, env(safe-area-inset-${edge}, 0px))`), edge);
+    }
+    assert.match(css, /#defaultModal \.content\s*\{[^}]*overflow-y: auto;/);
+});
+
 test('Auto Mode settings shortcut opens settings directly when the Auto button is visible', () => {
     assert.match(indexSource, /<button id="auto-mode-settings-btn"[^>]*>[\s\S]*?<span data-i18n="auto-mode">Auto Mode<\/span> <span data-i18n="settings">Settings<\/span><\/span><\/button>/);
 
