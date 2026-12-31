@@ -97,6 +97,10 @@
   "share-run-error": "Partage impossible. Essaie de copier le texte.",
   "run-summary": "Résumé de la partie",
   "run-summary-hint": "Lancez une nouvelle partie pour retourner dans le donjon.",
+  "run-keep": "Ce que tu gardes",
+  "run-restart-level": "Tu repars au niveau 1.",
+  "run-restart-pup": "Tu peux à nouveau invoquer ton louveteau au niveau 1.",
+  "run-restart-companions": "Les compagnons commencent aussi au niveau 1.",
   "run-summary-victory-hint": "Victoire ! Lancez une nouvelle partie pour retourner dans le donjon.",
   "new-run-intro": [
     "L'escalier descend. Les ténèbres remontent, mais plus pour longtemps.",

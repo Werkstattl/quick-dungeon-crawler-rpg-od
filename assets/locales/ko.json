@@ -97,6 +97,10 @@
   "share-run-error": "공유하지 못했습니다. 텍스트를 복사해 보세요.",
   "run-summary": "런 요약",
   "run-summary-hint": "새 런을 시작해 다시 던전에 들어가세요.",
+  "run-keep": "유지되는 것",
+  "run-restart-level": "레벨 1부터 다시 시작합니다.",
+  "run-restart-pup": "늑대 새끼를 레벨 1로 다시 소환할 수 있습니다.",
+  "run-restart-companions": "동료도 레벨 1부터 시작합니다.",
   "run-summary-victory-hint": "승리! 새 런을 시작해 다시 던전에 들어가세요.",
   "new-run-intro": [
     "계단은 아래로 이어진다. 어둠은 다시 위로 올라오지만, 오래가지는 않는다.",

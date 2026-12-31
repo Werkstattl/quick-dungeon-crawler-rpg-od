@@ -97,6 +97,10 @@
   "share-run-error": "Sikertelen megosztás. Próbáld meg másolni a szöveget.",
   "run-summary": "A kaland összegzése",
   "run-summary-hint": "Indíts új kalandot, hogy visszatérj a kazamatába.",
+  "run-keep": "Amit megtartasz",
+  "run-restart-level": "Újra az 1. szintről indulsz.",
+  "run-restart-pup": "A farkaskölyködet újra megidézheted az 1. szinten.",
+  "run-restart-companions": "A társaid is az 1. szintről indulnak.",
   "run-summary-victory-hint": "Győztél! Indíts új kalandot, hogy visszatérj a kazamatába.",
   "new-run-intro": [
     "A lépcső lefelé vezet. A sötétből még visszatalálnál. Már nem sokáig.",

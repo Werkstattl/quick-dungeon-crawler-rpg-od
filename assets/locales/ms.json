@@ -97,6 +97,10 @@
   "share-run-error": "Gagal berkongsi. Cuba salin teks.",
   "run-summary": "Ringkasan pusingan",
   "run-summary-hint": "Mulakan pusingan baharu untuk memasuki penjara bawah tanah semula.",
+  "run-keep": "Yang kekal milikmu",
+  "run-restart-level": "Kamu bermula semula pada tahap 1.",
+  "run-restart-pup": "Kamu boleh memanggil semula anak serigala kamu pada tahap 1.",
+  "run-restart-companions": "Rakan juga bermula pada tahap 1.",
   "run-summary-victory-hint": "Kemenangan! Mulakan pusingan baharu untuk memasuki penjara bawah tanah semula.",
   "new-run-intro": [
     "Tangga menghala ke bawah. Kegelapan menghala kembali ke atas — tetapi bukan untuk masa yang lama.",

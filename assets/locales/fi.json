@@ -139,6 +139,10 @@
   "share-run-error": "Jakaminen epäonnistui. Kokeile kopioida teksti.",
   "run-summary": "Kierroksen yhteenveto",
   "run-summary-hint": "Aloita uusi kierros palataksesi luolastoon.",
+  "run-keep": "Nämä säilyvät",
+  "run-restart-level": "Aloitat uudelleen tasolta 1.",
+  "run-restart-pup": "Voit kutsua sudenpentusi uudelleen tasolla 1.",
+  "run-restart-companions": "Myös kumppanit aloittavat tasolta 1.",
   "run-summary-victory-hint": "Voitto! Aloita uusi kierros palataksesi luolastoon.",
   "new-run-intro": [
     "Portaat johtavat alas. Pimeys johtaa takaisin ylös — mutta ei pitkäksi aikaa.",

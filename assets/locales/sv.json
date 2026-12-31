@@ -139,6 +139,10 @@
   "share-run-error": "Det gick inte att dela. Försök kopiera texten.",
   "run-summary": "Sammanfattning av rundan",
   "run-summary-hint": "Starta en ny runda för att gå in i fängelsehålan igen.",
+  "run-keep": "Det här behåller du",
+  "run-restart-level": "Du börjar om på nivå 1.",
+  "run-restart-pup": "Du kan kalla på din vargvalp igen på nivå 1.",
+  "run-restart-companions": "Följeslagare börjar också på nivå 1.",
   "run-summary-victory-hint": "Seger! Starta en ny runda för att gå in i fängelsehålan igen.",
   "new-run-intro": [
     "Trappan leder nedåt. Mörkret leder tillbaka upp — men inte länge.",

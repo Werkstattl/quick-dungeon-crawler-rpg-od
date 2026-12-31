@@ -97,6 +97,10 @@
   "share-run-error": "Hindi maibahagi. Subukang kopyahin ang teksto.",
   "run-summary": "Buod ng pagtakbo",
   "run-summary-hint": "Magsimula ng bagong pagtakbo upang muling pumasok sa piitan.",
+  "run-keep": "Mga matitira sa iyo",
+  "run-restart-level": "Magsisimula ka ulit sa level 1.",
+  "run-restart-pup": "Puwede mong ipatawag muli ang iyong batang lobo sa level 1.",
+  "run-restart-companions": "Sa level 1 din magsisimula ang mga kasama.",
   "run-summary-victory-hint": "Tagumpay! Magsimula ng bagong pagtakbo upang muling pumasok sa piitan.",
   "new-run-intro": [
     "Pababa ang hagdan. Pabalik paitaas ang dilim—ngunit hindi magtatagal.",
