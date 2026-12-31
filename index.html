@@ -219,18 +219,20 @@
         <div class="modal-container" id="combatPanel"></div>
         <div class="modal-container" id="endgameModal">
             <div class="content endgame-content">
-                <h3 data-i18n="run-summary">Run summary</h3>
-                <p class="endgame-player">
-                    <span class="endgame-player-identity">
-                        <span id="endgame-player-name"></span>
-                        <span id="endgame-player-title" class="player-title" hidden></span>
-                    </span>
-                    <span id="endgame-player-mode" class="endgame-mode-badge" hidden></span>
-                </p>
-                <ul class="endgame-meta" id="endgame-meta"></ul>
-                <div class="endgame-unlocks" id="endgame-unlocks" hidden></div>
-                <ul class="endgame-stats" id="endgame-stats"></ul>
-                <p class="endgame-hint" data-i18n="run-summary-hint">Start a new run to dive back into the dungeon.</p>
+                <div class="endgame-details" tabindex="0" role="region" aria-labelledby="endgame-title">
+                    <h3 id="endgame-title" data-i18n="run-summary">Run summary</h3>
+                    <p class="endgame-player">
+                        <span class="endgame-player-identity">
+                            <span id="endgame-player-name"></span>
+                            <span id="endgame-player-title" class="player-title" hidden></span>
+                        </span>
+                        <span id="endgame-player-mode" class="endgame-mode-badge" hidden></span>
+                    </p>
+                    <ul class="endgame-meta" id="endgame-meta"></ul>
+                    <div class="endgame-unlocks" id="endgame-unlocks" hidden></div>
+                    <ul class="endgame-stats" id="endgame-stats"></ul>
+                    <p class="endgame-hint" data-i18n="run-summary-hint">Start a new run to dive back into the dungeon.</p>
+                </div>
                 <div class="button-container">
                     <button type="button" id="endgame-share-btn" aria-haspopup="dialog" hidden><i class="fas fa-share-nodes" aria-hidden="true"></i> <span data-i18n="share-run">Share run</span></button>
                     <button id="endgame-start-btn" data-i18n="start-new-run">Start new Run</button>

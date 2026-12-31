@@ -2064,6 +2064,10 @@ const showEndgameScreen = (summary) => {
     }
 
     modal.style.display = "flex";
+    const details = modal.querySelector(".endgame-details");
+    if (details) {
+        details.scrollTop = 0;
+    }
     const dungeonMain = document.querySelector("#dungeon-main");
     if (dungeonMain) {
         dungeonMain.style.filter = "brightness(35%)";

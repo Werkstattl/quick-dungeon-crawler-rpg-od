@@ -974,7 +974,40 @@ button:focus-visible {
     text-align: center;
     gap: 1rem;
     max-height: 90vh;
+    max-height: min(90%, calc(100% - 1.25rem
+        - var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+        - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
     overflow-y: auto;
+}
+
+.endgame-details {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.endgame-details:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#endgameModal .button-container {
+    flex-shrink: 0;
+}
+
+/* Save space on small screens without reducing text or tap height. */
+@media (max-width: 22rem) {
+    #endgameModal button { padding-inline: 0.5rem; }
+}
+
+@media (max-height: 42rem) {
+    #endgameModal .content { gap: 0.625rem; }
+}
+
+@media (max-height: 37.5rem) {
+    .endgame-details .endgame-stats { gap: 0.25rem; }
 }
 
 #endgame-share-btn[hidden], #run-share:not([open]), #run-share [hidden] {
@@ -1112,6 +1145,11 @@ button:focus-visible {
     justify-content: space-between;
     gap: 1rem;
     font-size: 0.95rem;
+}
+
+.endgame-stats .value {
+    flex-shrink: 0;
+    max-width: 50%;
 }
 
 .endgame-stats .label {
