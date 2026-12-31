@@ -121,6 +121,24 @@ test('death records a private snapshot at resolution, not on subsequent summary 
     assert.equal(entry.hardcore, true);
 });
 
+test('defeat stops the run before saving so a later summary still matches history', () => {
+    const { run, context } = setup();
+    const active = new Set([1, 2]);
+    let timersAtSave;
+    Object.assign(context, {
+        dungeonTimer: 1, playTimer: 2,
+        clearInterval: id => active.delete(id),
+        saveData() { timersAtSave = active.size; },
+    });
+
+    run('resolvePlayerDeath()');
+    if (active.has(2)) context.dungeon.statistics.runtime++;
+    assert.equal(run('createRunSummary().runtime'), run('readRunHistory()[0].runtime'));
+    assert.equal(timersAtSave, 0);
+    assert.equal(context.playTimer, null);
+    assert.equal(context.dungeonTimer, null);
+});
+
 test('Monarch victories survive reload, newest first, capped at ten independent runs', () => {
     const { run, storage } = setup();
     for (let floor = 1; floor <= 12; floor++) {
