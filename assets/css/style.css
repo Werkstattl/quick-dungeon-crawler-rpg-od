@@ -1518,6 +1518,7 @@ button:focus-visible {
 }
 
 #menuModal .content > button {
+    flex-shrink: 0;
     min-height: 2.55rem;
     text-align: start;
 }
