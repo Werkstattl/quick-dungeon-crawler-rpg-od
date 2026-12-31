@@ -3732,6 +3732,14 @@ header svg { display: block; }
     gap: .45rem;
 }
 
+#volume-tab .bgm-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: .5rem;
+}
+
 #volume-tab br { display: none; }
 #volume-tab select { min-width: 0; flex: none; }
 #volume-tab small { font-size: .8em; color: var(--text-muted); }

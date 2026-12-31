@@ -981,7 +981,10 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 </div>
                 <label id="master-label" for="master-volume">${t('volume-master')} (${master}%)</label>
                 <input type="range" id="master-volume" min="0" max="100" value="${master}">
-                <label id="bgm-label" for="bgm-volume">${t('volume-music')} (${bgm}%)</label>
+                <div class="bgm-heading">
+                    <label id="bgm-label" for="bgm-volume">${t('volume-music')} (${bgm}%)</label>
+                    <small>Andante · © Sara Garrard</small>
+                </div>
                 <input type="range" id="bgm-volume" min="0" max="100" value="${bgm}">
                 <label id="sfx-label" for="sfx-volume">${t('volume-effects')} (${sfx}%)</label>
                 <input type="range" id="sfx-volume" min="0" max="100" value="${sfx}">
@@ -1005,7 +1008,6 @@ function openMenu(isTitle = false, silentInventoryClose = false) {
                 <br><label id="hide-auto-attack-label"><input type="checkbox" id="hide-auto-attack-toggle" ${hideAutoAttackEnabled ? 'checked' : ''}> <span data-i18n="hide-auto-attack-toggle">Hide Auto Attack</span></label>
                 <br><label id="combat-corner-label"><input type="checkbox" id="combat-corner-toggle" ${combatCornerHudEnabled ? 'checked' : ''}> <span data-i18n="combat-corner-toggle">Combat panel in corner</span></label>
                 <br><button id="apply-volume" data-i18n="apply">Apply</button>
-                <small><i class="fas fa-music" aria-hidden="true"></i> Andante (Town Theme) · © Sara Garrard</small>
             </div>`;
         applyTranslations();
         let masterVol = document.querySelector('#master-volume');
