@@ -99,6 +99,10 @@
   "share-run-error": "分享失败，请尝试复制文本。",
   "run-summary": "冒险总结",
   "run-summary-hint": "开始新的冒险以重返地城。",
+  "run-keep": "保留的物品",
+  "run-restart-level": "你将从 1 级重新开始。",
+  "run-restart-pup": "你可以再次召唤 1 级的幼狼。",
+  "run-restart-companions": "伙伴也从 1 级开始。",
   "run-summary-victory-hint": "胜利！开始新的冒险以重返地城。",
   "new-run-intro": [
     "阶梯通往更深处。黑暗也通向地上——但不会太久。",

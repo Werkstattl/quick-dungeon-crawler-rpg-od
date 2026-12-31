@@ -97,6 +97,10 @@
   "share-run-error": "Condivisione non riuscita. Prova a copiare il testo.",
   "run-summary": "Riepilogo run",
   "run-summary-hint": "Inizia una nuova run per entrare di nuovo nel dungeon.",
+  "run-keep": "Cosa conservi",
+  "run-restart-level": "Riparti dal livello 1.",
+  "run-restart-pup": "Puoi evocare di nuovo il tuo cucciolo di lupo al livello 1.",
+  "run-restart-companions": "Anche i compagni partono dal livello 1.",
   "run-summary-victory-hint": "Vittoria! Inizia una nuova run per entrare di nuovo nel dungeon.",
   "new-run-intro": [
     "Le scale scendono. L'oscurità risale, ma non ancora per molto.",

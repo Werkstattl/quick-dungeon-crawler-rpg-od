@@ -99,6 +99,10 @@
   "share-run-error": "Distribuirea a eșuat. Încearcă să copiezi textul.",
   "run-summary": "Rezumatul rundei",
   "run-summary-hint": "Pornește o rundă nouă pentru a reveni în temniță.",
+  "run-keep": "Ce păstrezi",
+  "run-restart-level": "Începi din nou de la nivelul 1.",
+  "run-restart-pup": "Îți poți invoca din nou puiul de lup la nivelul 1.",
+  "run-restart-companions": "Și însoțitorii pornesc de la nivelul 1.",
   "run-summary-victory-hint": "Victorie! Pornește o rundă nouă pentru a reveni în temniță.",
   "new-run-intro": [
     "Scările coboară. Întunericul urcă înapoi — dar nu pentru mult timp.",

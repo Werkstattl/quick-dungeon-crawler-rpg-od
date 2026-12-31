@@ -99,6 +99,10 @@
   "share-run-error": "共有できませんでした。テキストをコピーしてみてください。",
   "run-summary": "冒険の記録",
   "run-summary-hint": "新しい冒険を始めてダンジョンに戻りましょう。",
+  "run-keep": "引き継ぐもの",
+  "run-restart-level": "レベル1から再スタートします。",
+  "run-restart-pup": "ウルフパピーはレベル1で再び召喚できます。",
+  "run-restart-companions": "仲間もレベル1からスタートします。",
   "run-summary-victory-hint": "勝利！新しい冒険を始めてダンジョンに戻りましょう。",
   "new-run-intro": [
     "階段は下へ。闇は上へ続く――だが、長くはない。",

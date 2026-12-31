@@ -139,6 +139,10 @@
   "share-run-error": "Kunne ikke dele. Prøv å kopiere teksten.",
   "run-summary": "Oppsummering av runden",
   "run-summary-hint": "Start en ny runde for å gå inn i fangehullet igjen.",
+  "run-keep": "Dette beholder du",
+  "run-restart-level": "Du starter på nytt på nivå 1.",
+  "run-restart-pup": "Du kan tilkalle ulvevalpen din igjen på nivå 1.",
+  "run-restart-companions": "Følgesvenner starter også på nivå 1.",
   "run-summary-victory-hint": "Seier! Start en ny runde for å gå inn i fangehullet igjen.",
   "new-run-intro": [
     "Trappen fører ned. Mørket fører tilbake opp — men ikke lenge.",

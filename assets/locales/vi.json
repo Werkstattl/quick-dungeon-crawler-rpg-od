@@ -97,6 +97,10 @@
   "share-run-error": "Không thể chia sẻ. Hãy thử sao chép văn bản.",
   "run-summary": "Tóm tắt lượt chơi",
   "run-summary-hint": "Bắt đầu lượt mới để vào lại hầm ngục.",
+  "run-keep": "Những gì bạn giữ lại",
+  "run-restart-level": "Bạn bắt đầu lại từ cấp 1.",
+  "run-restart-pup": "Bạn có thể triệu hồi lại sói con ở cấp 1.",
+  "run-restart-companions": "Bạn đồng hành cũng bắt đầu từ cấp 1.",
   "run-summary-victory-hint": "Chiến thắng! Bắt đầu lượt mới để vào lại hầm ngục.",
   "new-run-intro": [
     "Cầu thang dẫn xuống. Bóng tối dẫn ngược lên — nhưng không được bao lâu.",

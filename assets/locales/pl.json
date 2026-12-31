@@ -97,6 +97,10 @@
   "share-run-error": "Nie udało się udostępnić. Spróbuj skopiować tekst.",
   "run-summary": "Podsumowanie wyprawy",
   "run-summary-hint": "Rozpocznij nową wyprawę, aby ponownie wejść do lochu.",
+  "run-keep": "Co zachowujesz",
+  "run-restart-level": "Zaczynasz ponownie na poziomie 1.",
+  "run-restart-pup": "Możesz ponownie przywołać wilcze szczenię na poziomie 1.",
+  "run-restart-companions": "Towarzysze też zaczynają na poziomie 1.",
   "run-summary-victory-hint": "Zwycięstwo! Rozpocznij nową wyprawę, aby ponownie wejść do lochu.",
   "new-run-intro": [
     "Schody prowadzą w dół. Mrok prowadzi z powrotem ku górze, ale już nie na długo.",

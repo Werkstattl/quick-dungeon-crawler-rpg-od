@@ -97,6 +97,10 @@
   "share-run-error": "Teilen fehlgeschlagen. Versuche, den Text zu kopieren.",
   "run-summary": "Laufzusammenfassung",
   "run-summary-hint": "Starte einen neuen Lauf, um wieder in den Dungeon zu ziehen.",
+  "run-keep": "Das nimmst du mit",
+  "run-restart-level": "Du startest wieder auf Stufe 1.",
+  "run-restart-pup": "Deinen Wolfswelpen kannst du auf Stufe 1 neu beschwören.",
+  "run-restart-companions": "Auch Begleiter starten auf Stufe 1.",
   "run-summary-victory-hint": "Sieg! Starte einen neuen Lauf, um wieder in den Dungeon zu ziehen.",
   "new-run-intro": [
     "Die Treppe führt hinab. Die Dunkelheit führt zurück nach oben — aber nicht lange.",

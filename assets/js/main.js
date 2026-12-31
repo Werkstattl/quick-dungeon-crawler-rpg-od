@@ -1913,8 +1913,27 @@ const showEndgameScreen = (summary) => {
 
     const safeSummary = summary || {};
     modal.dataset.result = safeSummary.result === "victory" ? "victory" : "defeat";
+    const carryover = modal.querySelector("#endgame-carryover");
+    if (carryover) {
+        carryover.hidden = safeSummary.result !== "defeat" || !!safeSummary.hardcore || !player || !!player.hardcore;
+        if (!carryover.hidden) {
+            // Run earnings include spent gold. Only the current balance carries over.
+            const gold = Number.isFinite(player.gold) && player.gold > 0 ? player.gold : 0;
+            const hasGear = !!(player.companionCharm || (player.equipped && player.equipped.length)
+                || (player.inventory && player.inventory.equipment && player.inventory.equipment.length));
+            carryover.querySelector("h4").hidden = !hasGear && !gold;
+            carryover.querySelector(".carry-gear").hidden = !hasGear;
+            carryover.querySelector(".carry-gold").hidden = !gold;
+            carryover.querySelector("bdi").textContent = gold ? nFormatter(gold) : "";
+            // Only the Wolf Pup is guaranteed to be available again by default.
+            const pup = safeSummary.companionKey === "companion-wolf-pup";
+            carryover.querySelector(".carry-pup").hidden = !pup;
+            carryover.querySelector(".carry-companions").hidden = !safeSummary.companionKey || pup;
+        }
+    }
     const endgameHint = modal.querySelector(".endgame-hint");
     if (endgameHint) {
+        endgameHint.hidden = !!carryover && !carryover.hidden;
         endgameHint.textContent = safeSummary.result === "victory"
             ? (typeof t === "function" ? t("run-summary-victory-hint") : "Victory! Start a new run to dive back into the dungeon.")
             : (typeof t === "function" ? t("run-summary-hint") : "Start a new run to dive back into the dungeon.");

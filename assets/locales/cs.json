@@ -97,6 +97,10 @@
   "share-run-error": "Sdílení se nezdařilo. Zkus zkopírovat text.",
   "run-summary": "Shrnutí výpravy",
   "run-summary-hint": "Zahajte novou výpravu a vraťte se do podzemí.",
+  "run-keep": "Co ti zůstane",
+  "run-restart-level": "Začínáš znovu na 1. úrovni.",
+  "run-restart-pup": "Vlčí mládě můžeš znovu přivolat na 1. úrovni.",
+  "run-restart-companions": "Společníci také začínají na 1. úrovni.",
   "run-summary-victory-hint": "Vítězství! Zahajte novou výpravu a vraťte se do podzemí.",
   "new-run-intro": [
     "Schody vedou dolů. Temnota vede zpět nahoru — ale ne nadlouho.",

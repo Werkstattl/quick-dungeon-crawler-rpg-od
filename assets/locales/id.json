@@ -97,6 +97,10 @@
   "share-run-error": "Gagal membagikan. Coba salin teks.",
   "run-summary": "Ringkasan run",
   "run-summary-hint": "Mulai run baru untuk masuk kembali ke dungeon.",
+  "run-keep": "Yang tetap kamu miliki",
+  "run-restart-level": "Kamu mulai lagi dari level 1.",
+  "run-restart-pup": "Kamu bisa memanggil kembali anak serigalamu di level 1.",
+  "run-restart-companions": "Pendamping juga mulai dari level 1.",
   "run-summary-victory-hint": "Kemenangan! Mulai run baru untuk masuk kembali ke dungeon.",
   "new-run-intro": [
     "Tangga mengarah ke bawah. Kegelapan mengarah kembali ke atas, tapi tidak lama lagi.",

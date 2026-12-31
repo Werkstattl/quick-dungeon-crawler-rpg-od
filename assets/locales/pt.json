@@ -99,6 +99,10 @@
   "share-run-error": "Não foi possível compartilhar. Tente copiar o texto.",
   "run-summary": "Resumo da partida",
   "run-summary-hint": "Inicie uma nova partida para voltar à masmorra.",
+  "run-keep": "O que você mantém",
+  "run-restart-level": "Você recomeça no nível 1.",
+  "run-restart-pup": "Você pode invocar seu filhote de lobo de novo no nível 1.",
+  "run-restart-companions": "Os companheiros também começam no nível 1.",
   "run-summary-victory-hint": "Vitória! Inicie uma nova partida para voltar à masmorra.",
   "new-run-intro": [
     "As escadas descem. A escuridão leva de volta para cima — mas não por muito tempo.",
