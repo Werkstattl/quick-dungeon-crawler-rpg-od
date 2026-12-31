@@ -491,7 +491,7 @@
   "paladin-class-description": "特殊能力: 自分を回復する。",
   "beastmaster-class-description": "特殊能力: 仲間のATKとAPSを5秒間50%上昇させる。",
   "scout-class-description": "自分の攻撃を遅らせず、即座に次の一撃を回避する。",
-  "rogue-class-description": "特殊能力: 出血スタック数に応じてダメージを与える。",
+  "rogue-class-description": "命中で出血。最大{max}層でブラッドサージを強化。",
   "special-ability-knight": "強撃",
   "special-ability-paladin": "神聖なる祝福",
   "special-ability-beastmaster": "ワイルドコマンド",

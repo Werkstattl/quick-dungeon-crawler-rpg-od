@@ -2501,6 +2501,16 @@ const allocationPopup = () => {
     // Passive skills
     let selectSkill = document.querySelector("#select-skill");
     let skillDesc = document.querySelector("#skill-desc");
+    const classDesc = document.querySelector("#class-desc");
+    const translateChoices = () => {
+        if (currentClass === 'Rogue') {
+            const bleed = selectSkill.value === PASSIVE_OPEN_WOUNDS ? OPEN_WOUNDS_BLEED : ROGUE_BLEED;
+            classDesc.setAttribute('data-i18n-params', JSON.stringify({ max: bleed.maxStacks }));
+        } else {
+            classDesc.removeAttribute('data-i18n-params');
+        }
+        applyTranslations(defaultModalElement);
+    };
     selectSkill.value = player.selectedPassive || "Remnant Razor";
     selectSkill.onclick = function () {
         sfxConfirm.play();
@@ -2533,13 +2543,12 @@ const allocationPopup = () => {
         if (selectSkill.value == PASSIVE_OPEN_WOUNDS) {
             skillDesc.setAttribute('data-i18n', 'open-wounds-desc');
         }   
-        applyTranslations(defaultModalElement);
+        translateChoices();
     }
     selectSkill.onchange();
 
         // Class selection
         let selectClass = document.querySelector("#select-class");
-        let classDesc = document.querySelector("#class-desc");
         selectClass.value = currentClass;
         selectClass.onclick = function () {
             sfxConfirm.play();
@@ -2561,12 +2570,8 @@ const allocationPopup = () => {
             }
             if (selectClass.value == "Rogue") {
                 classDesc.setAttribute('data-i18n', 'rogue-class-description');
-                if (selectSkill.value !== PASSIVE_OPEN_WOUNDS) {
-                    selectSkill.value = PASSIVE_OPEN_WOUNDS;
-                    selectSkill.onchange();
-                }
             }
-            applyTranslations(defaultModalElement);
+            translateChoices();
             updateStats();
             let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
             document.querySelector(`#hpDisplay`).textContent = `${stats.hp.toFixed(2).replace(rx, "$1")}`;

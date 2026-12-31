@@ -533,7 +533,7 @@
   "paladin-class-description": "Erikoiskyky parantaa sinua.",
   "beastmaster-class-description": "Erikoiskyky vahvistaa kumppaniasi: +50 % ATK ja +50 % APS 5 sekunnin ajaksi.",
   "scout-class-description": "Väistä seuraava isku heti viivyttämättä omaa hyökkäystäsi.",
-  "rogue-class-description": "Erikoiskyky aiheuttaa vahinkoa vuotopinojen määrän perusteella.",
+  "rogue-class-description": "Osumat aiheuttavat verenvuotoa, joka vahvistaa Veriaaltoa (enintään {max} pinoa).",
   "special-ability-knight": "Voimaisku",
   "special-ability-paladin": "Jumalallinen siunaus",
   "special-ability-beastmaster": "Villi käsky",

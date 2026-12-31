@@ -491,7 +491,7 @@
   "paladin-class-description": "Habilidad especial para curarte.",
   "beastmaster-class-description": "Habilidad especial para potenciar a tu compañero con +50% ATQ y +50% APS durante 5 segundos.",
   "scout-class-description": "Esquiva al instante el siguiente golpe sin retrasar tu ataque.",
-  "rogue-class-description": "La habilidad especial inflige daño según la cantidad de acumulaciones de sangrado.",
+  "rogue-class-description": "Tus golpes causan sangrado. Hasta {max} cargas potencian Oleada sangrienta.",
   "special-ability-knight": "Golpe Poderoso",
   "special-ability-paladin": "Bendición Divina",
   "special-ability-beastmaster": "Comando Salvaje",

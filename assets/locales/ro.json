@@ -489,7 +489,7 @@
   "paladin-class-description": "Capacitate specială de a te vindeca.",
   "beastmaster-class-description": "Abilitate specială care îți stimulează însoțitorul cu +50% ATK și +50% APS timp de 5 secunde.",
   "scout-class-description": "Evită o lovitură pe loc, fără a întârzia atacul.",
-  "rogue-class-description": "Abilitatea specială provoacă daune în funcție de numărul de stive de sângerare.",
+  "rogue-class-description": "Loviturile provoacă sângerare. Până la {max} stive întăresc Izbucnirea sângeroasă.",
   "special-ability-knight": "Atac puternic",
   "special-ability-paladin": "Binecuvântare divină",
   "special-ability-beastmaster": "Comandă Sălbatică",

@@ -74,6 +74,100 @@ test('Blood Surge penetrates defense without changing the target or losing bleed
     }
 });
 
+test('Rogue hits stack and refresh innate Bleed without replacing the chosen passive', () => {
+    const { run, cast, context: { player, enemy } } = setup('Rogue');
+    player.skills = ['Remnant Razor'];
+    player.selectedPassive = 'Remnant Razor';
+    run('playerAttackReady = true; playerAttack()');
+    assert.equal(enemy.stats.hp, 9050, 'basic hit plus 9% of current HP');
+    assert.equal(enemy.bleed?.stacks, 1);
+    run('tickEnemyBleed()');
+    assert.equal(enemy.stats.hp, 9030, '0.2% of maximum HP');
+    assert.equal(enemy.bleed.remainingSeconds, 4);
+    cast();
+    const surge = 110 * 1.05;
+    assert.equal(enemy.stats.hp, 9030 - Math.round(surge ** 2 / (surge + 100)) - Math.round(9030 * 0.09));
+    assert.equal(enemy.bleed.stacks, 2, 'Blood Surge adds one stack after dealing damage');
+    assert.equal(enemy.bleed.remainingSeconds, 5);
+    for (let i = 0; i < 6; i++) run('playerAttackReady = true; playerAttack()');
+    assert.equal(enemy.bleed.stacks, 5);
+    const before = enemy.stats.hp;
+    run('tickEnemyBleed()');
+    assert.equal(before - enemy.stats.hp, 100, 'innate Bleed caps at 1% max HP per second');
+    assert.deepEqual(player.skills, ['Remnant Razor']);
+});
+
+test('Auto Mode uses Blood Surge on the first turn with two stacks, with or without Open Wounds', () => {
+    for (const passive of ['Eagle Eye', 'Open Wounds']) {
+        const { run, context, timers } = setup('Rogue');
+        context.player.skills = [passive];
+        Object.assign(context, { autoMode: true, autoAttack: true, autoSpecialAbility: true });
+        for (let stacks = 0; stacks <= 2; stacks++) {
+            run('setPlayerAttackReady(true)');
+            assert.equal(run('shouldAutoUseSpecialAbility()'), stacks === 2, `${passive}: ${stacks}`);
+            timers[run('autoAttackDelayTimeout') - 1].callback();
+            assert.equal(run('specialAbilityCooldown'), stacks === 2);
+            assert.equal(context.enemy.bleed.stacks, stacks + 1);
+        }
+        assert.equal(context.enemy.stats.hp, 10000 - 50 - 50 - 66);
+    }
+});
+
+test('Expired Rogue stacks cannot trigger Auto Mode or power the next Blood Surge', () => {
+    const { run, cast, context } = setup('Rogue');
+    const { enemy } = context;
+    run('playerAttackReady = true; playerAttack(); playerAttackReady = true; playerAttack()');
+    run('combatPaused = true; tickEnemyBleed(); combatPaused = false');
+    assert.equal(enemy.bleed.remainingSeconds, 5);
+    for (let i = 0; i < 5; i++) run('tickEnemyBleed()');
+    assert.equal(enemy.stats.hp, 9700);
+    Object.assign(context, { autoMode: true, autoSpecialAbility: true });
+    run('playerAttackReady = true');
+    assert.equal(run('shouldAutoUseSpecialAbility()'), false);
+    cast();
+    assert.equal(9700 - enemy.stats.hp, 58, 'manual special still works with no stacks');
+    assert.equal(enemy.bleed.stacks, 1);
+});
+
+test('Open Wounds replaces innate Bleed and keeps its full strength for other classes', () => {
+    for (const role of ['Rogue', 'Knight']) {
+        const { run, context: { player, enemy } } = setup(role);
+        player.skills = ['Open Wounds'];
+        run('playerAttackReady = true; playerAttack(); tickEnemyBleed()');
+        assert.equal(enemy.bleed.stacks, 1);
+        assert.equal(enemy.stats.hp, 9910, 'one basic attack and one 0.4% tick');
+        for (let i = 0; i < 13; i++) run('playerAttackReady = true; playerAttack()');
+        assert.equal(enemy.bleed.stacks, 13);
+        const before = enemy.stats.hp;
+        run('tickEnemyBleed()');
+        assert.equal(before - enemy.stats.hp, 520);
+    }
+});
+
+test('Only landed hits apply Bleed, and other classes still need Open Wounds', () => {
+    const { run, cast, context: { enemy } } = setup('Rogue');
+    enemy.stats.dodge = 100;
+    run('playerAttackReady = true; playerAttack()');
+    cast();
+    assert.equal(enemy.stats.hp, 10000);
+    assert.equal(enemy.bleed.stacks, 0);
+    const knight = setup('Knight');
+    knight.run('playerAttackReady = true; playerAttack()');
+    knight.cast();
+    assert.equal(knight.context.enemy.bleed, undefined);
+});
+
+test('Rogue stacks never bypass the Auto Mode or automatic special settings', () => {
+    const { run, context } = setup('Rogue');
+    context.enemy.bleed = { stacks: 5, remainingSeconds: 2 };
+    for (const [autoMode, autoSpecialAbility] of [[false, true], [true, false]]) {
+        Object.assign(context, { autoMode, autoSpecialAbility, autoAttack: false });
+        run('setPlayerAttackReady(true)');
+        assert.equal(run('autoAttackDelayTimeout'), null);
+        assert.equal(run('shouldAutoUseSpecialAbility()'), false);
+    }
+});
+
 test('Tumble dodges the first fast hit without delaying the next basic attack', () => {
     const { run, context, timers } = setup('Scout', 30, ['haste', 'haste']);
     const { stats } = context.player;

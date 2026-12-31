@@ -491,7 +491,7 @@
   "paladin-class-description": "ความสามารถพิเศษที่รักษาตัวเอง",
   "beastmaster-class-description": "ความสามารถพิเศษที่เสริมสัตว์คู่หูด้วย ATK +50% และ APS +50% เป็นเวลา 5 วินาที",
   "scout-class-description": "หลบการโจมตีครั้งถัดไปทันทีโดยไม่ทำให้การโจมตีของคุณช้าลง",
-  "rogue-class-description": "ความสามารถพิเศษที่สร้างความเสียหายตามจำนวนชั้นของสถานะเลือดไหล",
+  "rogue-class-description": "โจมตีโดนทำให้เลือดไหล สะสมได้สูงสุด {max} ชั้นเพื่อเพิ่มพลังโลหิตทะลัก",
   "special-ability-knight": "ฟาดทรงพลัง",
   "special-ability-paladin": "พรศักดิ์สิทธิ์",
   "special-ability-beastmaster": "บัญชาแห่งพงไพร",

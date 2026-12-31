@@ -491,7 +491,7 @@
   "paladin-class-description": "Capacité spéciale pour vous soigner.",
   "beastmaster-class-description": "Capacité spéciale qui renforce votre compagnon avec +50 % ATQ et +50 % APS pendant 5 secondes.",
   "scout-class-description": "Esquive le prochain coup instantanément sans retarder ton attaque.",
-  "rogue-class-description": "La capacité spéciale inflige des dégâts selon le nombre de charges de saignement.",
+  "rogue-class-description": "Tes coups font saigner. Jusqu’à {max} charges renforcent Afflux sanguin.",
   "special-ability-knight": "Frappe puissante",
   "special-ability-paladin": "Bénédiction divine",
   "special-ability-beastmaster": "Ordre sauvage",

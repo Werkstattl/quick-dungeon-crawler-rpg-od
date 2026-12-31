@@ -491,7 +491,7 @@
   "paladin-class-description": "Habilidade especial que cura você.",
   "beastmaster-class-description": "Habilidade especial que fortalece seu companheiro com +50% ATQ e +50% APS por 5 segundos.",
   "scout-class-description": "Desvie do próximo golpe na hora, sem atrasar seu ataque.",
-  "rogue-class-description": "A habilidade especial causa dano com base no número de acúmulos de sangramento.",
+  "rogue-class-description": "Seus golpes causam sangramento. Até {max} cargas fortalecem Surto Sangrento.",
   "special-ability-knight": "Golpe Poderoso",
   "special-ability-paladin": "Bênção Divina",
   "special-ability-beastmaster": "Comando Selvagem",

@@ -491,7 +491,7 @@
   "paladin-class-description": "Spezialfähigkeit, um sich selbst zu heilen.",
   "beastmaster-class-description": "Spezialfähigkeit, deinen Begleiter 5 Sekunden lang mit +50% ATK und +50% APS zu stärken.",
   "scout-class-description": "Weiche sofort aus, ohne einen Angriff zu verlieren.",
-  "rogue-class-description": "Spezialfähigkeit verursacht Schaden basierend auf der Anzahl der Blutungsstapel.",
+  "rogue-class-description": "Treffer verursachen Blutung. Bis zu {max} Stapel stärken Blutschub.",
   "special-ability-knight": "Machthieb",
   "special-ability-paladin": "Göttlicher Segen",
   "special-ability-beastmaster": "Wilder Befehl",

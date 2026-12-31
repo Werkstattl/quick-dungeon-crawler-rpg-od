@@ -533,7 +533,7 @@
   "paladin-class-description": "स्वयं को ठीक करने की विशेष क्षमता।",
   "beastmaster-class-description": "अपने साथी को 5 सेकंड के लिए +50% ATK और +50% APS से सशक्त करने की विशेष क्षमता।",
   "scout-class-description": "अपने हमले में देरी किए बिना अगले वार से तुरंत बचें।",
-  "rogue-class-description": "विशेष क्षमता रक्तस्राव स्टैक की संख्या के आधार पर नुकसान देती है।",
+  "rogue-class-description": "वार से रक्तस्राव होता है। इसके {max} स्टैक तक रक्त उछाल को बढ़ाते हैं।",
   "special-ability-knight": "शक्तिशाली प्रहार",
   "special-ability-paladin": "दैवीय आशीर्वाद",
   "special-ability-beastmaster": "वन्य आदेश",

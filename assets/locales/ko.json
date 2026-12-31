@@ -491,7 +491,7 @@
   "paladin-class-description": "자신을 회복하는 특수 능력.",
   "beastmaster-class-description": "5초 동안 동료에게 +50% ATK와 +50% APS를 부여하는 특수 능력.",
   "scout-class-description": "내 공격을 늦추지 않고 다음 일격을 즉시 회피합니다.",
-  "rogue-class-description": "출혈 중첩 수에 따라 피해를 주는 특수 능력.",
+  "rogue-class-description": "적중 시 출혈(최대 {max}중첩)로 피의 쇄도 강화.",
   "special-ability-knight": "강력한 일격",
   "special-ability-paladin": "신성한 축복",
   "special-ability-beastmaster": "야생의 명령",
