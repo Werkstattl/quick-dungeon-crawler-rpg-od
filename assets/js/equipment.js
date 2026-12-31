@@ -2840,7 +2840,7 @@ const autoSellEquipmentDrop = (equipment, placement, placementIndex, serializedI
 };
 
 const renderEquipmentDropPanel = (item, icon = item.icon) => `
-        <div class="primary-panel" style="padding: 0.5rem; margin-top: 0.5rem;">
+        <div class="primary-panel equipment-drop" style="padding: 0.5rem; margin-top: 0.5rem;">
                 <h4 class="${item.rarity}"><b>${icon}${equipmentDisplayLabel(item)}</b></h4>
                 <h5 class="${item.rarity}"><b>${formatEquipmentLevelTier(item.lvl, item.tier)}</b></h5>
                 <ul>

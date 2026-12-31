@@ -3662,14 +3662,65 @@ header svg { display: block; }
 .route-choice--sanctuary { --route-color: #7fd6ff; --route-rgb: 127, 214, 255; }
 .route-choice--descent { --route-color: #ff7a5c; --route-rgb: 255, 122, 92; }
 
-.combat-sell-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+.combat-loot-status {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 0.9em;
+    color: #b7dafa;
 }
 
-.combat-sell-button i {
-    margin: 0;
+.combat-loot-status[data-i18n="loot-auto-equipped"] {
+    color: #9ce8b6;
+}
+
+.combat-loot-status::before {
+    content: "\f49e";
+    font: 900 0.9em "Font Awesome 6 Free";
+    margin-inline-end: 0.4em;
+}
+
+.combat-loot-status[data-i18n="loot-auto-equipped"]::before {
+    content: "\f00c";
+}
+
+#combatLogBox .combat-loot-status ~ button {
+    min-height: 44px;
+    padding-inline: 0.45rem;
+    flex: 1 1 auto;
+}
+
+.combat-sell-button {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem 0.4rem;
+    min-width: 0;
+}
+
+.combat-sale-price { white-space: nowrap; }
+.combat-sale-price i { margin: 0; color: #ffd700; }
+
+/* Give the drop and its decision room once the fight is over. */
+#combatPanel .choosing-loot #player-attack-btn,
+#combatPanel .choosing-loot #special-ability-btn {
+    display: none;
+}
+
+#combatPanel .choosing-loot .logBox {
+    /* Allow two lines of status and stacked buttons at large text sizes. */
+    min-height: 17.5rem;
+    min-height: min(17.5rem, 75vh);
+}
+
+#combatLogBox > .equipment-drop {
+    line-height: 1.35;
+}
+
+#combatLogBox > .equipment-drop + .decision-panel { scroll-margin-block: 0.65rem; }
+
+@media (max-height: 42rem) {
+    #combatPanel .choosing-loot .battle-scene { display: none; }
 }
 
 .combat-sell-log {

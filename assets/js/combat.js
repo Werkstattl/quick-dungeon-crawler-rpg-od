@@ -1428,7 +1428,10 @@ const renderSellLootButton = () => {
     }
     const sellLabel = typeof t === 'function' ? t('sell') : 'Sell';
     const goldValue = nFormatter(Math.max(0, latestCombatLoot.item.value));
-    return `<button id="sellLootButton" class="combat-sell-button" aria-label="${sellLabel}"><span data-i18n="sell">${sellLabel}</span><i class="fas fa-coins" style="color: #FFD700;"></i>${goldValue}</button>`;
+    return `<button id="sellLootButton" class="combat-sell-button">
+        <span data-i18n="sell">${sellLabel}</span>
+        <span class="combat-sale-price"><i class="fas fa-coins" aria-hidden="true"></i> <bdi dir="ltr">${goldValue}</bdi> <span class="sr-only" data-i18n="gold">${t('gold')}</span></span>
+    </button>`;
 };
 
 const sellLatestCombatLoot = () => {
@@ -1533,15 +1536,34 @@ const updateCombatLog = () => {
         } else {
             combatLogBox.appendChild(panel);
         }
+        return panel;
     };
 
+    const choosingLoot = enemyDead && hasSellableCombatLoot();
+    // Older Android WebViews cannot select the combat layout with CSS :has().
+    combatLogBox.closest('.content').classList.toggle('choosing-loot', choosingLoot);
+    let rewardPanel;
     if (enemyDead) {
         const decisionButtons = [];
-        decisionButtons.push(`<button id="battleButton" data-i18n="claim">${t('claim')}</button>`);
-        if (hasSellableCombatLoot()) {
+        if (choosingLoot) {
+            // The drop has already been placed, including any Auto Equip changes.
+            const placement = latestCombatLoot.placement;
+            const equipped = placement === 'equipped' || placement === 'companionCharm';
+            if (equipped || placement === 'inventory') {
+                const key = equipped ? 'loot-auto-equipped' : 'loot-in-inventory';
+                decisionButtons.push(`<span class="combat-loot-status" data-i18n="${key}">${t(key)}</span>`);
+            }
+            decisionButtons.push(`<button id="battleButton" data-i18n="keep-loot">${t('keep-loot')}</button>`);
             decisionButtons.push(renderSellLootButton());
+        } else {
+            decisionButtons.push(`<button id="battleButton" data-i18n="claim">${t('claim')}</button>`);
         }
-        appendDecisionPanel(decisionButtons.join(''));
+        rewardPanel = appendDecisionPanel(decisionButtons.join(''));
+        if (choosingLoot) {
+            // A stone or unlock can be logged after the item. Keep its card next to the choice.
+            const drop = combatLogBox.querySelector('.equipment-drop');
+            if (drop) rewardPanel.before(drop);
+        }
         bindClaimButton();
         bindSellLootButton();
     }
@@ -1556,6 +1578,9 @@ const updateCombatLog = () => {
         combatLogBox.scrollTop = 0;
     } else {
         combatLogBox.scrollTop = combatLogBox.scrollHeight;
+    }
+    if (choosingLoot) {
+        rewardPanel.scrollIntoView({ block: 'nearest' });
     }
 }
 
