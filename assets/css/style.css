@@ -2321,8 +2321,17 @@ button:focus-visible {
     margin-bottom: .35rem;
 }
 
+#lvlupSelect [data-level-up-stat] bdi {
+    display: inline-block;
+    max-width: 100%;
+}
+
+#lvlupSelect [data-level-up-stat] strong,
 #lvlupSelect [data-mastery] strong {
     color: #95edc7;
+}
+
+#lvlupSelect [data-mastery] strong {
     font-size: 1.15em;
 }
 
