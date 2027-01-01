@@ -11,7 +11,9 @@ function combatView() {
     const classes = new Set();
     const content = { classList: { toggle: (key, active) => active ? classes.add(key) : classes.delete(key) } };
     const log = {
-        children: [],
+        children: [], dataset: {}, scrollHeight: 450,
+        get lastChild() { return this.children[this.children.length - 1]; },
+        removeChild(el) { this.children.splice(this.children.indexOf(el), 1); },
         closest: key => key === '.content' ? content : null,
         set innerHTML(value) { this.children = []; },
         querySelector(key) { return key === '.equipment-drop' ? this.drop : null; },
@@ -42,6 +44,38 @@ function combatView() {
     }
     return { view, buttons, draw, log, classes };
 }
+
+test('live hits reuse log rows, trim the oldest and recover on direction and reward changes', () => {
+    const { view, log, draw, buttons } = combatView();
+    const run = script => vm.runInContext(script, view);
+    run(source.slice(source.indexOf('const MAX_COMBAT_LOGS'), source.indexOf('const handleClaimButtonClick')));
+    view.enemyDead = false;
+    for (const flow of ['bottom', 'top']) {
+        view.flow = flow;
+        run('combatBacklog.length = 0; addCombatLog("first"); addCombatLog("second")');
+        const second = log.children[flow === 'top' ? 0 : 1];
+        run('for (let i = 3; i <= 51; i++) addCombatLog(`<b>${i}</b>`)');
+        assert.equal(log.children.length, 50);
+        assert.equal(log.children[flow === 'top' ? 49 : 0], second);
+        assert.equal(log.children[flow === 'top' ? 0 : 49].innerHTML, '<b>51</b>');
+        assert.equal(log.scrollTop, flow === 'top' ? 0 : log.scrollHeight);
+    }
+    view.flow = 'bottom';
+    run('addCombatLog("again")');
+    assert.equal(log.firstChild.innerHTML, '<b>3</b>');
+    assert.equal(log.lastChild.innerHTML, 'again');
+    log.innerHTML = '';
+    run('addCombatLog("after panel replacement")');
+    assert.equal(log.children.length, 50);
+    assert.equal(log.lastChild.innerHTML, 'after panel replacement');
+    view.enemyDead = true;
+    view.latestCombatLoot = null;
+    run('addCombatLog("victory")');
+    assert.equal(log.lastChild.className, 'decision-panel');
+    assert.equal(buttons.battleButton.onclick, view.claim);
+    assert.match(draw({ placement: 'inventory', item: { value: 10 } }), /sellLootButton/);
+    assert.equal(log.children.filter(row => row.className === 'decision-panel').length, 1);
+});
 
 test('compact combat layout is active only during the loot decision, without CSS :has()', () => {
     const { draw, classes, view } = combatView();

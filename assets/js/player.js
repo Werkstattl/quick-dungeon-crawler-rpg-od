@@ -234,8 +234,11 @@ if (typeof window !== 'undefined') {
 
 // Refresh the player stats
 const playerLoadStats = () => {
-    showEquipment();
-    showInventory();
+    // Combat refreshes stats on every hit. Rebuild the item lists only when visible.
+    if (inventoryOpen) {
+        showEquipment();
+        showInventory();
+    }
     applyEquipmentStats();
     refreshLevelUpPreviews();
 
@@ -455,9 +458,8 @@ const openInventory = () => {
     let dimDungeon = document.querySelector('#dungeon-main');
     openInv.style.display = "flex";
     dimDungeon.style.filter = "brightness(50%)";
-    if (typeof updateInventoryItemCount === 'function') {
-        updateInventoryItemCount();
-    }
+    showEquipment();
+    showInventory();
 
     sortInventoryElement.value = 'none';
     sortInventoryElement.onchange = function () {
