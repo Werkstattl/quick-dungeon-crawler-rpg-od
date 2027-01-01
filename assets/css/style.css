@@ -788,7 +788,7 @@ button:focus-visible {
 }
 
 #allocate-confirm:hover, #dungeonActivity:hover, #endgame-start-btn:hover,
-#apply-volume:hover, #apply-auto:hover, #player-attack-btn:enabled:hover,
+#apply-volume:hover, #apply-auto:hover, #player-attack-btn:enabled:not([aria-disabled="true"]):hover,
 #summon-companion.attention:hover, #battleButton:hover, #choice1[data-i18n="engage"]:hover {
     filter: brightness(1.13);
 }
@@ -2197,7 +2197,8 @@ button:focus-visible {
 
 #special-ability-btn:disabled,
 #ironhaven-bomb-btn:disabled,
-#player-attack-btn:disabled {
+#player-attack-btn:disabled,
+#player-attack-btn[aria-disabled="true"] {
     opacity: 0.5;
     cursor: not-allowed;
 }

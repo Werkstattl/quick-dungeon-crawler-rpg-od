@@ -19,6 +19,9 @@ const createButton = () => {
             toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name),
             contains: (name) => classes.has(name),
         },
+        addEventListener(name, callback) {
+            this[name] = callback;
+        },
         setAttribute(name, value) {
             this.attributes[name] = value;
         },
@@ -112,4 +115,64 @@ test('queued special ability state is translated in every locale', () => {
         assert.equal(typeof locale['special-ability-queued'], 'string', localeFile);
         assert.notEqual(locale['special-ability-queued'].trim(), '', localeFile);
     }
+});
+
+const renderAttack = () => {
+    const button = createButton();
+    const special = createButton();
+    const controls = {
+        '#combatPanel': {},
+        '#player-attack-btn': button,
+        '#special-ability-btn': special,
+    };
+    const context = vm.createContext({
+        document: {
+            addEventListener() {},
+            querySelector: selector => controls[selector] || null,
+        },
+        player: { inCombat: true, stats: {} },
+        enemy: { type: 'Normal', stats: {}, image: {} },
+        dungeon: {},
+        getBaseEnemyName: () => 'Enemy',
+        nFormatter: String,
+        t: key => key,
+        window: {},
+    });
+    const run = script => vm.runInContext(script, context);
+    run(combatSource);
+    run('showCombatInfo(); setPlayerAttackReady(true)');
+    return { button, run };
+};
+
+test('attack stays focusable during cooldown without allowing an early hit', () => {
+    const { button, run } = renderAttack();
+    run('setPlayerAttackReady(false)');
+    assert.equal(button.disabled, false, 'native disabled drops keyboard focus');
+    assert.equal(button.attributes['aria-disabled'], 'true');
+    assert.equal(button.textContent, 'cooling');
+    button.click(); // Must return before playing sound or touching the enemy.
+    assert.equal(run('playerAttackReady'), false);
+    run('setPlayerAttackReady(true)');
+    assert.equal(button.disabled, false);
+    assert.equal(button.attributes['aria-disabled'], undefined);
+    assert.equal(button.textContent, 'attack');
+    run('player.inCombat = false; updateAttackButtonState()');
+    assert.equal(button.disabled, true);
+});
+
+test('attack only accepts fresh activation keys pressed while ready', () => {
+    const { button, run } = renderAttack();
+    const prevented = (key, repeat = false) => {
+        let blocked = false;
+        button.keydown({ key, repeat, preventDefault() { blocked = true; } });
+        return blocked;
+    };
+    for (const key of ['Enter', ' ']) {
+        assert.equal(prevented(key), false);
+        assert.equal(prevented(key, true), true);
+    }
+    run('setPlayerAttackReady(false)');
+    assert.equal(prevented(' '), true, 'Space can trigger a click on keyup after cooldown');
+    assert.equal(prevented('Enter'), true);
+    assert.equal(prevented('Tab'), false);
 });
