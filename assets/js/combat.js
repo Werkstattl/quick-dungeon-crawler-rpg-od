@@ -1345,11 +1345,12 @@ const combatBacklog = [];
 
 // Add a log to the combat backlog
 const addCombatLog = (message) => {
+    const previousLength = combatBacklog.length;
     combatBacklog.push(message)
     if (combatBacklog.length > MAX_COMBAT_LOGS) {
         combatBacklog.shift()
     }
-    updateCombatLog()
+    updateCombatLog(previousLength);
 }
 
 const handleClaimButtonClick = () => {
@@ -1533,20 +1534,32 @@ const bindSellLootButton = () => {
 };
 
 // Displays every combat activity
-const updateCombatLog = () => {
-    let combatLogBox = document.getElementById("combatLogBox");
+const updateCombatLog = (previousLength) => {
+    const combatLogBox = document.getElementById("combatLogBox");
     if (!combatLogBox) return;
 
-    combatLogBox.innerHTML = "";
-
-    // Determine log flow direction (default: bottom)
-    const logFlow = (localStorage.getItem('logFlow') || 'bottom');
-    const messages = (logFlow === 'top') ? [...combatBacklog].reverse() : combatBacklog;
-
-    for (let message of messages) {
-        let logElement = document.createElement("p");
-        logElement.innerHTML = message;
-        combatLogBox.appendChild(logElement);
+    const logFlow = localStorage.getItem('logFlow') || 'bottom';
+    const newestFirst = logFlow === 'top';
+    const makeRow = message => {
+        const row = document.createElement('p');
+        row.innerHTML = message;
+        return row;
+    };
+    // Only ordinary hits can reuse rows. Decisions can move the drop and rebind buttons.
+    const live = !enemyDead && !playerDead && !runSummaryReadyInCombat;
+    if (live && previousLength > 0 && combatLogBox.children.length === previousLength
+        && combatLogBox.dataset.liveFlow === logFlow) {
+        if (previousLength === combatBacklog.length) {
+            combatLogBox.removeChild(newestFirst ? combatLogBox.lastChild : combatLogBox.firstChild);
+        }
+        const row = makeRow(combatBacklog[combatBacklog.length - 1]);
+        if (newestFirst) combatLogBox.insertBefore(row, combatLogBox.firstChild);
+        else combatLogBox.appendChild(row);
+    } else {
+        combatLogBox.innerHTML = '';
+        combatLogBox.dataset.liveFlow = live ? logFlow : '';
+        const messages = newestFirst ? [...combatBacklog].reverse() : combatBacklog;
+        for (const message of messages) combatLogBox.appendChild(makeRow(message));
     }
 
     // Append decision button according to flow preference

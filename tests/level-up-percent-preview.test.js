@@ -62,6 +62,34 @@ function offer({
     return { run, button, panel, reroll, preview: key => button(key).children[1].innerHTML };
 }
 
+test('stat refresh leaves closed inventory alone, but opening and visible updates show current gear', () => {
+    const { run } = offer();
+    run(`
+        const draws = [];
+        const sortInventoryElement = {}, sellRarityElement = {}, sfxOpen = { play() {} };
+        player.inventory = { equipment: [] };
+        player.equipped = [];
+        showInventory = () => draws.push('bag:' + player.inventory.equipment.length);
+        showEquipment = () => draws.push('gear:' + player.equipped.length);
+        player.inCombat = true;
+        player.stats.hp = 250;
+        playerLoadStats();
+    `);
+    assert.equal(run('player.stats.hpPercent'), '50');
+    assert.equal(run('draws.length'), 0);
+    run(`
+        player.inCombat = false;
+        player.inventory.equipment.push('drop');
+        player.equipped.push({});
+        openInventory();
+    `);
+    assert.equal(run('draws.join()'), 'gear:1,bag:1');
+    run('player.inventory.equipment.pop(); playerLoadStats(); closeInventory(true); playerLoadStats()');
+    assert.equal(run('draws.join()'), 'gear:1,bag:1,gear:1,bag:0');
+    run('player.inventory.equipment.push("new"); openInventory()');
+    assert.equal(run('draws.slice(-2).join()'), 'gear:1,bag:1');
+});
+
 test('critical damage previews the hero stat, not a rounded estimate weighted by critical chance', () => {
     const { run, button, preview } = offer({ bonus: { critRate: 0.6, critDmg: 0.6 } });
     const html = preview('critDmg');
