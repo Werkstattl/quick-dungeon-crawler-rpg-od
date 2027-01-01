@@ -610,22 +610,18 @@ const updateAttackButtonState = () => {
         return;
     }
 
-    if (!player || !player.inCombat) {
-        btn.disabled = true;
-        btn.textContent = t('attack');
-        btn.setAttribute('data-i18n', 'attack');
-        return;
-    }
-
-    if (playerAttackReady) {
-        btn.disabled = false;
-        btn.textContent = t('attack');
-        btn.setAttribute('data-i18n', 'attack');
+    // Native disabled drops keyboard focus. playerAttack guards the cooldown.
+    const inCombat = Boolean(player && player.inCombat);
+    const cooling = inCombat && !playerAttackReady;
+    btn.disabled = !inCombat;
+    if (cooling) {
+        btn.setAttribute('aria-disabled', 'true');
     } else {
-        btn.disabled = true;
-        btn.textContent = t('cooling');
-        btn.setAttribute('data-i18n', 'cooling');
+        btn.removeAttribute('aria-disabled');
     }
+    const label = cooling ? 'cooling' : 'attack';
+    btn.textContent = t(label);
+    btn.setAttribute('data-i18n', label);
 };
 
 const stopSpecialAbilityCooldownTicker = () => {
@@ -2126,6 +2122,13 @@ const showCombatInfo = () => {
     if (portrait) portrait.setAttribute('data-class', player.selectedClass || 'Knight');
     const attackBtn = document.querySelector('#player-attack-btn');
     if (attackBtn) {
+        attackBtn.addEventListener('keydown', event => {
+            // Space activates on keyup, which may fall after the cooldown.
+            const activates = event.key === 'Enter' || event.key === ' ';
+            if (activates && (event.repeat || !playerAttackReady)) {
+                event.preventDefault();
+            }
+        });
         attackBtn.addEventListener('click', () => {
             playerAttack();
         });
